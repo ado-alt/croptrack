@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CropTrack — Smart Farming, Made Simple</title>
+    <meta
+      name="description"
+      content="CropTrack helps farmers monitor soil moisture and temperature with IoT sensors."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style/index.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap bar">
+        <a class="brand" href="#top"><span class="mark">🌱</span>CropTrack</a>
+        <nav class="nav">
+          <a href="#features">Features</a><a href="#how">How it works</a
+          ><a href="#about">About</a>
+        </nav>
+        <div class="actions">
+          <span class="live"><i></i>Live</span
+          ><a class="link" href="login.html">Log in</a
+          ><a class="btn btn-light btn-sm" href="signup.html">Create account</a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">
+            <span></span>IoT Smart Farming &nbsp;·&nbsp; Built for Filipino
+            Farmers
+          </p>
+          <div class="hero-top">
+            <h1>Grow smarter.<br />Harvest better.</h1>
+            <div class="hero-copy">
+              <p class="lede">
+                Try CropTrack to easily monitor the soil and weather conditions
+                on the farm. It helps farmers make smarter decisions using IoT
+                technology.
+              </p>
+              <p class="lede" lang="fil">
+                Subukang gamitin ang CropTrack para mas madaling bantayan ang
+                lupa at panahon sa bukid. Makakatulong ito sa mga magsasaka na
+                gumawa ng mas matalinong desisyon gamit ang IoT technology.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-light" href="signup.html">Get started</a
+                ><a class="link" href="#features">See features →</a>
+              </div>
+            </div>
+          </div>
+          <dl class="stats">
+            <div>
+              <dt>24/7</dt>
+              <dd>Field monitoring</dd>
+            </div>
+            <div>
+              <dt>3</dt>
+              <dd>Live sensor signals</dd>
+            </div>
+            <div>
+              <dt>1</dt>
+              <dd>Clear dashboard</dd>
+            </div>
+          </dl>
+          <figure class="chart">
+            <div class="chart-head">
+              <strong>Live readings</strong
+              ><span>Sample data · Last 24 hours</span>
+            </div>
+            <svg
+              viewBox="0 0 1200 240"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <g stroke="rgba(255,255,255,.14)">
+                <line x1="0" y1="60" x2="1200" y2="60" />
+                <line x1="0" y1="120" x2="1200" y2="120" />
+                <line x1="0" y1="180" x2="1200" y2="180" />
+              </g>
+              <path
+                class="line l-water"
+                d="M0,60 C140,64 260,82 400,90 S640,98 780,84 S1000,64 1200,72"
+              />
+              <path
+                class="line l-sun"
+                d="M0,184 C160,188 280,166 420,128 S640,92 760,100 S1000,132 1200,132"
+              />
+              <path
+                class="line l-humid"
+                d="M0,168 C160,172 280,190 420,206 S640,216 760,210 S1000,196 1200,192"
+              />
+            </svg>
+            <div class="chart-ends">
+              <span class="end e-water"><b>70%</b><small>Moisture</small></span
+              ><span class="end e-sun"
+                ><b>29 °C</b><small>Temperature</small></span
+              ><span class="end e-humid"
+                ><b>80%</b><small>Humidity</small></span
+              >
+            </div>
+            <div class="axis">
+              <span>6 AM</span><span>12 PM</span><span>6 PM</span
+              ><span>12 AM</span><span>6 AM</span>
+            </div>
+            <figcaption>
+              <span><i class="key k-water"></i>Soil moisture</span
+              ><span><i class="key k-sun"></i>Temperature</span
+              ><span><i class="key k-humid"></i>Humidity</span
+              ><span class="cap-note"
+                >Sample data. Your dashboard shows live readings.</span
+              >
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="trust wrap">
+        <span>Trusted for daily field decisions</span
+        ><span>Soil · Weather · Water</span><span>English &amp; Filipino</span>
+      </section>
+      <section class="features" id="features">
+        <div class="wrap">
+          <p class="eyebrow light">Features</p>
+          <div class="f-head">
+            <h2>
+              Everything your farm needs,<br /><span
+                >in one calm dashboard.</span
+              >
+            </h2>
+            <div class="filter" role="group" aria-label="Filter features">
+              <button class="fb active" data-f="all">All</button
+              ><button class="fb" data-f="sensors">Sensors</button
+              ><button class="fb" data-f="tools">Tools</button>
+            </div>
+          </div>
+          <div class="cards" id="cards"></div>
+        </div>
+      </section>
+      <section class="how wrap" id="how">
+        <h2>How it works</h2>
+        <div class="steps">
+          <div>
+            <span>01</span>
+            <h3>Place sensors</h3>
+            <p>Put small sensors in your field. No complicated setup.</p>
+          </div>
+          <div>
+            <span>02</span>
+            <h3>See live readings</h3>
+            <p>Moisture, temperature and humidity — updated in real time.</p>
+          </div>
+          <div>
+            <span>03</span>
+            <h3>Decide with confidence</h3>
+            <p>Know when to water, wait, or act.</p>
+          </div>
+        </div>
+      </section>
+      <section class="about wrap" id="about">
+        <div><h2>Smart farming for a better future.</h2></div>
+        <div>
+          <p class="statement">
+            CropTrack is an IoT-based smart farming system designed to help
+            farmers monitor soil moisture, temperature, and humidity. Through
+            sensor technology, it provides useful information that supports
+            better agricultural decisions.
+          </p>
+          <ul class="pillars">
+            <li>
+              <strong>See it clearly</strong
+              ><span>Live readings, trends, and alerts.</span>
+            </li>
+            <li>
+              <strong>Decide faster</strong
+              ><span>Know when to water, wait, or act.</span>
+            </li>
+            <li>
+              <strong>Grow with confidence</strong
+              ><span>Built for real fields and real weather.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="cta wrap">
+        <div class="cta-panel">
+          <p class="eyebrow">Get started</p>
+          <h2>Let’s grow a better future.</h2>
+          <p>
+            Join CropTrack and experience smart farming technology. Set up in
+            minutes — your field starts talking to you.
+          </p>
+          <a class="btn btn-light" href="signup.html">Create account</a>
+          <p class="cta-note">
+            No credit card required · Works on phone &amp; desktop
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <p><strong>CropTrack</strong> — Smart farming, made simple.</p>
+        <nav>
+          <a href="#features">Features</a><a href="#about">About</a
+          ><a href="signup.html">Create account</a>
+        </nav>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <script>
+      const data = [
+        {
+          s: "sensors",
+          t: "Soil Moisture",
+          d: "Know exactly how wet your soil is — no more guessing.",
+          x: "Your dashboard shows the latest moisture reading and how it changes over time.",
+          c: "water",
+          e: "💧",
+        },
+        {
+          s: "sensors",
+          t: "Temperature",
+          d: "Track heat that affects growth, day and night.",
+          x: "See daily highs, lows, and heat stress warnings for your crop.",
+          c: "sun",
+          e: "🌡",
+        },
+        {
+          s: "sensors",
+          t: "Humidity",
+          d: "Watch air moisture that affects disease and drying.",
+          x: "Humidity trends help you plan spraying, harvesting, and drying.",
+          c: "humid",
+          e: "💨",
+        },
+        {
+          s: "tools",
+          t: "Weather Forecast",
+          d: "Plan around rain, sun, and wind.",
+          x: "Local forecast beside your sensor data, so you can plan the week.",
+          c: "sun",
+          e: "🌦",
+        },
+        {
+          s: "tools",
+          t: "Irrigation Tips",
+          d: "Water only when your field actually needs it.",
+          x: "Smart suggestions based on moisture, weather, and crop stage.",
+          c: "water",
+          e: "🚿",
+        },
+        {
+          s: "tools",
+          t: "Crop Health",
+          d: "Spot problems early, before they spread.",
+          x: "Unusual readings are flagged early so you can act fast.",
+          c: "humid",
+          e: "🌾",
+        },
+      ];
+      const wrap = document.getElementById("cards");
+      function render(f = "all") {
+        wrap.innerHTML = "";
+        data
+          .filter((d) => f === "all" || d.s === f)
+          .forEach((d) => {
+            const a = document.createElement("article");
+            a.className = "card " + d.c;
+            a.innerHTML = `<span class="plus">+</span><span class="emoji">${d.e}</span><h3>${d.t}</h3><p>${d.d}</p><p class="detail">${d.x}</p><a class="btn btn-light btn-sm" href="signup.html">Create account</a>`;
+            a.onclick = () => a.classList.toggle("open");
+            wrap.appendChild(a);
+          });
+      }
+      render();
+      document.querySelectorAll(".fb").forEach(
+        (b) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll(".fb")
+              .forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            render(b.dataset.f);
+          }),
+      );
+    </script>
+  </body>
+</html>

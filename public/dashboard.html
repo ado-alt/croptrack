@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>Dashboard | CropTrack</title>
+
+  <link rel="stylesheet" href="../style/side_bar.css" />
+  <link rel="stylesheet" href="../style/dashboard.css" />
+  <link rel="stylesheet" href="../style/motion.css" />
+  <link rel="stylesheet" href="../style/navigation.css" />
+  <link rel="stylesheet" href="../style/dashboard-components.css" />
+  <link rel="stylesheet" href="../style/field-conditions.css" />
+  <link rel="stylesheet" href="../style/crop-production.css" />
+  <link rel="stylesheet" href="../style/harvest-reports.css" />
+
+  <style>
+    #sidebarSensorNetwork[hidden] {
+      display: none !important;
+    }
+
+    .soil-ph-icon {
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+  </style>
+
+  <script src="../js/dashboard.js" defer></script>
+  <script
+    src="../ui/sidebar-motion.js?v=field-conditions-navigation-fix"
+    defer
+  ></script>
+
+  <!-- Chart.js must load before dashboard-sensors.js -->
+  <script src="../vendor/chart.umd.min.js"></script>
+
+  <script type="module" src="../js/dashboard-auth.js?v=admin-destination-1"></script>
+  <script
+    type="module"
+    src="../js/dashboard-data.js?v=next-harvest-summary-20261130-1"
+  ></script>
+  <script type="module" src="../js/crop-recycle-bin.js?v=undo-toast-5s"></script>
+  <script
+    type="module"
+    src="../js/dashboard-inputs.js?v=farm-input-restore-20261130-1"
+  ></script>
+  <script type="module" src="../js/dashboard-sensors.js"></script>
+  <script
+    type="module"
+    src="../js/field-condition-dashboard.js?v=field-freshness-24h-2"
+  ></script>
+  <script type="module" src="../js/reports.js"></script>
+  <script type="module" src="../js/harvest-reports.js?v=visibility-role-fix"></script>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+  <section class="auth-state" id="authLoading" aria-live="polite">
+    <h1>Opening your farm dashboard…</h1>
+    <p>Checking your CropTrack account.</p>
+  </section>
+
+  <section class="auth-state" id="authError" role="alert" hidden>
+    <h1>Dashboard access could not be verified</h1>
+    <p id="authErrorMessage">Please refresh the page and try again.</p>
+    <button type="button" id="retryAuth">Try again</button>
+  </section>
+
+  <div class="app" id="dashboardApp" hidden>
+
+    <!-- SVG icon definitions -->
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <symbol id="grid" viewBox="0 0 24 24">
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+      </symbol>
+
+      <symbol id="leaf" viewBox="0 0 24 24">
+        <path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8" />
+      </symbol>
+
+      <symbol id="drop" viewBox="0 0 24 24">
+        <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" />
+      </symbol>
+
+      <symbol id="sprout" viewBox="0 0 24 24">
+        <path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2-5 6-5 0 3-2 5-6 5z" />
+      </symbol>
+
+      <symbol id="box" viewBox="0 0 24 24">
+        <path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10" />
+      </symbol>
+
+      <symbol id="bars" viewBox="0 0 24 24">
+        <path d="M5 20V10M12 20V4M19 20v-7" />
+      </symbol>
+
+      <symbol id="bell" viewBox="0 0 24 24">
+        <path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />
+      </symbol>
+
+      <symbol id="gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2-2M19 5l-2 2M7 17l-2-2" />
+      </symbol>
+
+      <symbol id="wifi" viewBox="0 0 24 24">
+        <path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 17a4 4 0 0 1 6 0M12 20h.01" />
+      </symbol>
+
+      <symbol id="out" viewBox="0 0 24 24">
+        <path d="M9 4H5v16h4M14 8l5 4-5 4M19 12H9" />
+      </symbol>
+
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-4-4" />
+      </symbol>
+
+      <symbol id="thermometer" viewBox="0 0 24 24">
+        <path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z" />
+        <path d="M11 11v6" />
+      </symbol>
+
+      <symbol id="calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </symbol>
+
+      <symbol id="humidity" viewBox="0 0 24 24">
+        <path d="M12 3c3.5 4.3 6 7.4 6 10.4a6 6 0 0 1-12 0C6 10.4 8.5 7.3 12 3Z" />
+        <path d="M9 15a3 3 0 0 0 3 3" />
+      </symbol>
+    </svg>
+
+    <!-- Sidebar -->
+    <nav class="side" id="dashboardSidebar" aria-label="Dashboard navigation">
+
+      <div class="sidebar-top">
+        <div class="logo">
+          <span class="mk">
+            <svg class="i"><use href="#sprout" /></svg>
+          </span>
+
+          <div class="side-label">
+            CropTrack
+            <small>Farm monitoring</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="wk">Workspace</div>
+
+      <a class="on" href="#overview">
+        <svg class="i"><use href="#grid" /></svg>
+        <span class="side-label">Overview</span>
+      </a>
+
+      <a href="#fields">
+        <svg class="i"><use href="#leaf" /></svg>
+        <span class="side-label">Crop fields</span>
+      </a>
+
+      <a href="#trend">
+        <svg class="i"><use href="#drop" /></svg>
+        <span class="side-label">Sensor monitoring</span>
+      </a>
+
+      <a href="#crops">
+        <svg class="i"><use href="#sprout" /></svg>
+        <span class="side-label">Production</span>
+      </a>
+
+      <a href="#inputs">
+        <svg class="i"><use href="#box" /></svg>
+        <span class="side-label">Farm inputs</span>
+      </a>
+
+      <a href="#alerts">
+        <svg class="i"><use href="#bell" /></svg>
+        <span class="side-label">Notifications</span>
+      </a>
+
+      <a href="#reports" id="reportsNavLink" hidden>
+        <svg class="i"><use href="#bars" /></svg>
+        <span class="side-label">Reports &amp; exports</span>
+      </a>
+
+      <a href="./admin-dashboard.html" data-admin-only hidden>
+        <svg class="i"><use href="#gear" /></svg>
+        <span class="side-label">Management</span>
+      </a>
+
+      <button type="button" class="logout-trigger" id="openLogoutDialog">
+        <svg class="i"><use href="#out" /></svg>
+        <span class="side-label">Log out</span>
+      </button>
+
+      <!-- Overview-only Sensor Network -->
+      <div class="net" id="sidebarSensorNetwork" hidden>
+
+        <svg class="i"><use href="#wifi" /></svg>
+
+        <b>Sensor network</b>
+
+        <small>
+          <span data-live="online-count">0</span> of
+          <span data-live="field-count">0</span> fields reporting
+        </small>
+
+        <div class="pb">
+          <b data-live="online-bar" style="width: 0%"></b>
+        </div>
+
+      </div>
+
+    </nav>
+
+    <main>
+
+      <!-- Toolbar -->
+      <div class="tb" id="overview">
+
+        <button
+          type="button"
+          class="sidebar-toggle"
+          id="sidebarToggle"
+          aria-label="Collapse sidebar"
+          aria-expanded="true"
+          aria-controls="dashboardSidebar"
+          title="Collapse sidebar"
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+
+        <label class="sr">
+          <svg class="i"><use href="#search" /></svg>
+
+          <input
+            id="dashboardSearch"
+            placeholder="Search crops, fields, records..."
+            aria-label="Search dashboard records"
+          />
+        </label>
+
+        <div class="wx">
+          <b data-live="avg-temperature">–°C</b>
+          <small>Field average</small>
+        </div>
+
+        <a
+          class="bell"
+          id="notificationBell"
+          href="#alerts"
+          aria-label="Notifications"
+          title="Notifications"
+        >
+          <svg class="i"><use href="#bell" /></svg>
+
+          <span
+            class="notification-count"
+            id="notificationUnreadCount"
+            aria-live="polite"
+            hidden
+          >0</span>
+        </a>
+
+        <a class="cta" href="#crops">Add record</a>
+
+      </div>
+
+      <!-- Dashboard hero -->
+      <section class="hero">
+
+        <div class="hero-copy">
+
+          <div class="dl" data-live="today-label">
+            Farm dashboard · Barangay Catuday
+          </div>
+
+          <h1>
+            <span data-auth-greeting>Welcome</span>,
+            <span data-auth-name>Farmer</span>.<br />
+            <em data-live="hero-status">Your farm is ready.</em>
+          </h1>
+
+          <p data-live="hero-summary">
+            Check field conditions, sensor readings, and crop activity in one place.
+          </p>
+
+          <a class="btn2" href="#fields">
+            View assigned fields <span aria-hidden="true">→</span>
+          </a>
+
+        </div>
+
+        <aside class="hero-readings" aria-label="Latest farm readings">
+
+          <div class="hero-reading">
+            <span>Average temperature</span>
+            <strong data-live="avg-temperature">–°C</strong>
+          </div>
+
+          <div class="hero-reading hero-reading-moisture">
+            <span>Average soil moisture</span>
+            <strong data-live="avg-moisture">–%</strong>
+
+            <div class="hero-progress">
+              <b data-live="hero-moisture-bar" style="width: 0%"></b>
+            </div>
+          </div>
+
+          <div class="hero-network-count">
+            <svg class="i"><use href="#wifi" /></svg>
+
+            <span>
+              <strong data-live="online-count">0</strong> of
+              <strong data-live="field-count">0</strong> fields reporting
+            </span>
+          </div>
+
+        </aside>
+
+      </section>
+
+      <!-- Farm summary cards -->
+      <section class="stats" aria-label="Farm summary">
+
+        <article class="st">
+
+          <div class="tl moisture-icon">
+            <svg class="i"><use href="#drop" /></svg>
+          </div>
+
+          <div class="lb">Soil moisture</div>
+
+          <div class="nm">
+            <span data-live="avg-moisture-card">–</span><small>%</small>
+          </div>
+
+          <div class="pb">
+            <b data-live="moisture-bar" style="width: 0%"></b>
+          </div>
+
+          <div class="nt">
+            Average across <span data-live="live-count">0</span> fields
+          </div>
+
+        </article>
+
+        <article class="st">
+
+          <div class="tl temperature-icon">
+            <svg class="i"><use href="#thermometer" /></svg>
+          </div>
+
+          <div class="lb">Temperature</div>
+
+          <div class="nm">
+            <span data-live="avg-temperature-card">–</span><small>°C</small>
+          </div>
+
+          <div class="pb">
+            <b data-live="temperature-bar" style="width: 0%"></b>
+          </div>
+
+          <div class="nt" data-live="temperature-summary">
+            No readings yet
+          </div>
+
+        </article>
+
+        <article class="st">
+
+          <div class="tl crops-icon">
+            <svg class="i"><use href="#sprout" /></svg>
+          </div>
+
+          <div class="lb">Active crops</div>
+
+          <div class="nm">
+            <span data-live="active-crop-count">0</span><small>varieties</small>
+          </div>
+
+          <div class="pb">
+            <b data-live="active-crop-bar" style="width: 0%"></b>
+          </div>
+
+          <div class="nt">
+            Across <span data-live="active-field-count">0</span> fields
+          </div>
+
+        </article>
+
+        <article class="st">
+
+          <div class="tl harvest-icon">
+            <svg class="i"><use href="#calendar" /></svg>
+          </div>
+
+          <div class="lb">Next harvest</div>
+
+          <div class="nm">
+            <span data-live="next-harvest-days">–</span><small>days</small>
+          </div>
+
+          <div class="pb">
+            <b data-live="next-harvest-bar" style="width: 0%"></b>
+          </div>
+
+          <div class="nt" data-live="next-harvest-label">
+            No harvest date set
+          </div>
+
+        </article>
+
+        <article class="st">
+
+          <div class="tl humidity-icon">
+            <svg class="i"><use href="#humidity" /></svg>
+          </div>
+
+          <div class="lb">Air humidity</div>
+
+          <div class="nm">
+            <span data-live="avg-humidity">—</span><small>% RH</small>
+          </div>
+
+          <div class="humidity-status" data-live="humidity-summary">
+            Waiting for humidity sensor
+          </div>
+
+        </article>
+
+        <article class="st">
+
+          <div class="tl soil-ph-icon" aria-hidden="true">
+            <span>pH</span>
+          </div>
+
+          <div class="lb">Soil pH</div>
+
+          <div class="nm">
+            <span data-live="avg-soil-ph">—</span>
+          </div>
+
+          <div class="humidity-status" data-live="soil-ph-status">
+            Awaiting pH sensor
+          </div>
+
+          <div class="nt" data-live="soil-ph-summary">
+            No pH readings available
+          </div>
+
+        </article>
+
+      </section>
+
+      <!-- Sensor monitoring charts -->
+      <section class="sensor-monitoring-section" id="trend" aria-label="Sensor monitoring charts">
+
+        <article class="sensor-chart-card sensor-chart-card--moisture">
+          <div class="sensor-chart-card-header">
+            <h3 class="sensor-chart-card-title">
+              Soil Moisture <span class="sensor-chart-period">— Last 7 Days</span>
+            </h3>
+            <span class="sensor-chart-average" id="soilMoistureAverage">Avg —</span>
+          </div>
+
+          <div class="sensor-chart-plot">
+            <canvas
+              id="soilMoistureChart"
+              role="img"
+              aria-label="Soil moisture daily average for the last seven days"
+            ></canvas>
+          </div>
+
+          <p class="sensor-chart-message" id="soilMoistureChartMessage" role="status" aria-live="polite" hidden></p>
+        </article>
+
+        <div class="sensor-chart-card-grid">
+
+          <article class="sensor-chart-card sensor-chart-card--temperature">
+            <div class="sensor-chart-card-header">
+              <h3 class="sensor-chart-card-title">
+                Temperature <span class="sensor-chart-period">— Last 24 Hours</span>
+              </h3>
+              <span class="sensor-chart-average" id="temperatureAverage">Avg —</span>
+            </div>
+
+            <div class="sensor-chart-plot">
+              <canvas
+                id="temperatureTrendChart"
+                role="img"
+                aria-label="Temperature averages in two-hour intervals for the current day"
+              ></canvas>
+            </div>
+
+            <p class="sensor-chart-message" id="temperatureChartMessage" role="status" aria-live="polite" hidden></p>
+          </article>
+
+          <article class="sensor-chart-card sensor-chart-card--humidity">
+            <div class="sensor-chart-card-header">
+              <h3 class="sensor-chart-card-title">
+                Humidity <span class="sensor-chart-period">— Last 24 Hours</span>
+              </h3>
+              <span class="sensor-chart-average" id="humidityAverage">Avg —</span>
+            </div>
+
+            <div class="sensor-chart-plot">
+              <canvas
+                id="humidityTrendChart"
+                role="img"
+                aria-label="Humidity averages in two-hour intervals for the current day"
+              ></canvas>
+            </div>
+
+            <p class="sensor-chart-message" id="humidityChartMessage" role="status" aria-live="polite" hidden></p>
+          </article>
+
+          <article class="sensor-chart-card sensor-chart-card--soil-ph">
+            <div class="sensor-chart-card-header">
+              <h3 class="sensor-chart-card-title">
+                Soil pH <span class="sensor-chart-period">— Last 24 Hours</span>
+              </h3>
+              <span class="sensor-chart-average" id="soilPhAverage">Avg —</span>
+            </div>
+
+            <div class="sensor-chart-plot">
+              <canvas
+                id="soilPhTrendChart"
+                role="img"
+                aria-label="Soil pH averages in two-hour intervals for the current day"
+              ></canvas>
+            </div>
+
+            <p class="sensor-chart-message" id="soilPhChartMessage" role="status" aria-live="polite" hidden></p>
+          </article>
+
+        </div>
+      </section>
+            <!-- Field Conditions Summary -->
+      <section
+        class="field-conditions-section"
+        id="fieldConditionsSummary"
+        aria-label="Field conditions summary"
+      >
+
+        <article class="field-condition-hero">
+
+          <div class="field-condition-eyebrow">
+            Field Conditions
+          </div>
+
+          <div class="field-condition-temperature">
+            <strong id="fieldConditionAverageTemperature">—</strong>
+            <span class="field-condition-degree">°</span>
+            <span class="field-condition-unit">Celsius</span>
+          </div>
+
+          <div
+            class="field-condition-status"
+            id="fieldConditionTemperatureStatus"
+            data-status="empty"
+          >
+            Waiting for readings
+          </div>
+
+          <p
+            class="field-condition-message"
+            id="fieldConditionTemperatureMessage"
+          >
+            Temperature readings will appear when your assigned fields begin reporting.
+          </p>
+
+          <div class="field-condition-footer">
+            <svg class="i"><use href="#thermometer" /></svg>
+            <span>Average across assigned fields</span>
+          </div>
+
+        </article>
+
+        <div class="field-summary-panel">
+
+          <header class="field-summary-header">
+            <div>
+              <h2>Today's field summary</h2>
+              <p>Latest available readings across your assigned fields</p>
+            </div>
+          </header>
+
+          <div class="field-summary-stat-grid">
+
+            <article class="field-summary-stat-card">
+              <div class="field-summary-stat-label">
+                <svg class="i"><use href="#drop" /></svg>
+                Driest field
+              </div>
+              <strong id="fieldConditionDriestName">—</strong>
+              <div
+                class="field-summary-stat-value is-dry"
+                id="fieldConditionDriestValue"
+              >—</div>
+              <p id="fieldConditionDriestNote">
+                Waiting for soil-moisture readings.
+              </p>
+            </article>
+
+            <article class="field-summary-stat-card">
+              <div class="field-summary-stat-label">
+                <svg class="i"><use href="#thermometer" /></svg>
+                Hottest field
+              </div>
+              <strong id="fieldConditionHottestName">—</strong>
+              <div
+                class="field-summary-stat-value is-hot"
+                id="fieldConditionHottestValue"
+              >—</div>
+              <p id="fieldConditionHottestNote">
+                Waiting for temperature readings.
+              </p>
+            </article>
+
+            <article class="field-summary-stat-card">
+              <div class="field-summary-stat-label">
+                <svg class="i"><use href="#wifi" /></svg>
+                Fields reporting
+              </div>
+              <strong id="fieldConditionReportingCount">0 of 0</strong>
+              <div class="field-summary-stat-value is-online">
+                Latest readings available
+              </div>
+              <p id="fieldConditionReportingNames">
+                No fields reporting yet.
+              </p>
+            </article>
+
+          </div>
+
+          <div
+            class="field-condition-grid"
+            id="fieldConditionCards"
+            role="list"
+            aria-live="polite"
+          >
+            <p class="field-condition-empty">
+              Loading field conditions...
+            </p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Field status and upcoming harvest -->
+      <div class="field-status-layout">
+
+        <section class="cd" id="fields">
+
+          <h3>Field status</h3>
+          <div class="sub">Live condition of your active fields</div>
+
+          <table class="field-status-table">
+
+            <thead>
+              <tr>
+                <th>Field / crop</th>
+                <th>Moisture</th>
+                <th>Temperature</th>
+                <th>Humidity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="fieldRows">
+
+              <tr>
+                <td colspan="5" class="data-pending">
+                  Loading field records…
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+          <div class="harvest-inline">
+
+            <div class="harvest-inline-heading">
+
+              <div class="harvest-card-icon">
+                <svg class="i"><use href="#calendar" /></svg>
+              </div>
+
+              <div>
+                <h3>Upcoming harvest</h3>
+                <p>Active crops with planned harvest dates</p>
+              </div>
+
+            </div>
+
+            <div id="upcomingHarvestCard">
+              <p class="sub">No upcoming harvest records found.</p>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- Crop production records -->
+      <section class="cd" id="crops">
+
+        <div class="crop-section-heading">
+
+          <div>
+            <h3>Crop production records</h3>
+            <div class="sub">Crops planted in each field</div>
+          </div>
+
+          <label class="crop-page-size-control" for="cropRowsPerPage">
+            <span>Rows per page:</span>
+
+            <select id="cropRowsPerPage" name="cropRowsPerPage">
+              <option value="6">6</option>
+              <option value="12" selected>12</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+
+        </div>
+
+        <!-- Add Crop form -->
+        <form class="mini" id="addCropForm">
+
+          <select name="field_id" title="Field" required disabled>
+            <option value="">Loading fields…</option>
+          </select>
+
+          <input name="crop_type" placeholder="Crop" required disabled />
+
+          <input
+            type="date"
+            name="planting_date"
+            title="Planting date"
+            required
+            disabled
+          />
+
+          <input
+            type="date"
+            name="harvest_date"
+            title="Harvest date"
+            disabled
+          />
+
+          <button type="button" class="btn" disabled>
+            Add crop
+          </button>
+
+        </form>
+
+        <!-- Recently Removed -->
+        <div class="crop-table-toolbar">
+
+          <details class="crop-recycle-bin" id="cropRecycleBin" hidden>
+
+            <summary>
+              <span>Recently Removed</span>
+              <span class="crop-recycle-count" id="cropRecycleBinCount">0</span>
+            </summary>
+
+            <div class="crop-recycle-popover">
+
+              <h4>Recently Removed</h4>
+
+              <p class="crop-recycle-description">
+                Restore crop records you previously removed.
+              </p>
+
+              <ul
+                class="crop-recycle-list"
+                id="cropRecycleBinList"
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <li class="crop-recycle-empty">
+                  Loading removed crop records…
+                </li>
+              </ul>
+
+              <p
+                class="crop-recycle-status"
+                id="cropRecycleBinStatus"
+                role="status"
+                aria-live="polite"
+              ></p>
+
+            </div>
+
+          </details>
+
+        </div>
+
+        <!-- Crop production table -->
+        <div class="crop-table-scroll">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Crop</th>
+                <th>Field</th>
+                <th>Planting date</th>
+                <th>Harvest date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="cropRows">
+              <tr>
+                <td colspan="6" class="data-pending">
+                  Loading crop records…
+                </td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="crop-pagination" id="cropPagination">
+
+          <p
+            class="crop-pagination-summary"
+            id="cropPaginationSummary"
+            role="status"
+            aria-live="polite"
+          >
+            Showing 0–0 of 0 records
+          </p>
+
+          <nav
+            class="crop-pagination-controls"
+            aria-label="Crop production pagination"
+          >
+
+            <button
+              type="button"
+              class="crop-page-button crop-page-previous"
+              id="cropPreviousPage"
+              disabled
+            >
+              ‹ Prev
+            </button>
+
+            <div
+              class="crop-page-numbers"
+              id="cropPageNumbers"
+            ></div>
+
+            <button
+              type="button"
+              class="crop-page-button crop-page-next"
+              id="cropNextPage"
+              disabled
+            >
+              Next ›
+            </button>
+
+          </nav>
+
+        </div>
+
+        <!-- Undo notification -->
+        <div
+          class="crop-undo-toast"
+          id="cropUndoToast"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+
+          <span id="cropUndoMessage">
+            Crop record moved to Recently Removed.
+          </span>
+
+          <button
+            type="button"
+            class="crop-undo-button"
+            id="cropUndoButton"
+            hidden
+          >
+            Undo
+          </button>
+
+          <button
+            type="button"
+            class="crop-undo-dismiss"
+            id="cropUndoDismiss"
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- Farmer harvest report history -->
+      <section
+        class="cd"
+        id="harvestReports"
+        data-role-visible="false"
+        hidden
+      >
+
+        <div class="harvest-reports-section-heading">
+          <div>
+            <h3>My Harvest Reports</h3>
+            <div class="sub">
+              Track submitted harvest reports and Admin verification.
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="harvestReportsList"
+          aria-live="polite"
+          aria-busy="false"
+        >
+          <p class="harvest-empty">
+            Your harvest report history will appear here.
+          </p>
+        </div>
+
+        <p
+          class="harvest-reports-status"
+          id="harvestReportsStatus"
+          role="status"
+          aria-live="polite"
+        >
+          Loading your harvest reports…
+        </p>
+
+      </section>
+            <!-- Farm input records -->
+      <section class="cd" id="inputs">
+
+        <!-- Section heading and rows per page -->
+        <div class="crop-section-heading">
+
+          <div>
+            <h3>Farm inputs</h3>
+            <div class="sub">
+              Seeds, fertilizers and pesticides used
+            </div>
+          </div>
+
+          <label
+            class="crop-page-size-control"
+            for="inputRowsPerPage"
+          >
+            <span>Rows per page:</span>
+
+            <select
+              id="inputRowsPerPage"
+              name="inputRowsPerPage"
+            >
+              <option value="6">6</option>
+              <option value="12" selected>12</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+
+        </div>
+
+        <!-- Add Farm Input Form -->
+        <form class="mini" id="addInputForm">
+
+          <select
+            name="field_id"
+            title="Field"
+            required
+            disabled
+          >
+            <option value="">Loading fields…</option>
+          </select>
+
+          <input
+            type="date"
+            name="input_date"
+            title="Date used"
+            required
+            disabled
+          />
+
+          <select
+            name="type"
+            title="Type"
+            disabled
+          >
+            <option value="seed">Seed</option>
+            <option value="fertilizer">Fertilizer</option>
+            <option value="pesticide">Pesticide</option>
+          </select>
+
+          <input
+            name="item"
+            placeholder="Item"
+            required
+            disabled
+          />
+
+          <input
+            name="amount"
+            placeholder="Amount"
+            required
+            disabled
+          />
+
+          <button
+            class="btn"
+            type="button"
+            disabled
+          >
+            Add input
+          </button>
+
+        </form>
+
+        <!-- Recently Removed -->
+        <div class="crop-table-toolbar farm-inputs-toolbar">
+
+          <details
+            class="crop-recycle-bin"
+            id="inputRecycleBin"
+            hidden
+          >
+
+            <summary>
+              <span>Recently Removed</span>
+
+              <span
+                class="crop-recycle-count"
+                id="inputRecycleBinCount"
+              >0</span>
+            </summary>
+
+            <div class="crop-recycle-popover">
+
+              <h4>Recently Removed</h4>
+
+              <p class="crop-recycle-description">
+                Restore farm input records you previously removed.
+              </p>
+
+              <ul
+                class="crop-recycle-list"
+                id="inputRecycleBinList"
+                aria-live="polite"
+                aria-busy="true"
+              >
+                <li class="crop-recycle-empty">
+                  Loading removed farm input records…
+                </li>
+              </ul>
+
+              <p
+                class="crop-recycle-status"
+                id="inputRecycleBinStatus"
+                role="status"
+                aria-live="polite"
+              ></p>
+
+            </div>
+
+          </details>
+
+        </div>
+
+        <!-- Farm Inputs Table -->
+        <div class="farm-input-table-scroll">
+
+          <table>
+
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Item</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+
+            <tbody id="inputRows">
+
+              <tr>
+                <td colspan="5" class="data-pending">
+                  Loading farm input records…
+                </td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- Farm Inputs Pagination -->
+        <div
+          class="crop-pagination"
+          id="inputPagination"
+        >
+
+          <p
+            class="crop-pagination-summary"
+            id="inputPaginationSummary"
+            role="status"
+            aria-live="polite"
+          >
+            Showing 0–0 of 0 records
+          </p>
+
+          <nav
+            class="crop-pagination-controls"
+            aria-label="Farm input pagination"
+          >
+
+            <button
+              type="button"
+              class="crop-page-button crop-page-previous"
+              id="inputPreviousPage"
+              disabled
+            >
+              ‹ Prev
+            </button>
+
+            <div
+              class="crop-page-numbers"
+              id="inputPageNumbers"
+            ></div>
+
+            <button
+              type="button"
+              class="crop-page-button crop-page-next"
+              id="inputNextPage"
+              disabled
+            >
+              Next ›
+            </button>
+
+          </nav>
+
+        </div>
+
+      </section>
+
+      <!-- Notifications and reports -->
+      <div class="g2">
+
+        <section class="cd" id="alerts">
+
+          <h3>Notifications</h3>
+          <div class="sub">Saved sensor alerts, status, and notification history</div>
+
+          <div class="notification-controls">
+            <label class="notification-filter" for="notificationFilter">
+              <span>Show</span>
+              <select id="notificationFilter" name="notificationFilter">
+                <option value="all">All notifications</option>
+                <option value="active">Active</option>
+                <option value="resolved">Resolved</option>
+                <option value="unread">Unread</option>
+                <option value="read">Read</option>
+              </select>
+            </label>
+
+            <button
+              class="notification-mark-all"
+              id="markAllNotificationsRead"
+              type="button"
+              disabled
+            >
+              Mark all as read
+            </button>
+          </div>
+
+          <p
+            class="notification-status"
+            id="notificationStatus"
+            role="status"
+            aria-live="polite"
+          >Loading saved notifications…</p>
+
+          <div
+            class="notification-list"
+            id="notificationList"
+            role="list"
+            aria-live="polite"
+            aria-busy="true"
+          >
+            <p class="notification-empty">
+              Saved notifications will appear here.
+            </p>
+          </div>
+
+        </section>
+
+        <section class="cd" id="reports" hidden>
+
+          <h3>Reports &amp; exports</h3>
+
+          <p class="sub">
+            Export crop production, farm input, and sensor records for offline review.
+          </p>
+
+          <div class="btns">
+
+            <button
+              class="btn ghost"
+              type="button"
+              data-report-kind="crops"
+            >
+              Export crop records
+            </button>
+
+            <button
+              class="btn ghost"
+              type="button"
+              data-report-kind="inputs"
+            >
+              Export farm inputs
+            </button>
+
+            <button
+              class="btn ghost"
+              type="button"
+              data-report-kind="readings"
+            >
+              Export sensor readings
+            </button>
+
+          </div>
+
+          <p
+            class="nt"
+            id="reportStatus"
+            role="status"
+            aria-live="polite"
+          >
+            Select a report to start the export.
+          </p>
+
+        </section>
+
+      </div>
+
+      <!-- Dashboard footer -->
+      <div class="ft">
+
+        CropTrack · Cooperative Farmers of Barangay Catuday
+
+        <span id="sensor-refresh-state" aria-live="polite">
+          · Dashboard authentication ready; live data connection is the next step.
+        </span>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Logout confirmation dialog -->
+  <dialog
+    class="logout-dialog"
+    id="logoutDialog"
+    aria-labelledby="logoutDialogTitle"
+    aria-describedby="logoutDialogDescription"
+  >
+
+    <h2 id="logoutDialogTitle">
+      Log out of CropTrack?
+    </h2>
+
+    <p id="logoutDialogDescription">
+      Are you sure you want to end your current session?
+    </p>
+
+    <div class="logout-dialog-actions">
+
+      <button
+        type="button"
+        class="logout-cancel"
+        id="cancelLogout"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="logout-confirm"
+        id="confirmLogout"
+      >
+        Yes, log out
+      </button>
+
+    </div>
+
+  </dialog>
+
+  <!-- Farmer harvest report dialog -->
+  <dialog
+    class="harvest-report-dialog"
+    id="harvestReportDialog"
+    aria-labelledby="harvestReportDialogTitle"
+    aria-describedby="harvestReportDialogDescription"
+  >
+
+    <h2 id="harvestReportDialogTitle">
+      Report Harvest Completed
+    </h2>
+
+    <p
+      class="harvest-report-dialog-description"
+      id="harvestReportDialogDescription"
+    ></p>
+
+    <form class="harvest-report-form" id="harvestReportForm">
+
+      <label for="actualHarvestDate">
+        Actual harvest date
+
+        <input
+          type="date"
+          id="actualHarvestDate"
+          name="actual_harvest_date"
+          required
+        />
+      </label>
+
+      <label for="harvestReportNotes">
+        Notes (optional)
+
+        <textarea
+          id="harvestReportNotes"
+          name="notes"
+          maxlength="2000"
+          placeholder="Add harvest details or other information..."
+        ></textarea>
+
+        <span class="harvest-report-form-hint">
+          Maximum 2,000 characters.
+        </span>
+      </label>
+
+      <p
+        id="harvestReportFormMessage"
+        role="alert"
+        aria-live="polite"
+      ></p>
+
+      <div class="harvest-report-dialog-actions">
+
+        <button
+          type="button"
+          class="harvest-report-cancel"
+          id="cancelHarvestReport"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="harvest-report-action"
+          id="submitHarvestReport"
+        >
+          Submit Report
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+  <!-- Dashboard search -->
+  <script>
+    (() => {
+      const search = document.getElementById('dashboardSearch');
+
+      if (!search) return;
+
+      search.addEventListener('input', () => {
+        const query = search.value.trim().toLowerCase();
+
+        const rows = document.querySelectorAll(
+          '#fieldRows tr, #cropRows tr, #inputRows tr'
+        );
+
+        rows.forEach((row) => {
+          if (row.querySelector('.data-pending')) {
+            row.hidden = false;
+            return;
+          }
+
+          const rowText = row.textContent.toLowerCase();
+
+          row.hidden =
+            query !== '' &&
+            !rowText.includes(query);
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>

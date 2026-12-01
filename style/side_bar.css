@@ -1,0 +1,344 @@
+/* Sidebar layout and animation. */
+
+#dashboardApp,
+#appShell {
+  --sidebar-width: 220px;
+
+  display: grid !important;
+  grid-template-columns: 0px minmax(0, 1fr) !important;
+  min-height: 100vh;
+
+  transition:
+    grid-template-columns 280ms cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+
+/* Expanded sidebar takes space from the dashboard. */
+#dashboardApp.sidebar-open,
+#appShell.sidebar-open {
+  grid-template-columns:
+    var(--sidebar-width) minmax(0, 1fr) !important;
+}
+
+/* Sidebar occupies the first grid column. */
+#dashboardSidebar,
+#appSidebar {
+  position: sticky !important;
+  top: 0 !important;
+  align-self: start;
+
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+
+  padding: 0 !important;
+  overflow: hidden;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 180ms ease,
+    padding 280ms ease,
+    visibility 0s linear 280ms;
+}
+
+/* Sidebar becomes visible when expanded. */
+#dashboardApp.sidebar-open #dashboardSidebar,
+#appShell.sidebar-open #appSidebar {
+  padding: 22px 12px !important;
+
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  transition:
+    opacity 220ms ease,
+    padding 280ms ease,
+    visibility 0s;
+}
+
+/* Main dashboard occupies the second grid column. */
+#dashboardApp > main,
+#appShell > main {
+  grid-column: 2;
+
+  width: 100%;
+  min-width: 0;
+  padding: 28px 36px;
+}
+
+/* Toolbar stays inside the dashboard area. */
+#dashboardApp main > .tb,
+#appShell main > .tb {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  background: var(--surface);
+}
+
+/* Keep the hamburger in its original toolbar position. */
+#dashboardApp .tb #sidebarToggle,
+#appShell .tb #sidebarToggle {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+
+  z-index: 101;
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+
+  place-items: center;
+  padding: 0;
+
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+
+  background: var(--dk);
+  color: #fff;
+
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+#dashboardApp .tb #sidebarToggle:hover,
+#appShell .tb #sidebarToggle:hover {
+  border-color: var(--gr);
+  background: var(--gr);
+}
+
+#dashboardApp .tb #sidebarToggle:focus-visible,
+#appShell .tb #sidebarToggle:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+/* Do not display a second toggle inside the sidebar. */
+#dashboardSidebar .sidebar-toggle,
+#appSidebar .sidebar-toggle {
+  display: none !important;
+}
+
+/* Sidebar branding. */
+#dashboardSidebar .sidebar-top,
+#appSidebar .sidebar-top {
+  flex: none;
+}
+
+#dashboardSidebar .logo,
+#appSidebar .logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#dashboardSidebar .logo .side-label,
+#appSidebar .logo .side-label {
+  flex: 1;
+  min-width: 0;
+  opacity: 1;
+  white-space: normal;
+}
+
+/* Sidebar navigation links. */
+#dashboardSidebar > a,
+#appSidebar > a {
+  flex: none;
+  min-width: 0;
+}
+
+/* Sidebar logout button. */
+#dashboardSidebar .logout-trigger,
+#appSidebar .logout-trigger {
+  flex: none;
+  width: 100%;
+}
+
+/* Keep the status card at the bottom. */
+#dashboardSidebar .net,
+#appSidebar .net {
+  flex: none;
+  margin-top: auto;
+}
+
+/* Responsive sidebar behavior. Desktop keeps the expanding grid sidebar. */
+@media (max-width: 860px) {
+  /* On tablet/mobile, the sidebar becomes an overlay drawer instead of
+     taking width away from the dashboard content. */
+  #dashboardApp,
+  #appShell,
+  #dashboardApp.sidebar-open,
+  #appShell.sidebar-open {
+    --sidebar-width: min(84vw, 290px);
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #dashboardApp > main,
+  #appShell > main {
+    grid-column: 1 !important;
+    padding: 22px 18px;
+  }
+
+  #dashboardSidebar,
+  #appSidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 1000;
+    width: min(84vw, 290px);
+    min-width: 0;
+    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    padding: 18px 12px !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--side-bg, var(--dk));
+    box-shadow: 14px 0 36px rgb(0 0 0 / 16%);
+    transform: translateX(-105%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 240ms cubic-bezier(0.22, 0.7, 0.25, 1),
+      opacity 180ms ease,
+      visibility 0s linear 240ms;
+  }
+
+  #dashboardApp.sidebar-open #dashboardSidebar,
+  #appShell.sidebar-open #appSidebar {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      transform 240ms cubic-bezier(0.22, 0.7, 0.25, 1),
+      opacity 180ms ease,
+      visibility 0s;
+  }
+
+  /* Keep the close toggle visible outside the open drawer. */
+  #dashboardApp.sidebar-open .tb #sidebarToggle,
+  #appShell.sidebar-open .tb #sidebarToggle {
+    position: fixed !important;
+    top: 12px !important;
+    left: calc(min(84vw, 290px) + 12px) !important;
+    z-index: 1200;
+  }
+
+  #dashboardSidebar,
+  #appSidebar {
+    font-size: 13px;
+  }
+
+  #dashboardSidebar > a,
+  #appSidebar > a,
+  #dashboardSidebar .logout-trigger,
+  #appSidebar .logout-trigger {
+    gap: 9px;
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+
+  #dashboardSidebar .wk,
+  #appSidebar .wk {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  #dashboardApp > main,
+  #appShell > main {
+    padding: 16px 12px;
+  }
+
+  #dashboardSidebar,
+  #appSidebar {
+    width: min(86vw, 280px);
+    padding: 16px 9px !important;
+    font-size: 12px;
+  }
+
+  #dashboardApp.sidebar-open .tb #sidebarToggle,
+  #appShell.sidebar-open .tb #sidebarToggle {
+    left: calc(min(86vw, 280px) + 10px) !important;
+  }
+
+  #dashboardSidebar > a,
+  #appSidebar > a,
+  #dashboardSidebar .logout-trigger,
+  #appSidebar .logout-trigger {
+    gap: 8px;
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  #dashboardSidebar .wk,
+  #appSidebar .wk {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  #dashboardSidebar .net,
+  #appSidebar .net {
+    padding: 10px;
+  }
+}
+
+/* The drawer is positioned over the page; no separate backdrop is required. */
+.sidebar-backdrop {
+  display: none !important;
+}
+
+/* Reduced motion accessibility. */
+@media (prefers-reduced-motion: reduce) {
+  #dashboardApp,
+  #appShell,
+  #dashboardSidebar,
+  #appSidebar {
+    transition: none !important;
+  }
+}
+
+/* Fade the sidebar in when restoring its saved open state */
+#dashboardApp #dashboardSidebar.sidebar-refresh-fade,
+#appShell #appSidebar.sidebar-refresh-fade {
+  animation: croptrack-sidebar-fade-in 450ms ease both;
+}
+
+@keyframes croptrack-sidebar-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboardApp #dashboardSidebar.sidebar-refresh-fade,
+  #appShell #appSidebar.sidebar-refresh-fade {
+    animation: none !important;
+  }
+}

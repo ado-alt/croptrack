@@ -1,0 +1,1401 @@
+/* Crop Production layout, status badges, pagination, and recovery. */
+
+#crops {
+    position: relative;
+    z-index: 5;
+    overflow: visible;
+}
+
+/* Section heading */
+.crop-section-heading {
+    position: relative;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 0 0 20px;
+}
+
+.crop-section-heading > div:first-child {
+    min-width: 0;
+}
+
+.crop-section-heading h3 {
+    margin: 0 0 5px;
+}
+
+.crop-section-heading .sub {
+    margin: 0;
+}
+
+/* Rows per page at the upper-right */
+.crop-page-size-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 42px;
+    margin-left: auto;
+    color: #27392f;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.crop-page-size-control select {
+    min-width: 88px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #deded2;
+    border-radius: 10px;
+    background: #fff;
+    color: #23372c;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Add Crop form */
+#crops #addCropForm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+#crops #addCropForm input,
+#crops #addCropForm select {
+    min-height: 42px;
+}
+
+/* Recently Removed toolbar */
+#crops .crop-table-toolbar {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 12px 0 16px;
+}
+
+/* Recently Removed dropdown */
+#crops .crop-recycle-bin {
+    position: relative;
+    z-index: 50;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+#crops .crop-recycle-bin[hidden] {
+    display: none !important;
+}
+
+/* Recently Removed button */
+#crops .crop-recycle-bin > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid #d9e4d9;
+    border-radius: 11px;
+    background: #fff;
+    color: #244d37;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    list-style: none;
+    box-sizing: border-box;
+}
+
+#crops .crop-recycle-bin > summary::-webkit-details-marker {
+    display: none;
+}
+
+#crops .crop-recycle-bin > summary::marker {
+    content: "";
+}
+
+#crops .crop-recycle-bin[open] > summary {
+    border-color: #2b8055;
+    background: #f3f8f3;
+}
+
+/* CSS-drawn arrow, vertically centered */
+#crops .crop-recycle-bin > summary::after {
+    content: "";
+    display: block;
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    margin: 0 2px 3px 5px;
+    align-self: center;
+    border-right: 1.8px solid #62766a;
+    border-bottom: 1.8px solid #62766a;
+    transform: rotate(45deg);
+    transform-origin: center;
+    transition: transform 160ms ease;
+}
+
+#crops .crop-recycle-bin[open] > summary::after {
+    margin-bottom: -3px;
+    transform: rotate(225deg);
+}
+
+#crops .crop-recycle-count {
+    display: inline-grid;
+    min-width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #e7f1e8;
+    color: #236342;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* Recently Removed popup */
+#crops .crop-recycle-popover {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 9px);
+    right: 0;
+    left: auto;
+    box-sizing: border-box;
+    width: min(360px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+    max-height: min(420px, 65vh);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 17px;
+    border: 1px solid #e5e6dc;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 16px 38px rgba(24, 48, 34, 0.16);
+}
+
+#crops .crop-recycle-popover h4 {
+    margin: 0 0 5px;
+    color: #1b2e23;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+#crops .crop-recycle-description {
+    margin: 0 0 12px;
+    color: #68786e;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#crops .crop-recycle-list {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#crops .crop-recycle-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 0;
+    border-top: 1px solid #edf0e9;
+}
+
+#crops .crop-recycle-item-main {
+    min-width: 0;
+}
+
+#crops .crop-recycle-item-name {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #25392d;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#crops .crop-recycle-item-meta {
+    display: block;
+    max-width: 100%;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+    color: #68786e;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#crops .crop-restore-button {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 9px;
+    background: #16834e;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#crops .crop-restore-button:hover:not(:disabled),
+.crop-undo-button:hover:not(:disabled) {
+    background: #116c40;
+}
+
+#crops .crop-restore-button:disabled,
+.crop-undo-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+#crops .crop-recycle-empty {
+    padding: 14px 0 4px;
+    color: #68786e;
+    font-size: 12px;
+}
+
+#crops .crop-recycle-status {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    color: #54705d;
+    font-size: 11px;
+}
+
+/* Crop Production table */
+#crops .crop-table-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+
+#crops .crop-table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#crops .crop-table-scroll thead th {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e7e9e1;
+    color: #68786e;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#crops .crop-table-scroll tbody td {
+    padding: 15px 12px;
+    border-top: 1px solid #edf0e9;
+    color: #27392f;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+#crops .crop-table-scroll thead th:first-child,
+#crops .crop-table-scroll tbody td:first-child {
+    padding-left: 8px;
+}
+
+#crops .crop-table-scroll thead th:nth-child(5),
+#crops .crop-table-scroll tbody td:nth-child(5) {
+    min-width: 135px;
+}
+
+#crops .crop-table-scroll tbody tr:hover {
+    background: #fafbf8;
+}
+
+/* Crop status badges */
+.crop-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 27px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.crop-status-growing {
+    background: #e6f2f7;
+    color: #3e7188;
+}
+
+.crop-status-needs-water {
+    background: #fde8e6;
+    color: #c84c47;
+}
+
+.crop-status-ready-harvest {
+    background: #fff2cf;
+    color: #8a6b0a;
+}
+
+.crop-status-completed {
+    background: #e7f1e8;
+    color: #286746;
+}
+
+/* Pagination */
+.crop-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0e9;
+}
+
+.crop-pagination-summary {
+    margin: 0;
+    color: #26372d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.crop-pagination-controls,
+.crop-page-numbers {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.crop-page-button {
+    display: inline-flex;
+    min-width: 38px;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border: 1px solid #e2e2d8;
+    border-radius: 999px;
+    background: #fff;
+    color: #26372d;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
+}
+
+.crop-page-button:hover:not(:disabled) {
+    border-color: #24945c;
+    background: #f0f8f2;
+}
+
+.crop-page-button.is-active {
+    border-color: #23965c;
+    background: #23965c;
+    color: #fff;
+}
+
+.crop-page-button:disabled {
+    color: #a9b0aa;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.crop-page-previous,
+.crop-page-next {
+    padding-inline: 13px;
+}
+
+.crop-page-ellipsis {
+    padding: 0 3px;
+    color: #68786e;
+}
+
+/* Undo notification */
+.crop-undo-toast {
+    position: fixed;
+    z-index: 1000;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    max-width: min(560px, calc(100vw - 32px));
+    align-items: center;
+    gap: 14px;
+    padding: 13px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 13px;
+    background: #0b402f;
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(14, 49, 32, 0.24);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.crop-undo-toast[hidden] {
+    display: none !important;
+}
+
+.crop-undo-toast > span {
+    flex: 1 1 auto;
+}
+
+.crop-undo-button {
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #d7f0d8;
+    color: #185b38;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.crop-undo-dismiss {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #e5eee7;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.crop-undo-dismiss:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Keyboard focus */
+.crop-page-size-control select:focus-visible,
+.crop-page-button:focus-visible,
+#crops .crop-restore-button:focus-visible,
+.crop-undo-button:focus-visible,
+.crop-undo-dismiss:focus-visible {
+    outline: 2px solid #2a7550;
+    outline-offset: 3px;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    .crop-section-heading {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 620px) {
+    .crop-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .crop-section-heading .crop-page-size-control {
+        align-self: flex-end;
+    }
+
+    #crops .crop-table-toolbar {
+        margin-top: 12px;
+        margin-bottom: 12px;
+    }
+
+    #crops .crop-recycle-popover {
+        width: min(340px, calc(100vw - 40px));
+        max-width: calc(100vw - 40px);
+    }
+
+    #crops .crop-recycle-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .crop-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 12px;
+    }
+
+    .crop-pagination-controls {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .crop-page-button {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 6px 9px;
+    }
+
+    .crop-undo-toast {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        max-width: none;
+        gap: 9px;
+    }
+}
+.crop-harvest-action-status {
+    color: var(--mu);
+    font-size: 12px;
+}
+
+.crop-harvest-action-locked {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #fff3d6;
+    color: #916b20;
+    font-size: 11px;
+    font-weight: 700;
+}
+/* =========================================================
+   CROPTRACK — MOBILE LAYOUT FIX
+   Append to the bottom of crop-production.css
+   ========================================================= */
+
+@media (max-width: 620px) {
+
+    /* Keep dashboard sections within the phone width */
+    #fields,
+    #crops,
+    #inputs {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 16px;
+    }
+
+    /* -----------------------------------------------------
+       FIELD STATUS — convert rows into mobile cards
+       ----------------------------------------------------- */
+
+    #fields .field-status-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    #fields .field-status-table thead {
+        display: none;
+    }
+
+    #fields .field-status-table tbody {
+        display: grid;
+        gap: 10px;
+    }
+
+    #fields .field-status-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid var(--ln);
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    #fields .field-status-table tbody tr[hidden] {
+        display: none !important;
+    }
+
+    #fields .field-status-table tbody td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        font-size: 13px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* Field name and crop */
+    #fields .field-status-table tbody td:first-child {
+        grid-column: 1 / -1;
+        padding-bottom: 9px;
+        border-bottom: 1px solid var(--ln);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    #fields .field-status-table tbody td:first-child small {
+        display: block;
+        margin-top: 4px;
+        color: var(--mu);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    /* Labels for sensor values */
+    #fields .field-status-table tbody td:nth-child(2)::before,
+    #fields .field-status-table tbody td:nth-child(3)::before,
+    #fields .field-status-table tbody td:nth-child(4)::before,
+    #fields .field-status-table tbody td:nth-child(5)::before {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--mu);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    #fields .field-status-table tbody td:nth-child(2)::before {
+        content: "Moisture";
+    }
+
+    #fields .field-status-table tbody td:nth-child(3)::before {
+        content: "Temperature";
+    }
+
+    #fields .field-status-table tbody td:nth-child(4)::before {
+        content: "Humidity";
+    }
+
+    #fields .field-status-table tbody td:nth-child(5)::before {
+        content: "Status";
+    }
+
+    #fields .field-status-table tbody td:nth-child(5) {
+        grid-column: 1 / -1;
+    }
+
+    /* Loading and empty messages should occupy the whole card */
+    #fields .field-status-table tbody td[colspan] {
+        grid-column: 1 / -1;
+        padding: 8px 0;
+        border: 0;
+        font-weight: 400;
+    }
+
+    #fields .field-status-table tbody td[colspan]::before {
+        content: none;
+    }
+
+    /* -----------------------------------------------------
+       UPCOMING HARVEST
+       ----------------------------------------------------- */
+
+    .harvest-inline {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .harvest-inline-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .harvest-inline #upcomingHarvestCard {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 0;
+    }
+
+    .upcoming-harvest-list {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .upcoming-harvest-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .upcoming-harvest-date {
+        white-space: normal;
+    }
+
+    /* -----------------------------------------------------
+       CROP PRODUCTION — form layout
+       ----------------------------------------------------- */
+
+    #crops #addCropForm {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        width: 100%;
+    }
+
+    #crops #addCropForm input,
+    #crops #addCropForm select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 44px;
+    }
+
+    #crops #addCropForm button {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 44px;
+    }
+
+    #crops .crop-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    #crops .crop-page-size-control {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        margin-left: 0;
+    }
+
+    #crops .crop-table-toolbar {
+        justify-content: flex-start;
+    }
+
+    /* Keep the full table available by horizontal swiping.
+       This preserves your existing sortable table headers. */
+    #crops .crop-table-scroll {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-inline: contain;
+    }
+
+    #crops .crop-table-scroll table {
+        width: 100%;
+        min-width: 640px;
+    }
+
+    #crops .crop-table-scroll th,
+    #crops .crop-table-scroll td {
+        white-space: nowrap;
+    }
+
+    /* Keep Edit and Remove buttons side-by-side */
+    #crops .crop-table-scroll tbody td:last-child {
+        min-width: 175px;
+    }
+
+    #crops .crop-table-scroll tbody td:last-child > div {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        gap: 7px;
+        width: max-content;
+    }
+
+    #crops .crop-table-scroll tbody td:last-child button {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 8px 11px;
+        white-space: nowrap;
+    }
+
+    /* -----------------------------------------------------
+       FARM INPUTS — form layout
+       ----------------------------------------------------- */
+
+    #inputs #addInputForm {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #inputs #addInputForm input,
+    #inputs #addInputForm select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 44px;
+    }
+
+    #inputs #addInputForm button {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* Keep the complete farm-input table accessible by swiping */
+    #inputs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-inline: contain;
+    }
+
+    #inputs > table {
+        width: 100%;
+        min-width: 620px;
+    }
+
+    #inputs > table th,
+    #inputs > table td {
+        white-space: nowrap;
+    }
+
+    /* Keep Edit and Delete buttons in one row */
+    #inputs > table tbody td:last-child {
+        min-width: 170px;
+    }
+
+    #inputs > table tbody td:last-child > div {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        gap: 7px;
+        width: max-content;
+    }
+
+    #inputs > table tbody td:last-child button {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 8px 11px;
+        white-space: nowrap;
+    }
+
+    /* -----------------------------------------------------
+       GENERAL MOBILE SPACING
+       ----------------------------------------------------- */
+
+    #fields,
+    #crops,
+    #inputs {
+        margin-bottom: 14px;
+    }
+
+    #fields h3,
+    #crops h3,
+    #inputs h3 {
+        font-size: 17px;
+        line-height: 1.4;
+    }
+
+    #fields .sub,
+    #crops .sub,
+    #inputs .sub {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+}
+
+/* Narrow phones */
+@media (max-width: 380px) {
+
+    #crops #addCropForm,
+    #inputs #addInputForm {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #crops #addCropForm button,
+    #inputs #addInputForm button {
+        grid-column: 1;
+    }
+
+    #fields .field-status-table tbody tr {
+        padding: 11px;
+        gap: 9px;
+    }
+}
+/* =========================================================
+   CROPTRACK — FINAL MOBILE CROP PRODUCTION FIX
+   ========================================================= */
+
+@media (max-width: 620px) {
+
+    /* Allow the Recently Removed popup to extend outside the card */
+    #crops.cd,
+    #crops {
+        overflow: visible !important;
+    }
+
+    /* -----------------------------------------
+       ROWS PER PAGE
+       ----------------------------------------- */
+
+    #crops .crop-section-heading {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        width: 100%;
+    }
+
+    #crops .crop-section-heading .crop-page-size-control {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        align-self: stretch;
+        width: 100%;
+        min-height: 46px;
+
+        margin: 0;
+        padding: 0;
+    }
+
+    #crops .crop-page-size-control span {
+        text-align: left;
+    }
+
+    #crops .crop-page-size-control select {
+        width: 110px;
+        min-width: 88px;
+        min-height: 44px;
+        flex: 0 0 auto;
+    }
+
+    /* -----------------------------------------
+       RECENTLY REMOVED POPUP
+       ----------------------------------------- */
+
+    #crops .crop-table-toolbar {
+        position: relative;
+        z-index: 100;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        width: 100%;
+        overflow: visible;
+    }
+
+    #crops .crop-recycle-bin {
+        position: relative;
+        z-index: 110;
+        max-width: 100%;
+    }
+
+    #crops .crop-recycle-bin > summary {
+        max-width: 100%;
+        white-space: nowrap;
+    }
+
+    #crops .crop-recycle-popover {
+        position: absolute;
+        top: calc(100% + 9px);
+        right: 0;
+        left: auto;
+
+        width: min(340px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+
+        max-height: min(400px, 60vh);
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        padding: 16px;
+        box-sizing: border-box;
+
+        z-index: 999;
+    }
+
+    /* Ensure the table does not cover the open popup */
+    #crops .crop-table-scroll {
+        position: relative;
+        z-index: 1;
+        overflow-x: auto;
+    }
+
+    /* -----------------------------------------
+       PAGINATION
+       ----------------------------------------- */
+
+    #crops .crop-pagination {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+
+        width: 100%;
+        gap: 12px;
+    }
+
+    #crops .crop-pagination-summary {
+        width: 100%;
+        margin: 0;
+        text-align: left;
+    }
+
+    #crops .crop-pagination-controls {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+
+        width: 100%;
+        margin: 0;
+        gap: 7px;
+    }
+
+    #crops .crop-page-numbers {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    #crops .crop-section-heading .crop-page-size-control {
+        gap: 8px;
+    }
+
+    #crops .crop-page-size-control select {
+        width: 95px;
+    }
+
+    #crops .crop-recycle-popover {
+        width: min(320px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+    }
+
+    #crops .crop-pagination-controls {
+        gap: 5px;
+    }
+}
+/* =====================================================
+   CROPTRACK — MOBILE CROP SECTION ALIGNMENT FIX
+   ===================================================== */
+
+@media (max-width: 620px) {
+
+    /* Keep the crop card and its popup visible */
+    #crops {
+        position: relative !important;
+        overflow: visible !important;
+    }
+
+    /* ROWS PER PAGE — align the entire control LEFT */
+    #crops .crop-section-heading {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        width: 100%;
+    }
+
+    #crops .crop-section-heading .crop-page-size-control {
+        display: inline-flex !important;
+        align-self: flex-start !important;
+        justify-content: flex-start !important;
+
+        width: auto !important;
+        margin-left: 0 !important;
+        gap: 10px;
+    }
+
+    #crops .crop-page-size-control select {
+        width: 100px;
+        min-width: 100px;
+    }
+
+    /* RECENTLY REMOVED — position popup from LEFT edge */
+    #crops .crop-table-toolbar {
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+
+        position: relative !important;
+        z-index: 100 !important;
+        width: 100%;
+        overflow: visible !important;
+    }
+
+    #crops .crop-recycle-bin {
+        position: relative !important;
+        z-index: 101 !important;
+    }
+
+    #crops .crop-recycle-popover {
+        position: absolute !important;
+
+        /* Important: anchor to the LEFT, not the right */
+        left: 0 !important;
+        right: auto !important;
+
+        width: min(360px, calc(100vw - 48px)) !important;
+        max-width: calc(100vw - 48px) !important;
+
+        box-sizing: border-box;
+        max-height: 60vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+
+        z-index: 999 !important;
+    }
+
+    /* PAGINATION — align summary and buttons LEFT */
+    #crops .crop-pagination {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+
+        width: 100%;
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+    }
+
+    #crops .crop-pagination-summary {
+        display: block;
+        width: 100%;
+        margin: 0 !important;
+        text-align: left !important;
+    }
+
+    #crops .crop-pagination-controls {
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+
+        width: 100%;
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+    }
+
+    #crops .crop-page-numbers {
+        display: flex;
+        justify-content: flex-start !important;
+    }
+}
+
+/* =====================================================
+   FARM INPUTS — RECENTLY REMOVED
+   ===================================================== */
+
+#inputs {
+    position: relative;
+    z-index: 5;
+    overflow: visible;
+}
+
+#inputs .farm-inputs-toolbar {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    margin: 12px 0 16px;
+    overflow: visible;
+}
+
+#inputs .crop-recycle-bin {
+    position: relative;
+    z-index: 50;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+#inputs .crop-recycle-bin[hidden] {
+    display: none !important;
+}
+
+#inputs .crop-recycle-bin > summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid #d9e4d9;
+    border-radius: 11px;
+    background: #fff;
+    color: #244d37;
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    list-style: none;
+}
+
+#inputs .crop-recycle-bin > summary::-webkit-details-marker {
+    display: none;
+}
+
+#inputs .crop-recycle-bin > summary::marker {
+    content: "";
+}
+
+#inputs .crop-recycle-bin > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin: 0 2px 3px 5px;
+    border-right: 1.8px solid #62766a;
+    border-bottom: 1.8px solid #62766a;
+    transform: rotate(45deg);
+    transition: transform 160ms ease;
+}
+
+#inputs .crop-recycle-bin[open] > summary {
+    border-color: #2b8055;
+    background: #f3f8f3;
+}
+
+#inputs .crop-recycle-bin[open] > summary::after {
+    margin-bottom: -3px;
+    transform: rotate(225deg);
+}
+
+#inputs .crop-recycle-popover {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 9px);
+    right: 0;
+    left: auto;
+    box-sizing: border-box;
+    width: min(360px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+    max-height: min(420px, 65vh);
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 17px;
+    border: 1px solid #e5e6dc;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 16px 38px rgba(24, 48, 34, 0.16);
+}
+
+#inputs .crop-recycle-popover h4 {
+    margin: 0 0 5px;
+    color: #1b2e23;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+#inputs .crop-recycle-description {
+    margin: 0 0 12px;
+    color: #68786e;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+#inputs .crop-recycle-list {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#inputs .crop-recycle-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 0;
+    border-top: 1px solid #edf0e9;
+}
+
+#inputs .crop-recycle-item-main {
+    min-width: 0;
+}
+
+#inputs .crop-recycle-item-name {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #25392d;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#inputs .crop-recycle-item-meta {
+    display: block;
+    max-width: 100%;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+    color: #68786e;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#inputs .crop-restore-button {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 9px;
+    background: #16834e;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#inputs .crop-restore-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+#inputs .crop-recycle-empty {
+    padding: 14px 0 4px;
+    color: #68786e;
+    font-size: 12px;
+}
+
+#inputs .crop-recycle-status {
+    min-height: 1.2em;
+    margin: 8px 0 0;
+    color: #54705d;
+    font-size: 11px;
+}
+
+/* Keep the mobile table swipeable without clipping Recently Removed. */
+#inputs .farm-input-table-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+#inputs .farm-input-table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+@media (max-width: 620px) {
+    #inputs .farm-inputs-toolbar {
+        justify-content: flex-start;
+    }
+
+    #inputs .crop-recycle-popover {
+        right: 0;
+        left: auto;
+        width: min(340px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+    }
+
+    #inputs .farm-input-table-scroll table {
+        min-width: 620px;
+    }
+}

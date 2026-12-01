@@ -1,0 +1,435 @@
+/* =========================================
+   FIELD CONDITIONS SECTION
+========================================= */
+
+.field-conditions-section {
+    display: grid;
+    grid-template-columns: minmax(270px, 0.9fr) minmax(0, 1.8fr);
+    gap: 20px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 24px;
+    align-items: stretch;
+}
+
+
+/* =========================================
+   LEFT TEMPERATURE PANEL
+========================================= */
+
+.field-condition-hero {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100%;
+    padding: 30px;
+    border-radius: 20px;
+    background: #0b402f;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(20, 54, 38, 0.09);
+}
+
+.field-condition-eyebrow {
+    margin-bottom: 22px;
+    color: #b9d1c4;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.field-condition-temperature {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-bottom: 16px;
+}
+
+.field-condition-temperature strong {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(54px, 5.5vw, 84px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.055em;
+}
+
+.field-condition-degree {
+    color: #ffffff;
+    font-size: 42px;
+    font-weight: 500;
+}
+
+.field-condition-unit {
+    margin-left: 9px;
+    color: #d2dfd7;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.field-condition-status {
+    width: fit-content;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #edf3ef;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.field-condition-status[data-status="normal"] {
+    background: #d9f3e2;
+    color: #176d40;
+}
+
+.field-condition-status[data-status="alert"] {
+    background: #ffe4d8;
+    color: #a83e2e;
+}
+
+.field-condition-status[data-status="empty"] {
+    background: rgba(255, 255, 255, 0.15);
+    color: #edf3ef;
+}
+
+.field-condition-message {
+    max-width: 430px;
+    margin: 18px 0 30px;
+    color: #d0dfd6;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.field-condition-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: auto;
+    color: #bdd2c5;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.field-condition-footer .i {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+}
+
+
+/* =========================================
+   RIGHT SUMMARY PANEL
+========================================= */
+
+.field-summary-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #e5e5d9;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(31, 54, 40, 0.045);
+}
+
+.field-summary-header {
+    margin-bottom: 20px;
+}
+
+.field-summary-header h2 {
+    margin: 0 0 6px;
+    color: #17251d;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.field-summary-header p {
+    margin: 0;
+    color: #78847b;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   DRIEST / HOTTEST / REPORTING CARDS
+========================================= */
+
+.field-summary-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 16px;
+}
+
+.field-summary-stat-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 142px;
+    padding: 15px;
+    border: 1px solid #e7e4d8;
+    border-radius: 16px;
+    background: #faf8ef;
+}
+
+.field-summary-stat-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 13px;
+    color: #68756c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.field-summary-stat-label .i {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+}
+
+.field-summary-stat-card > strong {
+    overflow-wrap: anywhere;
+    color: #20372a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.field-summary-stat-value {
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.field-summary-stat-value.is-dry {
+    color: #cf514d;
+}
+
+.field-summary-stat-value.is-hot {
+    color: #b36a1c;
+}
+
+.field-summary-stat-value.is-online {
+    color: #27945c;
+    font-size: 12px;
+}
+
+.field-summary-stat-card p {
+    margin: 6px 0 0;
+    color: #7a847b;
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   INDIVIDUAL FIELD CARDS
+========================================= */
+
+.field-condition-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    min-width: 0;
+}
+
+.field-condition-card {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    min-height: 112px;
+    padding: 14px;
+    border: 1px solid #e3e4d9;
+    border-radius: 17px;
+    background: #ffffff;
+}
+
+
+/* =========================================
+   SOIL MOISTURE GAUGE
+========================================= */
+
+.field-condition-gauge {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+
+    background: conic-gradient(
+        var(--field-gauge-color, #279b64) 0,
+        var(--field-gauge-color, #279b64) var(--field-gauge-value, 0%),
+        #eeeadd var(--field-gauge-value, 0%),
+        #eeeadd 100%
+    );
+
+    flex: 0 0 auto;
+}
+
+.field-condition-gauge::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.field-condition-gauge span {
+    position: relative;
+    z-index: 1;
+    color: #26382d;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+
+/* =========================================
+   FIELD CARD CONTENT
+========================================= */
+
+.field-condition-card-content {
+    min-width: 0;
+}
+
+.field-condition-card-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.field-condition-card-heading h3 {
+    margin: 0;
+    color: #20372a;
+    font-size: 14px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.field-condition-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #e7f4e9;
+    color: #28764a;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Dry field */
+
+.field-condition-card.is-dry .field-condition-badge,
+.field-condition-card.is-dry-hot .field-condition-badge {
+    background: #fff0ed;
+    color: #b84239;
+}
+
+/* Hot field */
+
+.field-condition-card.is-hot .field-condition-badge {
+    background: #fff4df;
+    color: #986018;
+}
+
+/* No readings */
+
+.field-condition-card.is-no-data .field-condition-badge {
+    background: #eff1ee;
+    color: #69756d;
+}
+
+.field-condition-readings {
+    margin: 5px 0 2px;
+    color: #758078;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.field-condition-description {
+    margin: 0;
+    color: #89928b;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.field-condition-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 18px;
+    color: #7a847b;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .field-conditions-section {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field-condition-hero {
+        min-height: 250px;
+    }
+
+    .field-condition-temperature strong {
+        font-size: 68px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .field-summary-panel {
+        padding: 17px;
+    }
+
+    .field-summary-stat-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field-summary-stat-card {
+        min-height: 115px;
+    }
+
+    .field-condition-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field-condition-hero {
+        padding: 24px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .field-condition-card {
+        grid-template-columns: 60px minmax(0, 1fr);
+        gap: 10px;
+        padding: 11px;
+    }
+
+    .field-condition-gauge {
+        width: 58px;
+        height: 58px;
+    }
+
+    .field-condition-card-heading h3 {
+        font-size: 13px;
+    }
+
+}

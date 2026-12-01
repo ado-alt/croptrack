@@ -1,0 +1,1773 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* ==========================================================================
+   1. Tokens
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --dk: #143d2c;
+  --gr: #2a7550;
+  --mint: #d8f0b4;
+
+  /* Surfaces and text */
+  --bg: #f4f3ed;
+  --surface: #fff;
+  --ink: #1b2a21;
+  --mu: #5d6d63;
+  --ln: #e7e9e1;
+  --ln-soft: #e4e9e2;
+  --rail: #f3f4ef;
+  --red: #c95642;
+  --amb: #b9852e;
+
+  /* Sidebar */
+  --side-bg: var(--dk);
+  --side-text: #c2d2c8;
+  --side-body: #b9cfc2;
+  --side-meta: #a9c0b1;
+  --side-muted: #9bb5a5;
+  --side-hover: #ffffff19;
+  --side-line: #ffffff26;
+
+  /* Icon tints */
+  --tint-moisture: #edf3f5;
+  --tint-temp: #f5eee8;
+  --tint-crops: #edf2eb;
+  --tint-harvest: #f3f0e8;
+
+  /* Status chips: background, text, dot */
+  --ok-bg: #e3f3e6;
+  --ok-ink: #2a7550;
+  --ok-dot: #6cbf84;
+
+  --warn-bg: #faf0d3;
+  --warn-ink: #946b1f;
+  --warn-dot: var(--amb);
+
+  --bad-bg: #fbe5dd;
+  --bad-ink: #b94f35;
+  --bad-dot: var(--red);
+
+  --idle-bg: #f0f1ee;
+  --idle-ink: #6e776f;
+  --idle-dot: #aab2ac;
+
+  /* Shape, motion, scrollbars, page gutters */
+  --ease: 160ms ease;
+  --radius-sm: 9px;
+  --radius: 15px;
+  --scroll: #c6d1c8;
+  --pad-x: 36px;
+  --pad-y: 28px;
+}
+
+/* ==========================================================================
+   2. Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+* {
+  scrollbar-color: var(--scroll) transparent;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--scroll);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body {
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 14px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+td,
+.nm,
+.hero-reading strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One focus treatment for everything. The sidebar is dark, so it gets mint. */
+:focus-visible {
+  outline: 2px solid var(--gr);
+  outline-offset: 2px;
+}
+
+.side :focus-visible {
+  outline-color: var(--mint);
+}
+
+.i {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==========================================================================
+   3. Shell and sidebar
+   ========================================================================== */
+
+.app {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+main {
+  min-width: 0;
+  padding: var(--pad-y) var(--pad-x);
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 22px 16px;
+  overflow: auto;
+  background: var(--side-bg);
+  color: var(--side-body);
+}
+
+.logo .side-label {
+  flex: 1;
+  min-width: 0;
+  color: #fff;
+  font-weight: 700;
+}
+
+.logo small {
+  display: block;
+  margin-top: 3px;
+  color: var(--side-meta);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mk {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--dk);
+}
+
+.mk .i {
+  width: 23px;
+  height: 23px;
+}
+
+.wk {
+  padding: 9px 14px 7px;
+  color: var(--side-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Nav links and the logout button share one style. */
+.side a,
+.side .logout-form button,
+.side .logout-trigger {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--side-text);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ease), color var(--ease);
+}
+
+.side a:hover,
+.side a.on,
+.side .logout-form button:hover,
+.side .logout-trigger:hover {
+  background: var(--side-hover);
+  color: #fff;
+}
+
+.side .logout-form {
+  margin: 0;
+}
+
+/* Badges and dots */
+
+.bd {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--mint);
+  color: var(--dk);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dt {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--amb);
+}
+
+/* Sidebar footer card */
+
+.net {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+  padding: 15px;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  background: #ffffff10;
+  color: #fff;
+}
+
+.net > .i {
+  color: var(--mint);
+}
+
+.net small {
+  color: var(--side-body);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   4. Progress bars
+   ========================================================================== */
+
+.pb,
+.hero-progress {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ln);
+}
+
+.pb {
+  margin: 12px 0 9px;
+}
+
+.pb b,
+.hero-progress b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gr);
+}
+
+.hero-progress {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 5px;
+  background: #ffffff30;
+}
+
+.hero-progress b,
+.net .pb b {
+  background: var(--mint);
+}
+
+.net .pb {
+  margin: 5px 0 0;
+  background: var(--side-line);
+}
+
+/* ==========================================================================
+   5. Toolbar
+   ========================================================================== */
+
+.tb {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 24px;
+  padding: 13px var(--pad-x);
+  border-bottom: 1px solid var(--ln);
+  background: var(--surface);
+}
+
+.sr {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--mu);
+}
+
+.sr input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.sr input::placeholder {
+  color: var(--mu);
+}
+
+.wx {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+}
+
+.wx small {
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.bell {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bell:hover {
+  background: #f6f8f4;
+}
+
+.bell .dt {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  margin: 0;
+  background: var(--red);
+}
+
+/* ==========================================================================
+   6. Buttons
+   ========================================================================== */
+
+.cta,
+.btn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: background-color var(--ease), color var(--ease);
+}
+
+.cta {
+  background: var(--gr);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.cta:hover {
+  background: var(--dk);
+}
+
+.btn2 {
+  background: var(--mint);
+  color: var(--dk);
+}
+
+.btn2:hover {
+  background: #e7f2d8;
+}
+
+.btn {
+  display: inline-grid;
+  height: 40px;
+  padding: 0 15px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--gr);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Correctly closed hover-only rule. */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--dk);
+  }
+}
+
+.btn.ghost {
+  background: #edf3eb;
+  color: var(--gr);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: #e1ebdf;
+}
+
+.btn:disabled,
+.mini button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* ==========================================================================
+   7. Hero
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  align-items: center;
+  gap: 28px;
+  min-height: 218px;
+  padding: 32px 34px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--dk);
+  color: #fff;
+}
+
+.hero::before {
+  position: absolute;
+  top: 28px;
+  bottom: 28px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--mint);
+  content: "";
+}
+
+.hero-copy {
+  max-width: 650px;
+}
+
+.dl {
+  color: #c7dfa9;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+
+.hero h1 {
+  margin-top: 13px;
+  font-size: clamp(29px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+
+.hero p {
+  max-width: 510px;
+  margin: 12px 0 20px;
+  color: #d7e3da;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.hero-readings {
+  display: grid;
+  gap: 14px;
+  padding: 17px 18px;
+  border: 1px solid var(--side-line);
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+
+.hero-reading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-reading > span {
+  color: #d2dfd5;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hero-reading strong {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.hero-reading-moisture {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.hero-reading-moisture > span {
+  align-self: center;
+}
+
+.hero-network-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--side-line);
+  color: #d2dfd5;
+  font-size: 11px;
+}
+
+.hero-network-count .i {
+  width: 16px;
+  height: 16px;
+  color: var(--mint);
+}
+
+.hero-network-count strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   8. Cards and stat tiles
+   ========================================================================== */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 13px;
+  margin: 18px 0 22px;
+}
+
+.st,
+.cd {
+  min-width: 0;
+  border: 1px solid var(--ln);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.st {
+  display: flex;
+  flex-direction: column;
+  min-height: 184px;
+  padding: 17px;
+}
+
+.cd {
+  margin-bottom: 18px;
+  padding: 21px;
+  overflow-x: auto;
+}
+
+.cd h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Icon tiles. Each tint class sets --tint; the tile reads it. */
+
+.tl,
+.harvest-card-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--gr);
+  background: var(--tint, var(--ln));
+}
+
+.tl {
+  margin-bottom: 14px;
+}
+
+.tl .i {
+  width: 19px;
+  height: 19px;
+}
+
+.harvest-card-icon {
+  --tint: var(--tint-crops);
+}
+
+.moisture-icon,
+.humidity-icon {
+  --tint: var(--tint-moisture);
+}
+
+.temperature-icon {
+  --tint: var(--tint-temp);
+}
+
+.crops-icon {
+  --tint: var(--tint-crops);
+}
+
+.harvest-icon {
+  --tint: var(--tint-harvest);
+}
+
+.lb {
+  margin-bottom: 7px;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nm {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.nm small {
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.nt,
+.humidity-status {
+  color: var(--mu);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.humidity-status {
+  padding-top: 13px;
+}
+
+.st .nt,
+.st .humidity-status {
+  margin-top: auto;
+}
+
+/* ==========================================================================
+   9. Layout panels and headings
+   ========================================================================== */
+
+.g2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  gap: 16px;
+}
+
+.sub {
+  margin: 4px 0 15px;
+  color: var(--mu);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.top {
+  margin-bottom: 18px;
+}
+
+.top h2 {
+  font-size: 23px;
+}
+
+/* ==========================================================================
+   10. Tabs
+   ========================================================================== */
+
+.tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--rail);
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border-radius: 7px;
+  color: var(--mu);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--ease), color var(--ease), box-shadow var(--ease);
+}
+
+.tabs a:hover {
+  color: var(--ink);
+}
+
+.tabs a.on {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px #172b1c12;
+}
+
+/* ==========================================================================
+   11. Field status table
+   ========================================================================== */
+
+.field-status-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.field-status-layout > .cd {
+  width: 100%;
+  min-width: 0;
+}
+
+#fields {
+  min-width: 0;
+}
+
+/* General tables. The field table extends these. */
+
+table {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 10px 7px;
+  color: var(--mu);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+}
+
+td {
+  padding: 14px 7px;
+  border-top: 1px solid var(--ln);
+  font-size: 13px;
+}
+
+td small {
+  display: block;
+  margin-top: 3px;
+  color: var(--mu);
+  font-size: 11px;
+}
+
+.field-status-table {
+  min-width: 680px;
+}
+
+.field-status-table th {
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.field-status-table td {
+  padding: 14px 12px;
+  white-space: nowrap;
+}
+
+.field-status-table :is(th, td):first-child {
+  min-width: 150px;
+  white-space: normal;
+}
+
+.data-pending,
+.field-humidity-unavailable {
+  color: var(--mu);
+}
+
+/* Upcoming harvest, shown beneath the field table */
+
+.harvest-inline {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ln);
+}
+
+.harvest-inline-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.harvest-inline-heading h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.harvest-inline-heading p {
+  margin-top: 3px;
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.harvest-inline #upcomingHarvestCard {
+  padding-left: 50px;
+}
+
+.harvest-inline #upcomingHarvestCard .hd {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.harvest-inline #upcomingHarvestCard .box2 {
+  max-width: 320px;
+}
+
+/* ==========================================================================
+   12. Status chips and rows
+   ========================================================================== */
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 50%;
+}
+
+.ch {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.g {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.w {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.r {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+
+.n {
+  background: var(--idle-bg);
+  color: var(--idle-ink);
+}
+
+.dot.g {
+  background: var(--ok-dot);
+}
+
+.dot.w {
+  background: var(--warn-dot);
+}
+
+.dot.r {
+  background: var(--bad-dot);
+}
+
+.dot.n {
+  background: var(--idle-dot);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--ln);
+}
+
+.row span {
+  color: var(--mu);
+}
+
+.row b {
+  text-align: right;
+}
+
+.al {
+  padding: 12px 0;
+  border-top: 1px solid var(--ln);
+}
+
+/* ==========================================================================
+   13. Forms
+   ========================================================================== */
+
+.mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mini input,
+.mini select {
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--ln);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   14. Reports
+   ========================================================================== */
+
+#reports {
+  min-width: 0;
+}
+
+#reports h3 {
+  margin-bottom: 8px;
+}
+
+#reports > .sub {
+  max-width: 360px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+#reports .btns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+#reports .btns .btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 43px;
+  height: auto;
+  padding: 10px 13px;
+  border: 1px solid var(--ln);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  transition: background-color var(--ease), border-color var(--ease);
+}
+
+@media (hover: hover) {
+  #reports .btns .btn:hover:not(:disabled) {
+    border-color: #b8d2b8;
+    background: #f5f8f2;
+    color: var(--dk);
+  }
+}
+
+#reports #reportStatus {
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ln);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#reports #reportStatus.report-status-error {
+  color: #a13e36;
+}
+
+/* ==========================================================================
+   15. Banners and footer
+   ========================================================================== */
+
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 18px 0;
+  padding: 15px 18px;
+  border: 1px solid #f1d6bd;
+  border-radius: 12px;
+  background: #fff5ea;
+}
+
+.warn > div {
+  flex: 1;
+}
+
+.warn small {
+  display: block;
+  margin-top: 3px;
+  color: var(--mu);
+}
+
+.warn a {
+  color: #a94a2d;
+  font-weight: 600;
+}
+
+.warn button {
+  border: 0;
+  background: none;
+  color: var(--mu);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ft {
+  margin: 27px 0 6px;
+  color: var(--mu);
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ==========================================================================
+   16. Logout dialog
+   ========================================================================== */
+
+.logout-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 26px;
+  overflow-y: auto;
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 20px 60px #00000025;
+}
+
+.logout-dialog::backdrop {
+  background: rgb(10 30 20 / 58%);
+}
+
+.logout-dialog h2 {
+  margin-bottom: 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.logout-dialog p {
+  color: var(--mu);
+  line-height: 1.6;
+}
+
+.logout-dialog-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.logout-dialog-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--ln);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-dialog-actions .logout-cancel {
+  background: #f1f2ee;
+  color: var(--ink);
+}
+
+/* Higher specificity than the button rule, so no !important is needed. */
+.logout-dialog-actions .logout-confirm {
+  border-color: var(--dk);
+  background: var(--dk);
+  color: #fff;
+}
+
+/* ==========================================================================
+   17. Sensor trend chart
+   ========================================================================== */
+
+#trend.moisture-trend-panel {
+  min-width: 0;
+  overflow: hidden;
+  padding: 24px;
+}
+
+#trend .hd {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+#trend .hd h3 {
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+#trend .hd .sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+#trend .tabs {
+  flex-shrink: 0;
+  padding: 4px;
+  gap: 3px;
+  border: 1px solid var(--ln-soft);
+  border-radius: 10px;
+  background: #f5f7f3;
+}
+
+#trend .tabs a {
+  min-height: 34px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+#trend .tabs a.on {
+  color: #174b34;
+  box-shadow: 0 1px 3px rgb(20 61 44 / 13%);
+}
+
+.sensor-chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  margin-top: 20px;
+}
+
+#sensorTrendChart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#trend [data-live="chart-note"] {
+  min-height: 20px;
+  margin-top: 12px;
+  color: var(--mu);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   18. Responsive
+   ========================================================================== */
+
+@media (max-width: 1280px) {
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+
+  .g2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  main {
+    --pad-x: 18px;
+    --pad-y: 18px;
+  }
+
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  .net,
+  .wk {
+    display: none;
+  }
+
+  .tb {
+    padding-block: 12px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    padding: 26px;
+  }
+}
+
+@media (max-width: 700px) {
+  .field-status-table {
+    min-width: 650px;
+  }
+
+  .tabs,
+  #trend .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  #trend.moisture-trend-panel {
+    padding: 18px;
+  }
+
+  #trend .hd {
+    align-items: flex-start;
+  }
+
+  #trend .tabs a {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .sensor-chart-wrap {
+    height: 290px;
+    margin-top: 15px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 23px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .tb {
+    gap: 10px;
+  }
+
+  .wx {
+    display: none;
+  }
+
+  .hd {
+    flex-direction: column;
+  }
+
+  .logout-dialog {
+    padding: 23px 19px;
+  }
+
+  .logout-dialog-actions {
+    flex-direction: column;
+  }
+
+  .harvest-inline #upcomingHarvestCard {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .st {
+    min-height: 165px;
+  }
+
+  .hero h1 {
+    font-size: 27px;
+  }
+
+  .cta {
+    padding: 10px 11px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  #trend.moisture-trend-panel {
+    padding: 15px;
+  }
+
+  .sensor-chart-wrap {
+    height: 260px;
+  }
+}
+
+/* ==========================================================================
+   19. Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Respect the hidden state of the sidebar Sensor Network panel. */
+#sidebarSensorNetwork[hidden] {
+  display: none !important;
+}
+
+/* Field-status and nearest-harvest improvements */
+
+.upcoming-harvest-list {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-harvest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.upcoming-harvest-details {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.upcoming-harvest-details strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.upcoming-harvest-details small {
+  color: var(--mu);
+  font-size: 11px;
+}
+
+.upcoming-harvest-date {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   20. Additional mobile refinements
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  main {
+    --pad-x: 16px;
+    --pad-y: 16px;
+  }
+
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .g2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  main {
+    --pad-x: 12px;
+    --pad-y: 16px;
+  }
+
+  .tb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    padding: 10px var(--pad-x);
+  }
+
+  .sr {
+    flex: 1 1 calc(100% - 58px);
+    min-width: 0;
+  }
+
+  .sr input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .bell {
+    flex: 0 0 42px;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 19px 17px;
+  }
+
+  .hero-readings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 13px;
+  }
+
+  .hero-reading strong {
+    font-size: 19px;
+  }
+
+  .hero-network-count {
+    grid-column: 1 / -1;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .st {
+    min-height: 150px;
+    padding: 14px;
+  }
+
+  .nm {
+    font-size: 24px;
+  }
+
+  .cd {
+    padding: 15px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+  }
+
+  .hd {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tabs,
+  #trend .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .field-status-table {
+    min-width: 650px;
+  }
+
+  .upcoming-harvest-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .upcoming-harvest-date {
+    white-space: normal;
+  }
+
+  .mini {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mini input,
+  .mini select,
+  .mini button {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .logout-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 18px 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .hero-readings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sensor-chart-wrap {
+    height: 270px;
+  }
+
+  .cta,
+  .btn2 {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .st {
+    min-height: 138px;
+  }
+
+  .hero h1 {
+    font-size: 24px;
+  }
+
+  #trend.moisture-trend-panel {
+    padding: 13px;
+  }
+
+  .sensor-chart-wrap {
+    height: 245px;
+  }
+}
+
+/* =====================================================
+   CROPTRACK MOBILE TOOLBAR
+   Keep all toolbar controls on one horizontal row.
+   ===================================================== */
+
+@media (max-width: 600px) {
+
+  #dashboardApp main > .tb,
+  #appShell main > .tb {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: space-between;
+    gap: 8px !important;
+
+    width: auto;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  /* Hamburger */
+  #dashboardApp .tb #sidebarToggle,
+  #appShell .tb #sidebarToggle {
+    display: grid !important;
+    flex: 0 0 42px !important;
+
+    width: 42px !important;
+    min-width: 42px;
+    height: 42px !important;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Search */
+  #dashboardApp .tb .sr,
+  #appShell .tb .sr {
+    display: flex;
+    flex: 1 1 0 !important;
+
+    width: 1px;
+    min-width: 0 !important;
+
+    align-items: center;
+    gap: 7px;
+    overflow: hidden;
+  }
+
+  #dashboardApp .tb .sr .i,
+  #appShell .tb .sr .i {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+  }
+
+  #dashboardApp .tb .sr input,
+  #appShell .tb .sr input {
+    display: block;
+    flex: 1 1 0;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    padding: 0;
+    font-size: clamp(11px, 3.2vw, 14px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Hide field average in the small toolbar */
+  #dashboardApp .tb .wx,
+  #appShell .tb .wx {
+    display: none !important;
+  }
+
+  /* Notification */
+  #dashboardApp .tb .bell,
+  #appShell .tb .bell {
+    display: grid;
+    flex: 0 0 40px;
+
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+
+    margin: 0;
+  }
+
+  /* Add record */
+  #dashboardApp .tb .cta,
+  #appShell .tb .cta {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+
+    align-items: center;
+    justify-content: center;
+
+    width: auto;
+    min-width: max-content;
+    min-height: 42px;
+
+    margin: 0;
+    padding: 9px 10px;
+
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+/* Smaller phones */
+@media (max-width: 360px) {
+
+  #dashboardApp main > .tb,
+  #appShell main > .tb {
+    gap: 6px !important;
+  }
+
+  #dashboardApp .tb .cta,
+  #appShell .tb .cta {
+    padding: 9px 8px;
+    font-size: 11px;
+  }
+
+  #dashboardApp .tb .sr,
+  #appShell .tb .sr {
+    gap: 5px;
+  }
+}

@@ -1,0 +1,450 @@
+/* =========================================
+   GENERAL DASHBOARD COMPONENTS
+========================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+.auth-state {
+    width: min(520px, calc(100% - 32px));
+    margin: 12vh auto;
+    padding: 28px;
+    border: 1px solid #ebe7da;
+    border-radius: 18px;
+    background: #fff;
+    color: #16221b;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    line-height: 1.6;
+}
+
+.auth-state h1 {
+    margin-bottom: 8px;
+    font-size: 22px;
+}
+
+.auth-state p {
+    color: #7a847c;
+}
+
+.auth-state button {
+    margin-top: 16px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #2a7550;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.data-pending {
+    color: #7a847c;
+}
+
+.mini button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   NOTIFICATION SYSTEM
+========================================= */
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    min-width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #c74444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.bell {
+    position: relative;
+}
+
+.notification-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0 10px;
+}
+
+.notification-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #65756b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.notification-filter select {
+    min-height: 36px;
+    padding: 7px 30px 7px 10px;
+    border: 1px solid #e2e8df;
+    border-radius: 9px;
+    background: #fff;
+    color: #26382d;
+    font: inherit;
+    font-size: 12px;
+}
+
+.notification-mark-all,
+.notification-read-toggle {
+    min-height: 34px;
+    padding: 7px 11px;
+    border: 1px solid #dce7dc;
+    border-radius: 8px;
+    background: #f7faf6;
+    color: #286346;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.notification-mark-all:disabled,
+.notification-read-toggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.notification-status {
+    min-height: 18px;
+    margin: 8px 0 12px;
+    color: #7a847c;
+    font-size: 11px;
+}
+
+.notification-list {
+    display: grid;
+    gap: 10px;
+}
+
+.notification-item {
+    display: grid;
+    gap: 9px;
+    padding: 13px 14px;
+    border: 1px solid #e8ece5;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.notification-item.is-unread {
+    border-color: #c8ddce;
+    background: #fbfdfb;
+}
+
+.notification-item-header,
+.notification-item-footer,
+.notification-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.notification-item-header {
+    justify-content: space-between;
+}
+
+.notification-title {
+    color: #20372a;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: #edf2ed;
+    color: #53665a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.notification-badge.is-critical {
+    background: #fff0ed;
+    color: #b43f34;
+}
+
+.notification-badge.is-warning {
+    background: #fff7e6;
+    color: #936514;
+}
+
+.notification-badge.is-active {
+    background: #eaf5ed;
+    color: #286346;
+}
+
+.notification-badge.is-resolved {
+    background: #eef1ef;
+    color: #68746c;
+}
+
+.notification-item-message {
+    margin: 0;
+    color: #46564b;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.notification-field-link {
+    width: fit-content;
+    color: #286346;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.notification-field-link:hover {
+    text-decoration: underline;
+}
+
+.notification-item-footer {
+    justify-content: space-between;
+    padding-top: 2px;
+}
+
+.notification-time {
+    color: #879188;
+    font-size: 10px;
+}
+
+.notification-empty {
+    margin: 0;
+    padding: 14px 2px;
+    color: #7a847c;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   SENSOR MONITORING CHART LAYOUT
+========================================= */
+
+.sensor-monitoring-section {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 24px;
+}
+
+/* Shared chart card */
+
+.sensor-chart-card {
+    min-width: 0;
+    padding: 20px 22px 16px;
+    overflow: hidden;
+    border: 1px solid #e7e9e2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(31, 54, 40, 0.045);
+}
+
+/* Temperature and humidity side-by-side */
+
+.sensor-chart-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    min-width: 0;
+}
+
+/* Chart headings */
+
+.sensor-chart-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 34px;
+    margin-bottom: 12px;
+}
+
+.sensor-chart-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    color: #17251d;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+/* Small color indicator */
+
+.sensor-chart-card-title::before {
+    content: "";
+    display: block;
+    flex: 0 0 4px;
+    width: 4px;
+    height: 27px;
+    border-radius: 4px;
+    background: var(--sensor-accent, #2a7550);
+}
+
+.sensor-chart-period {
+    color: #66736a;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Average badges */
+
+.sensor-chart-average {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--sensor-badge-bg, #edf7ed);
+    color: var(--sensor-badge-text, #246b3e);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Chart canvas container */
+
+.sensor-chart-plot {
+    position: relative;
+    width: 100%;
+    height: 245px;
+    min-height: 210px;
+}
+
+/* Soil moisture: green */
+
+.sensor-chart-card--moisture {
+    --sensor-accent: #159447;
+    --sensor-badge-bg: #e7f8e9;
+    --sensor-badge-text: #176b31;
+}
+
+.sensor-chart-card--moisture .sensor-chart-plot {
+    height: 270px;
+}
+
+/* Temperature: amber */
+
+.sensor-chart-card--temperature {
+    --sensor-accent: #eda316;
+    --sensor-badge-bg: #fff3d9;
+    --sensor-badge-text: #81500a;
+}
+
+/* Humidity: purple */
+
+.sensor-chart-card--humidity {
+    --sensor-accent: #8138dd;
+    --sensor-badge-bg: #f1e6ff;
+    --sensor-badge-text: #5820a8;
+}
+
+/* Empty chart message */
+
+.sensor-chart-message {
+    margin: 8px 0 0;
+    color: #78847b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.sensor-chart-message[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   RESPONSIVE LAYOUT
+========================================= */
+
+@media (max-width: 900px) {
+
+    .sensor-chart-card-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sensor-chart-card--moisture .sensor-chart-plot,
+    .sensor-chart-plot {
+        height: 235px;
+    }
+
+}
+
+@media (max-width: 560px) {
+
+    .notification-controls {
+        align-items: flex-start;
+    }
+
+    .notification-filter {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .notification-filter select {
+        flex: 1;
+        max-width: 65%;
+    }
+
+    .notification-item-header {
+        align-items: flex-start;
+    }
+
+    .sensor-chart-card {
+        padding: 15px 13px 12px;
+        border-radius: 14px;
+    }
+
+    .sensor-chart-card-header {
+        align-items: flex-start;
+    }
+
+    .sensor-chart-card-title {
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .sensor-chart-period {
+        font-size: 12px;
+    }
+
+    .sensor-chart-average {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .sensor-chart-plot,
+    .sensor-chart-card--moisture .sensor-chart-plot {
+        height: 205px;
+        min-height: 190px;
+    }
+
+}

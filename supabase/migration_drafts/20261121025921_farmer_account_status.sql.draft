@@ -1,0 +1,214 @@
+
+-- =========================================================
+-- CropTrack: Farmer Account Deactivation and Reactivation
+-- Migration: farmer_account_status
+-- =========================================================
+
+
+-- 1. ADD ACCOUNT STATUS COLUMNS
+-- Existing accounts remain active by default.
+-- No existing farmer records are deleted.
+
+ALTER TABLE public.profiles
+    ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ,
+    ADD COLUMN IF NOT EXISTS deactivated_by UUID
+        REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+
+-- 2. PROTECT ADMIN ACCOUNTS
+-- Admin accounts must always remain active.
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'profiles_admin_must_remain_active'
+          AND conrelid = 'public.profiles'::regclass
+    ) THEN
+        ALTER TABLE public.profiles
+            ADD CONSTRAINT profiles_admin_must_remain_active
+            CHECK (
+                role <> 'admin'
+                OR is_active = TRUE
+            );
+    END IF;
+END;
+$$;
+
+
+-- 3. ADD INDEX FOR ACCOUNT MANAGEMENT
+-- Supports filtering and sorting Active Accounts
+-- and Archive Box accounts.
+
+CREATE INDEX IF NOT EXISTS profiles_role_active_created_idx
+    ON public.profiles (
+        role,
+        is_active,
+        created_at DESC
+    );
+
+
+-- 4. CREATE ACTIVE ACCOUNT CHECK FUNCTION
+--
+-- SECURITY INVOKER:
+-- Uses the permissions of the calling user.
+-- The existing profiles self-read policy allows
+-- a farmer to read their own account status.
+--
+-- The function returns FALSE if no active profile
+-- exists for the current authenticated user.
+
+CREATE OR REPLACE FUNCTION private.is_active_user()
+RETURNS BOOLEAN
+LANGUAGE SQL
+STABLE
+SECURITY INVOKER
+SET search_path = ''
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM public.profiles AS p
+        WHERE p.id = (SELECT auth.uid())
+          AND p.is_active = TRUE
+    );
+$$;
+
+
+-- 5. SET FUNCTION PERMISSIONS
+-- Only authenticated users may execute this function.
+
+REVOKE ALL
+    ON FUNCTION private.is_active_user()
+    FROM PUBLIC;
+
+REVOKE ALL
+    ON FUNCTION private.is_active_user()
+    FROM anon;
+
+GRANT EXECUTE
+    ON FUNCTION private.is_active_user()
+    TO authenticated;
+
+
+-- 6. ENSURE RLS IS ENABLED
+-- These tables already have RLS enabled.
+-- This statement preserves that protection.
+
+ALTER TABLE public.fields ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.crops ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.farm_inputs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.sensor_readings ENABLE ROW LEVEL SECURITY;
+
+
+-- 7. RESTRICT FIELD ACCESS
+--
+-- Existing permissive policies remain unchanged.
+-- This restrictive policy adds another requirement:
+-- The user must be an Admin or an active account.
+
+DROP POLICY IF EXISTS
+    "Require active account or admin - fields"
+    ON public.fields;
+
+CREATE POLICY
+    "Require active account or admin - fields"
+    ON public.fields
+    AS RESTRICTIVE
+    FOR ALL
+    TO authenticated
+    USING (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    )
+    WITH CHECK (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    );
+
+
+-- 8. RESTRICT CROP ACCESS
+
+DROP POLICY IF EXISTS
+    "Require active account or admin - crops"
+    ON public.crops;
+
+CREATE POLICY
+    "Require active account or admin - crops"
+    ON public.crops
+    AS RESTRICTIVE
+    FOR ALL
+    TO authenticated
+    USING (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    )
+    WITH CHECK (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    );
+
+
+-- 9. RESTRICT FARM INPUT ACCESS
+
+DROP POLICY IF EXISTS
+    "Require active account or admin - farm inputs"
+    ON public.farm_inputs;
+
+CREATE POLICY
+    "Require active account or admin - farm inputs"
+    ON public.farm_inputs
+    AS RESTRICTIVE
+    FOR ALL
+    TO authenticated
+    USING (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    )
+    WITH CHECK (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    );
+
+
+-- 10. RESTRICT SENSOR READING ACCESS
+
+DROP POLICY IF EXISTS
+    "Require active account or admin - sensor readings"
+    ON public.sensor_readings;
+
+CREATE POLICY
+    "Require active account or admin - sensor readings"
+    ON public.sensor_readings
+    AS RESTRICTIVE
+    FOR ALL
+    TO authenticated
+    USING (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    )
+    WITH CHECK (
+        (SELECT private.is_admin())
+        OR
+        (SELECT private.is_active_user())
+    );
+
+
+-- 11. PROFILE ACCESS
+--
+-- Intentionally preserve the existing profiles policy:
+-- "Users can view their own profile"
+--
+-- An inactive farmer needs to be able to read their
+-- own profile status so the application can identify
+-- the inactive account and sign them out.
+--
+-- Admins retain their existing profile access.

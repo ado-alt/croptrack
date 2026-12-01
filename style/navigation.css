@@ -1,0 +1,112 @@
+/* Sidebar navigation animation */
+.side a {
+    position: relative;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.side a:hover {
+    transform: translateX(3px);
+}
+
+/* Selected sidebar indicator */
+.side a.on::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 3px;
+    height: 18px;
+    border-radius: 10px;
+    background: var(--mint);
+    transform: translateY(-50%);
+}
+
+/* Dashboard page visibility */
+.page-card-hidden {
+    display: none !important;
+}
+
+/* Notifications and Reports use full width */
+main > .g2.page-single-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+main > .g2.page-single-card > .cd {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Sensor monitoring humidity display */
+.sensor-humidity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--ln);
+}
+
+.sensor-humidity-row > span {
+    color: var(--mu);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sensor-humidity-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--ink);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.sensor-humidity-value small {
+    color: var(--mu);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.sensor-humidity-note {
+    margin: 0;
+    color: var(--mu);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Fade and slide page transition */
+.sidebar-section-enter {
+    animation: page-section-enter 250ms cubic-bezier(0.22, 0.7, 0.25, 1) both;
+}
+
+@keyframes page-section-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .side a {
+        transition: none;
+    }
+
+    .side a:hover {
+        transform: none;
+    }
+
+    .sidebar-section-enter {
+        animation: none !important;
+    }
+}

@@ -1,0 +1,46 @@
+CropTrack Officer Management Update
+This update adds two officer-only management features:
+1. Delete farmer accounts from the Registered Accounts table.
+2. Add farm fields, with optional immediate farmer assignment and configurable moisture/temperature thresholds.
+The existing field assignment, unassignment, account/field search, refresh, officer check, and logout behaviors are retained.
+Files to copy into the existing project
+Copy these files into the matching paths in your CropTrack project:
+public/
+  admin.html
+  js/
+    admin.js
+    admin-management-logic.mjs
+Keep your existing public/js/supabase.js and its project URL/publishable key. Do not replace it with another client configuration.
+
+Copy the Edge Function source into your repository as well:
+supabase/
+  functions/
+    officer-delete-farmer/
+      index.ts
+      deno.json
+The Edge Function has already been deployed to the connected Supabase project as officer-delete-farmer (ACTIVE, version 1, JWT verification enabled). Copying its source locally is for source control and future maintenance; redeployment is not required for this update.
+What the features do
+Add field
+- Requires a field name (maximum 50 characters).
+- Defaults moisture threshold to 30% and temperature threshold to 34°C.
+- Validates moisture as an integer from 0 to 100.
+- Validates temperature as an integer within the database SMALLINT range (-128 to 127).
+- Allows the officer to choose a registered farmer or leave the field unassigned.
+- Uses the existing fields INSERT RLS policy.
+Delete farmer
+- The table shows a Delete farmer action only for farmer profiles; officer accounts are marked Protected.
+- The officer must confirm the permanent deletion.
+- The server verifies the JWT, confirms that the caller's profile role is officer, verifies that the target profile role is farmer, and prevents self-deletion.
+- The browser never receives or stores a service-role/secret key.
+- The deployed function uses ctx.supabaseAdmin.auth.admin.deleteUser only after the authenticated officer and target farmer have been verified.
+Your database foreign keys were inspected before implementation:
+- profiles.id -> auth.users.id ON DELETE CASCADE
+- fields.user_id -> profiles.id ON DELETE SET NULL
+- crops.field_id, sensor_readings.field_id, and farm_inputs.field_id use ON DELETE RESTRICT.
+Therefore, deleting a farmer account removes the Auth user and its profile, makes that farmer's fields unassigned, and retains the fields plus their crop, sensor, and farm-input history. Supabase Auth deletion can fail if the user owns Storage objects; delete or reassign those objects first if your project uses them.
+Tests
+From this update folder, run:
+node --test tests/admin-management-logic.test.mjs
+The included six tests cover account delete eligibility, field payload creation, optional assignment, and validation errors.
+
+The JavaScript syntax was also checked with node --check. Browser rendering and a live farmer deletion were not performed as part of this update.
