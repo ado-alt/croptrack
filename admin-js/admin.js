@@ -8,20 +8,15 @@ import {
   buildFarmerStatusRequest,
   createFarmerFieldName,
   getPaginationMeta,
-  sortAccounts,
   sortFarmFields,
 } from "../mjs/admin-management.mjs?v=field-table-2";
 
-// Stores the HTML elements used by the management page.
 const elements = {
   appShell: document.getElementById("appShell"),
-
   headerUserName: document.getElementById("headerUserName"),
   pageStatus: document.getElementById("pageStatus"),
-
   accountCount: document.getElementById("accountCount"),
   fieldCount: document.getElementById("fieldCount"),
-
   usersTableBody: document.getElementById("usersTableBody"),
   usersTable: document.getElementById("usersTable"),
   fieldsTable: document.getElementById("fieldsTable"),
@@ -35,7 +30,6 @@ const elements = {
   archiveBoxTab: document.getElementById("archiveBoxTab"),
   activeAccountsPagination: document.getElementById("activeAccountsPagination"),
   archiveBoxPagination: document.getElementById("archiveBoxPagination"),
-
   createFieldForm: document.getElementById("createFieldForm"),
   fieldDrawer: document.getElementById("fieldDrawer"),
   openFieldDrawer: document.getElementById("openFieldDrawer"),
@@ -43,16 +37,13 @@ const elements = {
   newFieldName: document.getElementById("newFieldName"),
   newFieldFarmer: document.getElementById("newFieldFarmer"),
   createFieldButton: document.getElementById("createFieldButton"),
-
   userSearch: document.getElementById("userSearch"),
   fieldSearch: document.getElementById("fieldSearch"),
-
   assignmentModal: document.getElementById("assignmentModal"),
   modalIcon: document.getElementById("modalIcon"),
   modalTitle: document.getElementById("modalTitle"),
   modalMessage: document.getElementById("modalMessage"),
   modalOkay: document.getElementById("modalOkay"),
-
   logoutDialog: document.getElementById("logoutDialog"),
   openLogoutDialog: document.getElementById("openLogoutDialog"),
   cancelLogout: document.getElementById("cancelLogout"),
@@ -63,14 +54,13 @@ const isEmbeddedInAdminDashboard = Boolean(
   document.getElementById("adminOverviewSection")
 );
 
-// Special dropdown value used to unassign a field.
 const UNASSIGN_FIELD_VALUE = "__unassign__";
 
-// Stores the records loaded from Supabase.
 const state = {
   profile: null,
   users: [],
   farmers: [],
+  accountRequestId: 0,
   fields: [],
   accountView: "active",
   activeAccountsPage: 1,
@@ -87,32 +77,26 @@ const state = {
   toastTimer: null,
 };
 
-// Updates the management page's loading or error message.
 function setPageStatus(message) {
   if (elements.pageStatus) {
     elements.pageStatus.textContent = message;
   }
 }
 
-// Creates a table cell safely using textContent.
 function createCell(value) {
   const cell = document.createElement("td");
   cell.textContent = value ?? "—";
   return cell;
 }
 
-// Creates the role label displayed beside each account.
 function createRolePill(role) {
   const pill = document.createElement("span");
-
   pill.className = "role-pill";
   const roleLabel = String(role || "farmer").replace(/_/g, " ");
   pill.textContent = roleLabel.charAt(0).toUpperCase() + roleLabel.slice(1);
-
   return pill;
 }
 
-// Formats registration dates.
 function formatRegistrationDate(value) {
   if (!value) return "—";
 
@@ -129,7 +113,6 @@ function formatRegistrationDate(value) {
   }).format(date);
 }
 
-// Displays an empty-state message.
 function showEmptyRow(tableBody, columnCount, message) {
   const row = document.createElement("tr");
   const cell = document.createElement("td");
@@ -141,11 +124,18 @@ function showEmptyRow(tableBody, columnCount, message) {
   tableBody.appendChild(row);
 }
 
-// Renders registered accounts.
-function renderUsers() {
+function escapePostgrestValue(value) {
+  return `"${String(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/[%_]/g, "\\$&")}"`;
+}
+
+async function renderUsers() {
+  const requestId = ++state.accountRequestId;
   const tableBody = elements.usersTableBody;
   const isActiveView = state.accountView === "active";
-  const query = elements.userSearch.value.trim().toLowerCase();
+  const query = elements.userSearch.value.trim();
 
   const pageKey = isActiveView
     ? "activeAccountsPage"
@@ -155,62 +145,91 @@ function renderUsers() {
     ? elements.activeAccountsPagination
     : elements.archiveBoxPagination;
 
-  const filteredUsers = state.users.filter((user) => {
-    const matchesStatus = user.is_active === isActiveView;
+  const sortColumns = {
+    name: "name",
+    email: "email",
+    role: "role",
+    registered: "created_at"
+  };
 
-    const searchableText = [
-      user.name,
-      user.email,
-      user.role
-    ].join(" ").toLowerCase();
-
-    return matchesStatus && searchableText.includes(query);
-  });
-
-  const sortedUsers = sortAccounts(
-    filteredUsers,
-    state.accountSortKey,
-    state.accountSortDirection
-  );
-
-  const page = getPaginationMeta(
-    sortedUsers.length,
-    state[pageKey],
-    state.accountsPageSize
-  );
-
-  state[pageKey] = page.page;
-  if (elements.accountPaginationSummary) {
-    const first = sortedUsers.length === 0 ? 0 : page.startIndex + 1;
-    elements.accountPaginationSummary.textContent =
-      `Showing ${first}–${page.endIndex} of ${sortedUsers.length} accounts`;
-  }
+  const sortColumn = sortColumns[state.accountSortKey] || "name";
+  const ascending = state.accountSortDirection === "asc";
+  const from = (state[pageKey] - 1) * state.accountsPageSize;
+  const to = from + state.accountsPageSize - 1;
 
   tableBody.replaceChildren();
+  setPageStatus("Loading accounts...");
 
-  if (sortedUsers.length === 0) {
-    showEmptyRow(
-      tableBody,
-      6,
-      query
-        ? "No accounts match your search."
-        : isActiveView
-          ? "No active accounts found."
-          : "No archived accounts found."
+  try {
+    let request = supabase
+      .from("profiles")
+      .select(
+        "id, name, email, role, created_at, is_active, auth_access_state",
+        { count: "exact" }
+      )
+      .eq("is_active", isActiveView);
+
+    if (query) {
+      const pattern = escapePostgrestValue(query);
+
+      request = request.or(
+        `name.ilike.${pattern},email.ilike.${pattern},role.ilike.${pattern}`
+      );
+    }
+
+    const { data, count, error } = await request
+      .order(sortColumn, { ascending, nullsFirst: false })
+      .order("id", { ascending: true })
+      .range(from, to);
+
+    if (requestId !== state.accountRequestId) return;
+    if (error) throw error;
+
+    const users = data ?? [];
+    const totalItems = count ?? 0;
+
+    const page = getPaginationMeta(
+      totalItems,
+      state[pageKey],
+      state.accountsPageSize
     );
-  } else {
-    sortedUsers
-      .slice(page.startIndex, page.endIndex)
-      .forEach((user) => {
+
+    if (page.page !== state[pageKey]) {
+      state[pageKey] = page.page;
+      return renderUsers();
+    }
+
+    state.users = users;
+
+    if (elements.accountPaginationSummary) {
+      const first = totalItems === 0 ? 0 : page.startIndex + 1;
+      const last = Math.min(page.endIndex, totalItems);
+
+      elements.accountPaginationSummary.textContent =
+        `Showing ${first}–${last} of ${totalItems} accounts`;
+    }
+
+    tableBody.replaceChildren();
+
+    if (users.length === 0) {
+      showEmptyRow(
+        tableBody,
+        6,
+        query
+          ? "No accounts match your search."
+          : isActiveView
+            ? "No active accounts found."
+            : "No archived accounts found."
+      );
+    } else {
+      users.forEach((user) => {
         const row = document.createElement("tr");
 
         row.dataset.search = [
           user.name,
           user.email,
           user.role
-        ]
-          .join(" ")
-          .toLowerCase();
+        ].join(" ").toLowerCase();
 
         row.appendChild(createCell(user.name));
         row.appendChild(createCell(user.email));
@@ -223,9 +242,7 @@ function renderUsers() {
           createCell(formatRegistrationDate(user.created_at))
         );
 
-        row.appendChild(
-          createAccountStatusCell(user.is_active)
-        );
+        row.appendChild(createAccountStatusCell(user.is_active));
 
         const actionCell = document.createElement("td");
 
@@ -256,11 +273,21 @@ function renderUsers() {
           const protectedText = document.createElement("span");
 
           protectedText.className = "admin-protected-note";
+
           if (user.role === "admin") {
-            const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            const icon = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "svg"
+            );
+
             icon.classList.add("admin-icon");
             icon.setAttribute("aria-hidden", "true");
-            const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+
+            const use = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "use"
+            );
+
             use.setAttribute("href", "#icon-lock");
             icon.appendChild(use);
             protectedText.append(icon, document.createTextNode("Protected"));
@@ -274,42 +301,55 @@ function renderUsers() {
         row.appendChild(actionCell);
         tableBody.appendChild(row);
       });
+    }
+
+    const inactivePagination = isActiveView
+      ? elements.archiveBoxPagination
+      : elements.activeAccountsPagination;
+
+    inactivePagination.replaceChildren();
+    setPaginationVisibility(inactivePagination, false);
+
+    renderAccountPagination(pagination, page, pageKey);
+    updateAccountSortButtons();
+
+    elements.activeAccountsTab.setAttribute(
+      "aria-selected",
+      String(isActiveView)
+    );
+
+    elements.archiveBoxTab.setAttribute(
+      "aria-selected",
+      String(!isActiveView)
+    );
+
+    setPageStatus("");
+  } catch (error) {
+    if (requestId !== state.accountRequestId) return;
+
+    console.error("Registered accounts load failed:", error);
+
+    showEmptyRow(
+      tableBody,
+      6,
+      "Unable to load accounts. Please try again."
+    );
+
+    setPageStatus("Unable to load registered accounts.");
   }
-
-  // Keep only the selected account view's pagination container populated.
-  // This prevents duplicate pagination controls.
-  const inactivePagination = isActiveView
-    ? elements.archiveBoxPagination
-    : elements.activeAccountsPagination;
-
-  inactivePagination.replaceChildren();
-  setPaginationVisibility(inactivePagination, false);
-
-  // Always render pagination for the selected tab.
-  renderAccountPagination(pagination, page, pageKey);
-  updateAccountSortButtons();
-
-  elements.activeAccountsTab.setAttribute(
-    "aria-selected",
-    String(isActiveView)
-  );
-
-  elements.archiveBoxTab.setAttribute(
-    "aria-selected",
-    String(!isActiveView)
-  );
 }
 
 function createAccountStatusCell(isActive) {
   const cell = document.createElement("td");
   const badge = document.createElement("span");
+
   badge.className = `admin-account-status ${isActive ? "is-active" : "is-archived"}`;
   badge.textContent = isActive ? "Active" : "Archived";
+
   cell.appendChild(badge);
   return cell;
 }
 
-// Updates sortable account headers to show the active sort direction.
 function updateAccountSortButtons() {
   if (!elements.usersTable) return;
 
@@ -323,6 +363,7 @@ function updateAccountSortButtons() {
       button.textContent = isActive
         ? `${label} ${state.accountSortDirection === "asc" ? "↑" : "↓"}`
         : label;
+
       button.setAttribute(
         "aria-label",
         `Sort by ${label}${isActive
@@ -345,20 +386,15 @@ function updateAccountSortButtons() {
     });
 }
 
-// Controls pagination visibility.
 function setPaginationVisibility(container, visible) {
   container.hidden = !visible;
   container.style.display = visible ? "" : "none";
 }
 
-// Renders account pagination.
 function renderAccountPagination(container, page, pageKey) {
   container.replaceChildren();
-
-  // Always show pagination, even when there is only one page.
   setPaginationVisibility(container, true);
 
-  // Previous button.
   const previous = document.createElement("button");
 
   previous.type = "button";
@@ -371,13 +407,11 @@ function renderAccountPagination(container, page, pageKey) {
     renderUsers();
   });
 
-  // Current page indicator.
   const status = document.createElement("span");
 
   status.textContent =
     `Page ${page.page} of ${Math.max(page.totalPages, 1)}`;
 
-  // Next button.
   const next = document.createElement("button");
 
   next.type = "button";
@@ -392,8 +426,6 @@ function renderAccountPagination(container, page, pageKey) {
 
   container.append(previous, status, next);
 }
-
-// Creates a field assignment dropdown.
 function createFarmerSelect(field) {
   const select = document.createElement("select");
 
@@ -415,7 +447,6 @@ function createFarmerSelect(field) {
 
   select.appendChild(placeholder);
 
-  // Allows the Admin to remove an assignment.
   const unassignOption = document.createElement("option");
 
   unassignOption.value = UNASSIGN_FIELD_VALUE;
@@ -423,7 +454,6 @@ function createFarmerSelect(field) {
 
   select.appendChild(unassignOption);
 
-  // Add only farmer accounts.
   state.farmers.forEach((farmer) => {
     const option = document.createElement("option");
 
@@ -442,7 +472,6 @@ function createFarmerSelect(field) {
   return select;
 }
 
-// Rebuilds the optional owner dropdown for the Add Field form.
 function renderNewFieldFarmerOptions() {
   const select = elements.newFieldFarmer;
 
@@ -480,18 +509,19 @@ function renderNewFieldFarmerOptions() {
   }
 }
 
-// Suggests a farmer-specific name unless the Admin has entered a custom name.
 function updateNewFieldNameFromFarmer() {
   const fieldNameInput = elements.newFieldName;
+
   if (!fieldNameInput) return;
 
-  const currentName = fieldNameInput.value.trim();
   const farmer = state.farmers.find(
     (item) => item.id === elements.newFieldFarmer.value
   );
 
   if (!farmer) {
-    if (currentName === state.autoGeneratedFieldName) {
+    if (
+      fieldNameInput.value === state.autoGeneratedFieldName
+    ) {
       fieldNameInput.value = "";
     }
 
@@ -499,20 +529,17 @@ function updateNewFieldNameFromFarmer() {
     return;
   }
 
-  if (currentName && currentName !== state.autoGeneratedFieldName) {
-    state.autoGeneratedFieldName = "";
-    return;
-  }
+  const farmerName = (
+    farmer.name ||
+    farmer.email ||
+    "Farmer"
+  ).trim();
 
-  const farmerName =
-    farmer.name || farmer.email || "Unnamed farmer";
-  const suggestedName = createFarmerFieldName(farmerName);
-
+  const suggestedName = `${farmerName} Field`;
   fieldNameInput.value = suggestedName;
   state.autoGeneratedFieldName = suggestedName;
 }
 
-// Creates an editable number input for a field alert threshold.
 function createThresholdInput({ name, value, min, max, label }) {
   const input = document.createElement("input");
 
@@ -540,7 +567,6 @@ function createThresholdInput({ name, value, min, max, label }) {
   return input;
 }
 
-// Renders each field with editable thresholds and assignment controls.
 function renderFields() {
   const tableBody = elements.fieldsTableBody;
   const query = elements.fieldSearch.value.trim().toLowerCase();
@@ -554,6 +580,7 @@ function renderFields() {
 
   const filteredFields = state.fields.filter((field) => {
     const assignedFarmer = farmerById.get(field.user_id);
+
     const searchableText = [
       field.name,
       assignedFarmer?.name,
@@ -584,11 +611,14 @@ function renderFields() {
   );
 
   state.fieldsPage = page.page;
+
   if (elements.fieldsPaginationSummary) {
     const first = sortedFields.length === 0 ? 0 : page.startIndex + 1;
+
     elements.fieldsPaginationSummary.textContent =
       `Showing ${first}–${page.endIndex} of ${sortedFields.length} fields`;
   }
+
   tableBody.replaceChildren();
 
   if (sortedFields.length === 0) {
@@ -625,10 +655,8 @@ function renderFields() {
 
       if (assignedFarmer) {
         assignedCell.textContent = assignedFarmer.name;
-
       } else if (field.user_id) {
         assignedCell.textContent = "Assigned account unavailable";
-
       } else {
         assignedCell.appendChild(createRolePill("Unassigned"));
       }
@@ -646,8 +674,10 @@ function renderFields() {
       });
 
       const moistureControl = document.createElement("span");
+
       moistureControl.className = "admin-threshold-control";
       moistureControl.append(moistureInput, document.createTextNode("%"));
+
       moistureCell.appendChild(moistureControl);
       row.appendChild(moistureCell);
 
@@ -662,8 +692,13 @@ function renderFields() {
       });
 
       const temperatureControl = document.createElement("span");
+
       temperatureControl.className = "admin-threshold-control";
-      temperatureControl.append(temperatureInput, document.createTextNode("°C"));
+      temperatureControl.append(
+        temperatureInput,
+        document.createTextNode("°C")
+      );
+
       temperatureCell.appendChild(temperatureControl);
       row.appendChild(temperatureCell);
 
@@ -671,7 +706,38 @@ function renderFields() {
       const form = document.createElement("form");
 
       const select = createFarmerSelect(field);
+      const farmerSearch = document.createElement("input");
       const saveButton = document.createElement("button");
+
+      farmerSearch.type = "search";
+      farmerSearch.className = "assignment-search-input";
+      farmerSearch.placeholder = "Search farmer...";
+      farmerSearch.setAttribute(
+        "aria-label",
+        `Search farmers for ${field.name}`
+      );
+
+      farmerSearch.autocomplete = "off";
+
+      farmerSearch.addEventListener("input", () => {
+        const query = farmerSearch.value.trim().toLowerCase();
+
+        Array.from(select.options).forEach((option) => {
+          const isUtilityOption =
+            option.value === "" ||
+            option.value === UNASSIGN_FIELD_VALUE;
+
+          const matches = option.textContent
+            .toLowerCase()
+            .includes(query);
+
+          option.hidden =
+            query !== "" &&
+            !isUtilityOption &&
+            !matches &&
+            !option.selected;
+        });
+      });
 
       if (draft) {
         select.value = draft.userId;
@@ -683,6 +749,8 @@ function renderFields() {
       saveButton.className = "assignment-button";
       saveButton.textContent = "Save";
 
+      form.appendChild(farmerSearch);
+      form.appendChild(document.createElement("br"));
       form.appendChild(select);
       form.appendChild(document.createElement("br"));
       form.appendChild(saveButton);
@@ -722,7 +790,6 @@ function renderFields() {
   renderFieldPagination(page);
 }
 
-// Updates sortable field headers to show the active sort direction.
 function updateFieldSortButtons() {
   if (!elements.fieldsTable) return;
 
@@ -736,6 +803,7 @@ function updateFieldSortButtons() {
       button.textContent = isActive
         ? `${label} ${state.fieldSortDirection === "asc" ? "↑" : "↓"}`
         : label;
+
       button.setAttribute(
         "aria-label",
         `Sort by ${label}${isActive
@@ -758,7 +826,6 @@ function updateFieldSortButtons() {
     });
 }
 
-// Renders field page navigation.
 function renderFieldPagination(page) {
   const container = elements.fieldsPagination;
   if (!container) return;
@@ -766,24 +833,29 @@ function renderFieldPagination(page) {
   container.replaceChildren();
 
   const previous = document.createElement("button");
+
   previous.type = "button";
   previous.className = "admin-page-button";
   previous.textContent = "Previous";
   previous.disabled = !page.hasPrevious;
+
   previous.addEventListener("click", () => {
     state.fieldsPage = Math.max(1, page.page - 1);
     renderFields();
   });
 
   const status = document.createElement("span");
+
   status.textContent =
     `Page ${page.page} of ${Math.max(page.totalPages, 1)}`;
 
   const next = document.createElement("button");
+
   next.type = "button";
   next.className = "admin-page-button";
   next.textContent = "Next";
   next.disabled = !page.hasNext;
+
   next.addEventListener("click", () => {
     state.fieldsPage = page.page + 1;
     renderFields();
@@ -791,16 +863,16 @@ function renderFieldPagination(page) {
 
   container.append(previous, status, next);
 }
-
 // Loads account and field records.
 async function loadDashboardData() {
   setPageStatus("Loading accounts and farm fields...");
 
-  const [usersResult, fieldsResult] = await Promise.all([
+  const [farmersResult, fieldsResult] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, name, email, role, created_at, is_active, auth_access_state")
-      .order("created_at", { ascending: false }),
+      .select("id, name, email, role, is_active")
+      .eq("role", "farmer")
+      .order("name", { ascending: true }),
 
     supabase
       .from("fields")
@@ -808,21 +880,16 @@ async function loadDashboardData() {
       .order("id", { ascending: true })
   ]);
 
-  if (usersResult.error) {
-    throw usersResult.error;
+  if (farmersResult.error) {
+    throw farmersResult.error;
   }
 
   if (fieldsResult.error) {
     throw fieldsResult.error;
   }
 
-  state.users = usersResult.data ?? [];
+  state.farmers = farmersResult.data ?? [];
   state.fields = fieldsResult.data ?? [];
-
-  // Only farmer profiles appear in assignment dropdowns.
-  state.farmers = state.users.filter(
-    (user) => user.role === "farmer"
-  );
 
   renderNewFieldFarmerOptions();
 
@@ -834,10 +901,9 @@ async function loadDashboardData() {
     elements.fieldCount.textContent = state.fields.length;
   }
 
-  renderUsers();
+  await renderUsers();
   renderFields();
   setPageStatus("");
-
 }
 
 // Saves the field owner and both alert thresholds together.
@@ -901,7 +967,6 @@ async function assignField(
     return;
   }
 
-  // A blank dropdown means keep the current owner; this allows threshold-only saves.
   const newUserId = shouldUnassign
     ? null
     : selectedValue
@@ -938,10 +1003,10 @@ async function assignField(
       );
     }
 
-    // Keep the page state synchronized with the values returned by Supabase.
     field.user_id = data.user_id;
     field.moisture_min = data.moisture_min;
     field.temp_max = data.temp_max;
+
     state.fieldDrafts.delete(String(field.id));
 
     moistureInput.value = String(data.moisture_min);
@@ -956,10 +1021,8 @@ async function assignField(
     if (savedFarmer) {
       assignedCell.textContent =
         savedFarmer.name || savedFarmer.email;
-
     } else if (data.user_id) {
       assignedCell.textContent = "Assigned account unavailable";
-
     } else {
       assignedCell.appendChild(createRolePill("Unassigned"));
     }
@@ -1030,7 +1093,7 @@ async function changeFarmerAccountStatus(user, action, statusButton) {
   const statusLabel = desiredActive ? "reactivated" : "deactivated";
 
   const confirmed = window.confirm(
-    `${desiredActive ? "Reactivate" : "Deactivate"} ${farmerLabel}\'s account?`
+    `${desiredActive ? "Reactivate" : "Deactivate"} ${farmerLabel}\\'s account?`
   );
 
   if (!confirmed) return;
@@ -1080,17 +1143,31 @@ async function changeFarmerAccountStatus(user, action, statusButton) {
     );
 
   } catch (error) {
-    console.error(
-      "Farmer account status update failed:",
+    let responseDetails = null;
+
+    if (error?.context instanceof Response) {
+      try {
+        responseDetails = await error.context.clone().text();
+      } catch (responseError) {
+        responseDetails = "Unable to read Edge Function response.";
+      }
+    }
+
+    console.error("Farmer account status update failed:", {
+      message: error?.message,
+      name: error?.name,
+      status: error?.context?.status,
+      response: responseDetails,
       error
-    );
+    });
 
     setPageStatus("Unable to update the farmer account status.");
 
     showManagementModal(
       false,
       "Account status update failed",
-      error.message || "Unable to update this farmer account. Please try again."
+      responseDetails || error.message ||
+        "Unable to update this farmer account. Please try again."
     );
 
   } finally {
@@ -1164,8 +1241,9 @@ async function handleCreateField(event) {
       (a, b) => a.id - b.id
     );
 
-    elements.fieldCount.textContent =
-      state.fields.length;
+    if (elements.fieldCount) {
+      elements.fieldCount.textContent = state.fields.length;
+    }
 
     renderFields();
 
@@ -1186,6 +1264,7 @@ async function handleCreateField(event) {
       "Field created",
       `${data.name} was added successfully.${ownerMessage}`
     );
+
     setPageStatus("");
     elements.fieldDrawer?.close();
 
@@ -1205,7 +1284,6 @@ async function handleCreateField(event) {
     button.textContent = originalText;
   }
 }
-
 // Shows a general management result in the existing popup.
 function showManagementModal(success, title, message) {
   window.clearTimeout(state.toastTimer);
@@ -1247,24 +1325,26 @@ function closeAssignmentModal() {
     "aria-hidden",
     "true"
   );
-
 }
 
 // Verifies the current session and Admin role.
 async function initializeAdminDashboard() {
   setPageStatus("Verifying admin access...");
+
   const profile = await requireAdminProfile();
   if (!profile) return;
 
   state.profile = profile;
 
   const displayName = profile.name || profile.email || "Administrator";
+
   const initials = displayName
     .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join("") || "AD";
+
   [
     [elements.headerUserName, displayName],
     [document.getElementById("sidebarUserName"), displayName],
@@ -1302,17 +1382,14 @@ elements.newFieldFarmer.addEventListener(
 );
 
 if (!isEmbeddedInAdminDashboard) {
-  // Opens the logout confirmation dialog.
   elements.openLogoutDialog.addEventListener("click", () => {
     elements.logoutDialog.showModal();
   });
 
-  // Closes the dialog without logging out.
   elements.cancelLogout.addEventListener("click", () => {
     elements.logoutDialog.close();
   });
 
-  // Signs out the Admin through Supabase Auth.
   elements.confirmLogout.addEventListener("click", async () => {
     elements.confirmLogout.disabled = true;
     elements.confirmLogout.textContent = "Logging out...";
@@ -1338,7 +1415,6 @@ if (!isEmbeddedInAdminDashboard) {
     }
   });
 
-  // Return to login after sign-out.
   supabase.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") {
       window.location.replace("./login.html");
@@ -1346,11 +1422,18 @@ if (!isEmbeddedInAdminDashboard) {
   });
 }
 
-// Account search.
+// Account search with a 300 ms debounce.
+let accountSearchTimer = null;
+
 elements.userSearch.addEventListener("input", () => {
   state.activeAccountsPage = 1;
   state.archiveBoxPage = 1;
-  renderUsers();
+
+  window.clearTimeout(accountSearchTimer);
+
+  accountSearchTimer = window.setTimeout(() => {
+    void renderUsers();
+  }, 300);
 });
 
 elements.accountPageSize.addEventListener("change", () => {
@@ -1360,6 +1443,7 @@ elements.accountPageSize.addEventListener("change", () => {
     state.accountsPageSize = pageSize;
     state.activeAccountsPage = 1;
     state.archiveBoxPage = 1;
+
     renderUsers();
   }
 });
@@ -1392,6 +1476,7 @@ elements.usersTable.addEventListener("click", (event) => {
 
   state.activeAccountsPage = 1;
   state.archiveBoxPage = 1;
+
   renderUsers();
 });
 
@@ -1461,6 +1546,7 @@ if (isEmbeddedInAdminDashboard) {
           "Management pull-to-refresh failed:",
           error
         );
+
         setPageStatus("Unable to refresh management data.");
         throw error;
       })

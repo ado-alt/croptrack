@@ -1,0 +1,131 @@
+/* =========================================
+   CROPTRACK ADMIN - admin-crop-records.css
+   Crop records page.
+   Load order matters: see the <link> order in admin-dashboard.html.
+========================================= */
+
+.admin-sort-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-sort-button:hover {
+  color: var(--gr);
+}
+
+.admin-sort-button:focus-visible {
+  outline: 2px solid var(--gr);
+  outline-offset: 3px;
+}
+
+.sort-indicator {
+  color: var(--gr);
+  font-size: 11px;
+}
+
+.admin-crop-filter {
+  display: grid;
+  gap: 4px;
+  color: var(--admin-slate);
+  font-size: 10px;
+}
+
+/* Crop Records table sorting */
+
+#adminCropRecordsTable th {
+  white-space: nowrap;
+}
+
+#adminCropRecordsTable th button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+#adminCropRecordsTable th button:hover {
+  color: #287653;
+}
+
+#adminCropRecordsTable .sort-indicator {
+  display: inline-block;
+  min-width: 12px;
+  color: #287653;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+#adminCropRecordsTable td {
+  vertical-align: middle;
+}
+
+.admin-crop-toolbar {
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.admin-crop-filter {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 170px;
+  color: #5d6d63;
+  font-size: 0.85rem;
+}
+
+#adminCropRecordsTable th button {
+  border: 0;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#adminCropRecordsTable td {
+  white-space: nowrap;
+}
+
+/* Crop status badges */
+
+.admin-crop-status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.admin-crop-status.is-completed {
+  background: #e5f3e9;
+  color: #23613b;
+}
+
+.admin-crop-status.is-growing {
+  background: #eef3dc;
+  color: #566a20;
+}
+
+.admin-crop-status.is-reported {
+  background: #fff2d8;
+  color: #8b5b0b;
+}

@@ -1,8 +1,14 @@
+/* =========================================
+   CROPTRACK ADMIN - admin-shared.css
+   Styles used by several pages: cards, stats, page headings, tables, pagination, buttons, forms, status badges. Also holds the few page rules that must stay in this order to keep the cascade identical.
+   Load order matters: see the <link> order in admin-dashboard.html.
+========================================= */
 
 /* CropTrack — Admin workspace styles.
    Depends on dashboard.css for shared design tokens. */
 
 /* Shared card surfaces */
+
 .admin-stat,
 .admin-card {
   min-width: 0;
@@ -12,6 +18,7 @@
 }
 
 /* Shared inputs */
+
 .admin-search,
 .assignment-select,
 .field-create-form input,
@@ -27,31 +34,8 @@
   font: inherit;
 }
 
-/* Shared buttons */
-.admin-back,
-.assignment-button,
-.modal-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--gr);
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 160ms ease;
-}
-
-.admin-back:hover,
-.assignment-button:hover:not(:disabled),
-.modal-button:hover {
-  background: var(--dk);
-}
-
 /* Muted text */
+
 .admin-stat small,
 .admin-note,
 .admin-protected-note {
@@ -59,12 +43,8 @@
   font-size: 12px;
 }
 
-.admin-note,
-.admin-protected-note {
-  line-height: 1.6;
-}
-
 /* Page header */
+
 .admin-top {
   display: flex;
   flex-wrap: wrap;
@@ -81,11 +61,8 @@
   letter-spacing: -0.02em;
 }
 
-.admin-top .eyebrow {
-  margin: 0 0 8px;
-}
-
 /* Admin statistics */
+
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -107,6 +84,7 @@
 }
 
 /* Admin cards */
+
 .admin-card {
   display: block;
   min-width: 0;
@@ -141,6 +119,7 @@
 }
 
 /* Create-field form */
+
 .field-create-form {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -167,13 +146,8 @@
   color: var(--dk);
 }
 
-.field-create-form .assignment-button {
-  width: 100%;
-  min-height: 42px;
-  margin: 0;
-}
-
 /* Search and assignment controls */
+
 .admin-search {
   max-width: 320px;
 }
@@ -185,13 +159,6 @@
 .assignment-button {
   margin-top: 7px;
   font-size: 12px;
-}
-
-.admin-account-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
 }
 
 .admin-account-data-controls {
@@ -209,16 +176,6 @@
   max-width: 320px;
 }
 
-.admin-account-page-size {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  color: var(--mu);
-  font-size: 12px;
-}
-
 .admin-account-page-size select {
   min-height: 36px;
   padding: 6px 10px;
@@ -229,14 +186,8 @@
   font: inherit;
 }
 
-.admin-account-tabs {
-  display: flex;
-  width: 100%;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
 /* Account tabs and pagination buttons */
+
 .admin-account-tab,
 .admin-page-button {
   min-height: 36px;
@@ -249,12 +200,6 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-}
-
-.admin-account-tab[aria-selected="true"] {
-  border-color: var(--gr);
-  background: #e3f3e6;
-  color: var(--gr);
 }
 
 .admin-pagination {
@@ -292,16 +237,6 @@
   max-width: none;
 }
 
-.admin-fields-page-size {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  color: var(--mu);
-  font-size: 12px;
-}
-
 .admin-fields-page-size select {
   min-height: 36px;
   padding: 6px 10px;
@@ -316,95 +251,13 @@
   margin-top: 0;
 }
 
-.admin-sort-button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.admin-sort-button:hover {
-  color: var(--gr);
-}
-
-.admin-sort-button:focus-visible {
-  outline: 2px solid var(--gr);
-  outline-offset: 3px;
-}
-
-.pull-to-refresh-loader {
-  position: fixed;
-  top: env(safe-area-inset-top, 0px);
-  left: 50%;
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 15px;
-  border: 1px solid var(--ln);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--dk);
-  box-shadow: 0 5px 18px rgb(22 42 30 / 14%);
-  font-size: 13px;
-  font-weight: 650;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, calc(-100% + var(--pull-distance, 0px)));
-  transition:
-    transform 140ms ease-out,
-    opacity 140ms ease-out;
-}
-
-.pull-to-refresh-loader.is-visible {
-  opacity: 1;
-}
-
-.pull-to-refresh-spinner {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
-  border: 2px solid var(--ln);
-  border-top-color: var(--gr);
-  border-radius: 50%;
-  transition: transform 140ms ease-out;
-}
-
-.pull-to-refresh-loader.is-ready .pull-to-refresh-spinner {
-  transform: rotate(180deg);
-}
-
-.pull-to-refresh-loader.is-refreshing .pull-to-refresh-spinner {
-  animation: pull-to-refresh-spin 700ms linear infinite;
-}
-
-@keyframes pull-to-refresh-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pull-to-refresh-loader,
-  .pull-to-refresh-spinner {
-    transition: none;
-  }
-
-  .pull-to-refresh-loader.is-refreshing .pull-to-refresh-spinner {
-    animation-duration: 1400ms;
-  }
-}
-
 .admin-page-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 /* Deactivate and reactivate buttons */
+
 .admin-danger-button {
   min-height: 36px;
   padding: 8px 11px;
@@ -417,25 +270,8 @@
   cursor: pointer;
 }
 
-.assignment-button:disabled,
-.admin-danger-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* Role labels */
-.role-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 9px;
-  border-radius: 9px;
-  background: #e3f3e6;
-  color: var(--gr);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 /* Result modal */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -444,35 +280,6 @@
   place-items: center;
   padding: 20px;
   background: rgb(15 30 21 / 48%);
-}
-
-.modal-overlay.show {
-  display: grid;
-}
-
-.modal-box {
-  width: min(420px, 100%);
-  max-height: calc(100dvh - 40px);
-  padding: 28px;
-  overflow-y: auto;
-  border: 1px solid var(--ln);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 20px 60px rgb(0 0 0 / 16%);
-  text-align: center;
-}
-
-.modal-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  background: #e3f3e6;
-  color: var(--gr);
-  font-size: 23px;
-  font-weight: 800;
 }
 
 .modal-box h2 {
@@ -489,6 +296,7 @@
 }
 
 /* Dashboard workspace card links */
+
 a.st,
 .admin-grid > a.admin-card {
   color: inherit;
@@ -516,6 +324,7 @@ a.st:focus-visible {
 }
 
 /* Responsive layout */
+
 @media (max-width: 980px) {
   .field-create-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -551,6 +360,7 @@ a.st:focus-visible {
 }
 
 /* Cooperative overview */
+
 .admin-dashboard-main {
   min-width: 0;
 }
@@ -585,6 +395,7 @@ a.st:focus-visible {
 }
 
 /* Four cooperative summary cards */
+
 .cooperative-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -604,11 +415,6 @@ a.st:focus-visible {
   background: var(--surface);
 }
 
-.cooperative-stat-label {
-  color: var(--mu);
-  font-size: 14px;
-}
-
 .cooperative-stat strong {
   color: var(--ink);
   font-size: 32px;
@@ -620,20 +426,8 @@ a.st:focus-visible {
   font-size: 11px;
 }
 
-.cooperative-stat-link {
-  width: fit-content;
-  margin-top: auto;
-  color: var(--gr);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.cooperative-stat-link:hover {
-  text-decoration: underline;
-}
-
 /* Dashboard tables */
+
 .admin-dashboard-table-card {
   container-type: inline-size;
   min-width: 0;
@@ -722,16 +516,12 @@ a.st:focus-visible {
   color: var(--gr);
 }
 
-.sort-indicator {
-  color: var(--gr);
-  font-size: 11px;
-}
-
 .admin-dashboard-table tbody tr:hover {
   background: #f8faf7;
 }
 
 /* Field condition badges */
+
 .admin-condition-badge {
   display: inline-flex;
   align-items: center;
@@ -761,17 +551,8 @@ a.st:focus-visible {
   color: #69736c;
 }
 
-.is-overdue {
-  color: #b54436;
-  font-weight: 700;
-}
-
-.is-today {
-  color: #a87513;
-  font-weight: 700;
-}
-
 /* Pagination */
+
 .admin-table-pagination {
   display: flex;
   align-items: center;
@@ -845,50 +626,8 @@ a.st:focus-visible {
   }
 }
 
-:root {
-  --admin-canopy: #14352b;
-  --admin-paddy: #2e7a55;
-  --admin-mist: #f3f6f2;
-  --admin-paper: #ffffff;
-  --admin-ink: #12221b;
-  --admin-slate: #5e6f66;
-  --admin-water: #2a6f97;
-  --admin-amber: #b7791f;
-  --admin-red: #b3261e;
-  --admin-border: #dce5dd;
-  --admin-sage: #e8efe9;
-  --admin-radius-control: 8px;
-  --admin-radius-panel: 12px;
-  --admin-radius-pill: 999px;
-  --admin-border-rule: 1px solid var(--admin-border);
-  --admin-overlay-shadow: 0 14px 38px rgb(11 31 22 / 20%);
-  --admin-title-font: "Bricolage Grotesque", "Arial", sans-serif;
-  --admin-ui-font: "Public Sans", "Segoe UI", sans-serif;
-  --admin-title-tracking: -.045em;
-  --admin-numeric-style: tabular-nums;
-  --sidebar-width: 264px;
-}
-
-body {
-  background: var(--admin-mist);
-  color: var(--admin-ink);
-  font-family: var(--admin-ui-font);
-  line-height: 1.5;
-}
-
-#appShell {
-  --sidebar-width: 264px;
-  min-height: 100dvh;
-  background: var(--admin-mist);
-}
-
 #appShell.sidebar-open {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) !important;
-}
-
-#appShell > main.admin-dashboard-main {
-  min-height: 100dvh;
-  background: var(--admin-mist);
 }
 
 #appSidebar.side {
@@ -897,56 +636,6 @@ body {
   padding: 22px 14px !important;
   background: var(--admin-canopy);
   color: #f5faf6;
-}
-
-#appSidebar .sidebar-top {
-  margin: 0 0 30px;
-  padding: 0 8px;
-}
-
-#appSidebar .logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-#appSidebar .mk {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 28%);
-  border-radius: 11px;
-  background: rgb(255 255 255 / 8%);
-  color: #e7f2e8;
-  font-family: var(--admin-title-font);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -.04em;
-}
-
-#appSidebar .side-label {
-  color: #f4f8f4;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: -.01em;
-}
-
-#appSidebar .side-label small {
-  display: block;
-  margin-top: 3px;
-  color: #a6b9ad;
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.admin-nav-group {
-  display: grid;
-  gap: 3px;
-  margin-bottom: 15px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgb(255 255 255 / 12%);
 }
 
 #appSidebar .admin-nav-group a {
@@ -962,115 +651,8 @@ body {
   text-decoration: none;
 }
 
-#appSidebar .admin-nav-group a:hover {
-  background: rgb(255 255 255 / 7%);
-  color: #fff;
-}
-
-#appSidebar .admin-nav-group a.on,
-#appSidebar .admin-nav-group a[aria-current="page"] {
-  background: rgb(87 153 112 / 24%);
-  color: #fff;
-}
-
-#appSidebar .admin-nav-group a.on::before {
-  position: absolute;
-  inset: 8px auto 8px 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: #9ac9a7;
-  content: "";
-}
-
-.admin-icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-}
-
-.admin-icon-sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.admin-nav-count {
-  display: inline-grid;
-  min-width: 22px;
-  height: 22px;
-  margin-left: auto;
-  padding-inline: 5px;
-  place-items: center;
-  border-radius: 999px;
-  background: #f2d6a5;
-  color: #4a3211;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-}
-
-.admin-user-menu {
-  position: relative;
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 15%);
-}
-
-.admin-user-chip {
-  display: flex;
-  min-height: 54px;
-  align-items: center;
-  gap: 10px;
-  padding: 7px;
-  border-radius: 8px;
-  cursor: pointer;
-  list-style: none;
-}
-
 .admin-user-chip::-webkit-details-marker {
   display: none;
-}
-
-.admin-user-chip:hover,
-.admin-user-menu[open] .admin-user-chip {
-  background: rgb(255 255 255 / 8%);
-}
-
-.admin-avatar {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  border: 1px solid #d5e4d8;
-  border-radius: 50%;
-  background: #e8efe9;
-  color: var(--admin-canopy);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .02em;
-}
-
-.admin-avatar-small {
-  width: 34px;
-  height: 34px;
-  flex-basis: 34px;
-  border-color: rgb(255 255 255 / 20%);
-  background: #2c5342;
-  color: #f5faf6;
-}
-
-.admin-user-copy {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-  gap: 1px;
 }
 
 .admin-user-copy strong {
@@ -1087,82 +669,12 @@ body {
   font-size: 10px;
 }
 
-.admin-user-chevron {
-  color: #aebfb2;
-  transition: transform 180ms ease;
-}
-
-.admin-user-menu[open] .admin-user-chevron {
-  transform: rotate(180deg);
-}
-
-.admin-user-menu-panel {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  left: 0;
-  z-index: 40;
-  padding: 5px;
-  border: 1px solid var(--admin-border);
-  border-radius: 9px;
-  background: var(--admin-paper);
-  box-shadow: var(--admin-overlay-shadow);
-}
-
-.admin-user-menu-logout {
-  display: flex;
-  width: 100%;
-  min-height: 44px;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--admin-ink);
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.admin-user-menu-logout:hover {
-  background: var(--admin-mist);
-  color: var(--admin-red);
-}
-
 #appShell main > .tb {
   min-height: 68px;
   margin-bottom: 0;
   padding: 10px clamp(18px, 3vw, 40px);
   border-bottom: 1px solid var(--admin-border);
   background: var(--admin-paper);
-}
-
-#sidebarToggle {
-  width: 44px !important;
-  height: 44px !important;
-  border-color: transparent !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--admin-canopy) !important;
-}
-
-#sidebarToggle:hover {
-  background: var(--admin-mist) !important;
-}
-
-.admin-topbar-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.admin-topbar-name {
-  color: var(--admin-ink);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .admin-role-badge {
@@ -1215,48 +727,6 @@ body {
   font-size: 11px;
 }
 
-.admin-live-dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: var(--admin-paddy);
-}
-
-.admin-dashboard-status[data-state="loading"] .admin-live-dot {
-  background: var(--admin-amber);
-}
-
-.admin-dashboard-status[data-state="error"] .admin-live-dot {
-  background: var(--admin-red);
-}
-
-.admin-icon-button {
-  display: inline-grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--admin-slate);
-  cursor: pointer;
-}
-
-.admin-icon-button:hover {
-  border-color: var(--admin-border);
-  background: var(--admin-mist);
-  color: var(--admin-canopy);
-}
-
-.admin-dashboard-status .admin-icon-button {
-  width: 36px;
-  height: 36px;
-  flex-basis: 36px;
-  margin-left: auto;
-}
-
 .cooperative-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1286,16 +756,6 @@ body {
   border-left: 1px solid var(--admin-border);
 }
 
-.cooperative-stat:hover {
-  background: #f9fbf8;
-}
-
-.cooperative-stat-label {
-  color: var(--admin-slate);
-  font-size: 11px;
-  font-weight: 500;
-}
-
 .cooperative-stat strong {
   color: #87958c;
   font-family: var(--admin-title-font);
@@ -1304,35 +764,6 @@ body {
   font-weight: 600;
   letter-spacing: -.04em;
   line-height: 1.1;
-}
-
-.cooperative-stats.is-first-load .cooperative-stat strong {
-  animation: admin-figure-settle 420ms cubic-bezier(.2, .7, .2, 1) both;
-}
-
-@keyframes admin-figure-settle {
-  from {
-    opacity: .35;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.cooperative-stat.has-issues strong {
-  color: var(--admin-amber);
-}
-
-.cooperative-stat:nth-child(2).has-issues strong,
-.cooperative-stat:nth-child(4).has-issues strong {
-  color: var(--admin-red);
-}
-
-.cooperative-stat-note {
-  color: var(--admin-slate);
-  font-size: 10px;
 }
 
 .admin-dashboard-table-card {
@@ -1438,43 +869,14 @@ body {
   background: #f7faf7;
 }
 
-#fieldConditionsTable th:nth-child(n + 4):nth-child(-n + 6) {
-  text-align: right;
-}
-
 #fieldsTable th:nth-child(3),
 #fieldsTable td:nth-child(3),
 #fieldsTable th:nth-child(4),
 #fieldsTable td:nth-child(4),
-#adminCropRecordsTable th:nth-child(5),
-#adminCropRecordsTable td:nth-child(5),
 #farmInputsTable th:nth-child(5),
 #farmInputsTable td:nth-child(5) {
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-.admin-numeric-cell,
-.admin-dashboard-table td.is-overdue,
-.admin-dashboard-table td.is-today {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-moisture-value {
-  display: block;
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-moisture-track {
-  position: relative;
-  display: block;
-  width: 76px;
-  height: 4px;
-  margin: 5px 0 0 auto;
-  overflow: visible;
-  border-radius: 5px;
-  background: #e7eeea;
 }
 
 .admin-moisture-fill {
@@ -1484,24 +886,6 @@ body {
   border-radius: inherit;
   background: var(--admin-water);
   transform-origin: left center;
-}
-
-.admin-moisture-fill.is-entering {
-  animation: admin-range-settle 520ms cubic-bezier(.2, .7, .2, 1) both;
-}
-
-.admin-moisture-threshold {
-  position: absolute;
-  top: -2px;
-  left: var(--threshold, 30%);
-  width: 1px;
-  height: 8px;
-  background: var(--admin-amber);
-}
-
-@keyframes admin-range-settle {
-  from { width: 0; }
-  to { width: var(--reading, 0%); }
 }
 
 .admin-condition-badge,
@@ -1518,13 +902,6 @@ body {
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
-}
-
-.admin-condition-badge .admin-icon {
-  width: 13px;
-  height: 13px;
-  flex-basis: 13px;
-  stroke-width: 1.8;
 }
 
 .admin-condition-badge.is-needs-water {
@@ -1546,12 +923,6 @@ body {
   border-color: #d6e6d9;
   background: #edf5ee;
   color: #285d3f;
-}
-
-.admin-condition-badge.is-no-reading {
-  border-color: #e2e8e3;
-  background: #f3f5f3;
-  color: var(--admin-slate);
 }
 
 .admin-crop-status.is-reported,
@@ -1581,16 +952,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.admin-dashboard-table td.is-overdue {
-  color: var(--admin-red);
-  font-weight: 600;
-}
-
-.admin-dashboard-table td.is-today {
-  color: var(--admin-amber);
-  font-weight: 600;
-}
-
 .admin-table-pagination,
 .admin-recent-harvest-pagination {
   display: flex;
@@ -1602,12 +963,6 @@ body {
   border-top: 1px solid var(--admin-border);
   color: var(--admin-slate);
   font-size: 10px;
-}
-
-.admin-table-pagination p,
-.admin-recent-harvest-pagination p {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .admin-page-size-control {
@@ -1689,15 +1044,6 @@ body {
   justify-content: flex-end;
 }
 
-.admin-account-tabs {
-  width: auto;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--admin-border);
-  border-radius: 999px;
-  background: var(--admin-mist);
-}
-
 .admin-account-tab {
   min-height: 36px;
   padding: 6px 14px;
@@ -1706,11 +1052,6 @@ body {
   background: transparent;
   color: var(--admin-slate);
   font-size: 11px;
-}
-
-.admin-account-tab[aria-selected="true"] {
-  background: var(--admin-canopy);
-  color: #fff;
 }
 
 .admin-account-data-controls .admin-search,
@@ -1747,25 +1088,6 @@ body {
   font-weight: 500;
 }
 
-.admin-danger-button:hover {
-  border-color: #ecd4d1;
-  background: #faf0ef;
-}
-
-.admin-protected-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--admin-slate);
-  font-size: 10px;
-}
-
-.admin-protected-note .admin-icon {
-  width: 14px;
-  height: 14px;
-  flex-basis: 14px;
-}
-
 .admin-note {
   margin: 0;
   padding: 12px 18px 16px;
@@ -1791,50 +1113,6 @@ body {
   min-width: 150px;
 }
 
-.assignment-button,
-.admin-button-primary,
-.admin-button-secondary,
-.admin-harvest-confirm,
-.admin-harvest-return {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border: 1px solid var(--admin-paddy);
-  border-radius: 8px;
-  background: var(--admin-paddy);
-  color: #fff;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.assignment-button:hover,
-.admin-button-primary:hover,
-.admin-harvest-confirm:hover:not(:disabled) {
-  border-color: var(--admin-canopy);
-  background: var(--admin-canopy);
-}
-
-.admin-button-secondary,
-.admin-harvest-return {
-  border-color: var(--admin-border);
-  background: var(--admin-paper);
-  color: var(--admin-ink);
-}
-
-.admin-button-secondary:hover,
-.admin-harvest-return:hover:not(:disabled) {
-  background: var(--admin-mist);
-}
-
-.admin-report-list {
-  display: grid;
-}
-
 .admin-report-row {
   display: flex;
   min-height: 92px;
@@ -1843,29 +1121,6 @@ body {
   gap: 20px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--admin-border);
-}
-
-.admin-report-row:last-child {
-  border-bottom: 0;
-}
-
-.admin-report-row h2 {
-  margin: 0 0 4px;
-  color: var(--admin-ink);
-  font-family: var(--admin-title-font);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.admin-report-row p {
-  margin: 0;
-}
-
-.admin-report-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
 }
 
 @container (max-width: 700px) {
@@ -1894,13 +1149,6 @@ body {
   gap: 10px;
 }
 
-.admin-crop-filter {
-  display: grid;
-  gap: 4px;
-  color: var(--admin-slate);
-  font-size: 10px;
-}
-
 .admin-crop-filter input,
 .admin-crop-filter select {
   width: 100%;
@@ -1924,13 +1172,6 @@ body {
   color: var(--admin-ink);
 }
 
-.admin-harvest-feedback,
-.harvest-feedback {
-  margin: 0 0 12px;
-  color: var(--admin-slate);
-  font-size: 11px;
-}
-
 .admin-harvest-list {
   display: grid;
   gap: 0;
@@ -1945,23 +1186,11 @@ body {
   background: transparent;
 }
 
-.admin-harvest-card:last-child {
-  border-bottom: 0;
-}
-
 .admin-harvest-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.admin-harvest-card-header h3 {
-  margin: 0;
-  color: var(--admin-ink);
-  font-family: var(--admin-title-font);
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .admin-harvest-meta {
@@ -1972,52 +1201,10 @@ body {
   font-size: 10px;
 }
 
-.admin-harvest-card p {
-  margin: 0;
-  color: var(--admin-slate);
-  font-size: 11px;
-}
-
-.admin-harvest-reason {
-  display: grid;
-  max-width: 620px;
-  gap: 6px;
-  color: var(--admin-slate);
-  font-size: 10px;
-}
-
-.admin-harvest-reason textarea {
-  min-height: 78px;
-  padding: 10px;
-  resize: vertical;
-}
-
 .admin-harvest-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.admin-harvest-empty {
-  margin: 0;
-  padding: 22px 0;
-  color: var(--admin-slate);
-  font-size: 12px;
-}
-
-.admin-recent-harvest-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px;
-  padding: 14px 20px 0;
-}
-
-.admin-recent-harvest-control {
-  display: grid;
-  gap: 4px;
-  color: var(--admin-slate);
-  font-size: 10px;
 }
 
 .admin-recent-harvest-control select {
@@ -2029,31 +1216,9 @@ body {
   flex-wrap: wrap;
 }
 
-.field-create-form {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 15px;
-  margin: 0;
-  padding: 22px 0 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.field-create-form label {
-  color: var(--admin-slate);
-  font-size: 11px;
-  font-weight: 500;
-}
-
 .field-create-form input,
 .field-create-form select {
   padding: 9px 11px;
-}
-
-.field-create-form .admin-note {
-  padding: 0;
-  border: 0;
-  font-size: 10px;
 }
 
 .admin-threshold-control {
@@ -2095,35 +1260,8 @@ body {
   transition: transform 200ms ease;
 }
 
-.admin-drawer[open] {
-  transform: translateX(0);
-}
-
-@starting-style {
-  .admin-drawer[open] {
-    transform: translateX(100%);
-  }
-}
-
 .admin-drawer::backdrop {
   background: rgb(14 31 22 / 34%);
-}
-
-.admin-drawer-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--admin-border);
-}
-
-.admin-drawer-header h2 {
-  margin: 0 0 5px;
-  font-family: var(--admin-title-font);
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -.04em;
 }
 
 .admin-drawer-header .sub {
@@ -2153,97 +1291,8 @@ body {
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
-.modal-overlay.show {
-  display: block;
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.modal-box {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 36px;
-  align-items: start;
-  gap: 12px;
-  width: 100%;
-  max-height: none;
-  padding: 14px;
-  border: 1px solid var(--admin-border);
-  border-radius: 10px;
-  background: var(--admin-paper);
-  box-shadow: var(--admin-overlay-shadow);
-  text-align: left;
-  pointer-events: auto;
-}
-
-.modal-icon {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  margin: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: #edf5ee;
-  color: var(--admin-paddy);
-  font-size: 15px;
-}
-
-.modal-overlay[data-state="error"] .modal-icon {
-  background: #fbefee;
-  color: var(--admin-red);
-}
-
-.modal-copy h2 {
-  margin: 0 0 3px;
-  color: var(--admin-ink);
-  font-family: var(--admin-title-font);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.modal-copy p {
-  margin: 0;
-  color: var(--admin-slate);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.modal-close {
-  width: 36px;
-  height: 36px;
-  flex-basis: 36px;
-  margin-top: -3px;
-}
-
-.modal-close .admin-icon {
-  width: 16px;
-  height: 16px;
-}
-
-.logout-dialog {
-  width: min(420px, calc(100vw - 32px));
-  padding: 24px;
-  border: 1px solid var(--admin-border);
-  border-radius: 12px;
-  color: var(--admin-ink);
-  box-shadow: var(--admin-overlay-shadow);
-}
-
 .logout-dialog::backdrop {
   background: rgb(14 31 22 / 42%);
-}
-
-#pageStatus:empty,
-#harvestReviewStatus:empty {
-  display: none;
-}
-
-:where(button, a, input, select, textarea, summary):focus-visible {
-  outline: 3px solid #2a6f97;
-  outline-offset: 3px;
-}
-
-button:disabled {
-  cursor: not-allowed;
 }
 
 @media (max-width: 860px) {
@@ -2417,29 +1466,6 @@ button:disabled {
     transition: none;
   }
 }
-/* Crop Records table sorting */
-#adminCropRecordsTable th {
-  white-space: nowrap;
-}
-
-#adminCropRecordsTable th button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  transition: color 160ms ease;
-}
-
-#adminCropRecordsTable th button:hover {
-  color: #287653;
-}
 
 #adminCropRecordsTable th button:focus-visible {
   outline: 2px solid #287653;
@@ -2447,40 +1473,8 @@ button:disabled {
   border-radius: 3px;
 }
 
-#adminCropRecordsTable .sort-indicator {
-  display: inline-block;
-  min-width: 12px;
-  color: #287653;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-}
-
-#adminCropRecordsTable td {
-  vertical-align: middle;
-}
-
-/* =========================================
-   VERIFY HARVESTS — REFINED ADMIN WORKSPACE
-========================================= */
-
-#adminHarvestsSection {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-bottom: 36px;
-
-  --harvest-ink: #20382c;
-  --harvest-muted: #748078;
-  --harvest-border: #e5e9e3;
-  --harvest-surface: #ffffff;
-  --harvest-page: #f5f6f1;
-  --harvest-green: #205b43;
-  --harvest-green-hover: #174a35;
-}
-
 /* Page heading */
+
 #adminHarvestsSection .admin-dashboard-heading {
   display: flex;
   align-items: flex-end;
@@ -2505,19 +1499,8 @@ button:disabled {
   line-height: 1.6;
 }
 
-/* Feedback message */
-#adminHarvestsSection #harvestReviewStatus {
-  margin: 0 0 20px;
-  padding: 11px 14px;
-  border: 1px solid #e3e9e1;
-  border-radius: 9px;
-  background: #f8faf6;
-  color: #526257;
-  font-size: 0.88rem;
-  line-height: 1.5;
-}
-
 /* Main report sections */
+
 #adminHarvestsSection .admin-dashboard-table-card {
   margin-bottom: 22px;
   overflow: hidden;
@@ -2551,22 +1534,8 @@ button:disabled {
   line-height: 1.5;
 }
 
-/* Pending report count */
-#adminHarvestsSection #pendingHarvestCount {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 11px;
-  border: 1px solid #f0dfb7;
-  border-radius: 8px;
-  background: #fff8e9;
-  color: #865b14;
-  font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 /* Report list spacing */
+
 #adminHarvestsSection .admin-harvest-list {
   display: grid;
   gap: 12px;
@@ -2574,6 +1543,7 @@ button:disabled {
 }
 
 /* Individual report */
+
 #adminHarvestsSection .admin-harvest-card {
   display: grid;
   gap: 14px;
@@ -2584,12 +1554,8 @@ button:disabled {
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-#adminHarvestsSection .admin-harvest-card:hover {
-  border-color: #cbd8cc;
-  background: #fdfefd;
-}
-
 /* Crop name and report status */
+
 #adminHarvestsSection .admin-harvest-card-header {
   display: flex;
   align-items: center;
@@ -2597,40 +1563,8 @@ button:disabled {
   gap: 14px;
 }
 
-#adminHarvestsSection .admin-harvest-card h3 {
-  margin: 0;
-  color: var(--harvest-ink);
-  font-size: 1.08rem;
-  font-weight: 730;
-  letter-spacing: -0.02em;
-}
-
-/* Status labels */
-#adminHarvestsSection .admin-harvest-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  min-height: 29px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  background: #fff5df;
-  color: #8a641b;
-  font-size: 0.77rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-#adminHarvestsSection .admin-harvest-status.is-confirmed {
-  background: #e9f4ec;
-  color: #28613c;
-}
-
-#adminHarvestsSection .admin-harvest-status.is-returned {
-  background: #fbeceb;
-  color: #a54842;
-}
-
 /* Farmer, field, date, and submission details */
+
 #adminHarvestsSection .admin-harvest-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2641,6 +1575,7 @@ button:disabled {
 }
 
 /* Farmer notes */
+
 #adminHarvestsSection .admin-harvest-card > p {
   margin: 0;
   padding: 10px 12px;
@@ -2651,46 +1586,8 @@ button:disabled {
   line-height: 1.55;
 }
 
-/* Correction reason */
-#adminHarvestsSection .admin-harvest-reason {
-  display: grid;
-  gap: 7px;
-  padding-top: 2px;
-}
-
-#adminHarvestsSection .admin-harvest-reason label {
-  color: #354b3c;
-  font-size: 0.85rem;
-  font-weight: 680;
-}
-
-#adminHarvestsSection .admin-harvest-reason textarea {
-  display: block;
-  width: 100%;
-  min-height: 76px;
-  padding: 11px 13px;
-  border: 1px solid #dfe5dd;
-  border-radius: 9px;
-  outline: none;
-  background: #fff;
-  color: #263b2e;
-  font: inherit;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  resize: vertical;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-#adminHarvestsSection .admin-harvest-reason textarea::placeholder {
-  color: #929d94;
-}
-
-#adminHarvestsSection .admin-harvest-reason textarea:focus {
-  border-color: #54866a;
-  box-shadow: 0 0 0 3px rgb(32 91 67 / 10%);
-}
-
 /* Review action buttons */
+
 #adminHarvestsSection .admin-harvest-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2714,58 +1611,13 @@ button:disabled {
   transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
-#adminHarvestsSection .admin-harvest-confirm {
-  background: var(--harvest-green);
-  color: #fff;
-}
-
-#adminHarvestsSection .admin-harvest-confirm:hover {
-  background: var(--harvest-green-hover);
-}
-
-#adminHarvestsSection .admin-harvest-return {
-  border-color: #dce3dc !important;
-  background: #fff;
-  color: #405448;
-}
-
-#adminHarvestsSection .admin-harvest-return:hover {
-  border-color: #aebdaf !important;
-  background: #f6f8f5;
-}
-
-#adminHarvestsSection .admin-harvest-actions button:active {
-  transform: translateY(1px);
-}
-
 #adminHarvestsSection .admin-harvest-actions button:focus-visible {
   outline: 3px solid rgb(58 116 79 / 24%);
   outline-offset: 2px;
 }
 
-#adminHarvestsSection .admin-harvest-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-/* Empty state */
-#adminHarvestsSection .admin-harvest-empty {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  padding: 36px 20px;
-  color: var(--harvest-muted);
-  text-align: center;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-#adminHarvestsSection .admin-harvest-empty strong {
-  color: var(--harvest-ink);
-  font-size: 1rem;
-}
-
 /* Responsive layout */
+
 @media (max-width: 760px) {
   .admin-field-toolbar-controls {
     width: 100%;
@@ -2816,19 +1668,6 @@ button:disabled {
   }
 }
 
-/* Verify Harvests page header positioning */
-#adminHarvestsSection {
-  padding-top: 8px;
-}
-
-#adminHarvestsSection .harvest-page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 26px;
-}
-
 #adminHarvestsSection .harvest-page-title h1 {
   margin: 0;
   color: #20382c;
@@ -2842,35 +1681,6 @@ button:disabled {
   color: #748078;
   font-size: 0.92rem;
   line-height: 1.5;
-}
-
-#adminHarvestsSection .harvest-feedback:empty {
-  display: none;
-}
-
-#adminHarvestsSection .harvest-feedback {
-  margin: 0 0 18px;
-  color: #526257;
-  font-size: 0.87rem;
-}
-
-@media (max-width: 600px) {
-  #adminHarvestsSection .harvest-page-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-}
-/* =========================================
-   FARM INPUT RECORDS PAGE
-========================================= */
-
-#adminFarmInputsSection {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-top: 8px;
-  padding-bottom: 36px;
 }
 
 #adminFarmInputsSection .admin-dashboard-heading {
@@ -2894,12 +1704,6 @@ button:disabled {
   color: #748078;
   font-size: 0.92rem;
   line-height: 1.55;
-}
-
-#adminFarmInputsSection .admin-dashboard-status {
-  margin: 0 0 16px;
-  color: #748078;
-  font-size: 0.87rem;
 }
 
 #adminFarmInputsSection .admin-dashboard-table-card {
@@ -2933,68 +1737,6 @@ button:disabled {
   font-size: 0.87rem;
 }
 
-#adminFarmInputsSection .admin-page-size-control {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #647168;
-  font-size: 0.85rem;
-}
-
-#adminFarmInputsSection .admin-page-size-control select {
-  min-height: 38px;
-  padding: 6px 30px 6px 10px;
-  border: 1px solid #dce4dc;
-  border-radius: 8px;
-  background: #fff;
-  color: #20382c;
-  font: inherit;
-}
-
-#adminFarmInputsSection .admin-dashboard-table-scroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-#adminFarmInputsSection .admin-dashboard-table {
-  width: 100%;
-  min-width: 720px;
-  border-collapse: collapse;
-}
-
-#adminFarmInputsSection .admin-dashboard-table th,
-#adminFarmInputsSection .admin-dashboard-table td {
-  padding: 15px 20px;
-  border-bottom: 1px solid #edf0eb;
-  text-align: left;
-  font-size: 0.88rem;
-}
-
-#adminFarmInputsSection .admin-dashboard-table th {
-  background: #f8faf7;
-  color: #647168;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-#adminFarmInputsSection .admin-dashboard-table td {
-  color: #34463a;
-}
-
-#adminFarmInputsSection .admin-dashboard-table tbody tr:hover {
-  background: #f8fbf8;
-}
-
-#adminFarmInputsSection .admin-dashboard-table th button {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: inherit;
-  cursor: pointer;
-}
-
 #adminFarmInputsSection .admin-table-pagination {
   display: flex;
   align-items: center;
@@ -3010,12 +1752,6 @@ button:disabled {
   font-size: 0.85rem;
 }
 
-#adminFarmInputsSection .admin-pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 #adminFarmInputsSection .admin-pagination-controls button {
   min-height: 34px;
   padding: 6px 12px;
@@ -3026,21 +1762,6 @@ button:disabled {
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
-}
-
-#adminFarmInputsSection .admin-pagination-controls button:hover:not(:disabled) {
-  border-color: #aabdaf;
-  background: #f2f7f2;
-}
-
-#adminFarmInputsSection .admin-pagination-controls button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-#adminFarmInputsSection .admin-pagination-controls span {
-  color: #647168;
-  font-size: 0.85rem;
 }
 
 @media (max-width: 650px) {
@@ -3055,10 +1776,6 @@ button:disabled {
     flex-direction: column;
   }
 }
-
-/* =========================================
-   GENERAL ADMIN DASHBOARD VIEW STYLES
-========================================= */
 
 [data-admin-section][hidden],
 [data-admin-management-chrome][hidden] {
@@ -3088,29 +1805,11 @@ button:disabled {
   line-height: 1.55;
 }
 
-/* =========================================
-   CROP RECORDS TOOLBAR
-========================================= */
-
-.admin-crop-toolbar {
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
 .admin-crop-filters {
   display: flex;
   flex: 1 1 620px;
   flex-wrap: wrap;
   gap: 0.75rem;
-}
-
-.admin-crop-filter {
-  display: grid;
-  gap: 0.35rem;
-  min-width: 170px;
-  color: #5d6d63;
-  font-size: 0.85rem;
 }
 
 .admin-crop-filter input,
@@ -3122,52 +1821,6 @@ button:disabled {
   background: #fff;
   color: inherit;
   font: inherit;
-}
-
-#adminCropRecordsTable th button {
-  border: 0;
-  padding: 0.25rem 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-#adminCropRecordsTable td {
-  white-space: nowrap;
-}
-
-/* Crop status badges */
-.admin-crop-status {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  padding: 0.3rem 0.65rem;
-  font-size: 0.82rem;
-  font-weight: 650;
-}
-
-.admin-crop-status.is-completed {
-  background: #e5f3e9;
-  color: #23613b;
-}
-
-.admin-crop-status.is-growing {
-  background: #eef3dc;
-  color: #566a20;
-}
-
-.admin-crop-status.is-reported {
-  background: #fff2d8;
-  color: #8b5b0b;
-}
-
-.admin-report-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
 }
 
 .admin-report-actions button {
@@ -3183,49 +1836,12 @@ button:disabled {
   cursor: pointer;
 }
 
-.admin-report-actions button:first-child {
-  border-color: #205b43;
-  background: #205b43;
-  color: #fff;
-}
-
-.admin-report-actions button:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-
-@media (max-width: 760px) {
-  .admin-report-actions {
-    width: 100%;
-  }
-
-  .admin-report-actions button {
-    flex: 1 1 130px;
-  }
-}
-
-/* =========================================
-   VERIFY HARVESTS PAGE HEADER
-========================================= */
-
-#adminHarvestsSection {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-top: 8px;
-  padding-bottom: 36px;
-}
-
 .harvest-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 26px;
-}
-
-.harvest-page-title {
-  min-width: 0;
 }
 
 .harvest-page-title h1 {
@@ -3235,30 +1851,6 @@ button:disabled {
   font-weight: 750;
   letter-spacing: -0.035em;
 }
-
-.harvest-page-title p {
-  max-width: 620px;
-  margin: 8px 0 0;
-  color: #748078;
-  font-size: 0.92rem;
-  line-height: 1.55;
-}
-
-/* Harvest review feedback appears only when needed */
-.harvest-feedback:empty {
-  display: none;
-}
-
-.harvest-feedback {
-  margin: 0 0 18px;
-  color: #526257;
-  font-size: 0.87rem;
-  line-height: 1.5;
-}
-
-/* =========================================
-   HARVEST REVIEW SECTIONS
-========================================= */
 
 #adminHarvestsSection .admin-dashboard-table-card {
   margin-bottom: 22px;
@@ -3293,25 +1885,6 @@ button:disabled {
   line-height: 1.5;
 }
 
-/* Pending report counter */
-#pendingHarvestCount {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 11px;
-  border: 1px solid #f0dfb7;
-  border-radius: 8px;
-  background: #fff8e9;
-  color: #865b14;
-  font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-/* =========================================
-   HARVEST REPORT CARDS
-========================================= */
-
 .admin-harvest-list {
   display: grid;
   gap: 12px;
@@ -3328,12 +1901,8 @@ button:disabled {
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-.admin-harvest-card:hover {
-  border-color: #cbd8cc;
-  background: #fdfefd;
-}
-
 /* Report title and status */
+
 .admin-harvest-card-header {
   display: flex;
   align-items: center;
@@ -3341,40 +1910,8 @@ button:disabled {
   gap: 14px;
 }
 
-.admin-harvest-card h3 {
-  margin: 0;
-  color: #20382c;
-  font-size: 1.08rem;
-  font-weight: 730;
-  letter-spacing: -0.02em;
-}
-
-/* Report status labels */
-.admin-harvest-status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  min-height: 29px;
-  padding: 5px 10px;
-  border-radius: 7px;
-  background: #fff5df;
-  color: #8a641b;
-  font-size: 0.77rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.admin-harvest-status.is-confirmed {
-  background: #e9f4ec;
-  color: #28613c;
-}
-
-.admin-harvest-status.is-returned {
-  background: #fbeceb;
-  color: #a54842;
-}
-
 /* Farmer, field, and date information */
+
 .admin-harvest-meta {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3383,63 +1920,6 @@ button:disabled {
   font-size: 0.86rem;
   line-height: 1.5;
 }
-
-/* Farmer notes */
-.admin-harvest-card > p {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f7f8f5;
-  color: #58675c;
-  font-size: 0.86rem;
-  line-height: 1.55;
-}
-
-/* =========================================
-   CORRECTION REASON FIELD
-========================================= */
-
-.admin-harvest-reason {
-  display: grid;
-  gap: 7px;
-  padding-top: 2px;
-}
-
-.admin-harvest-reason label {
-  color: #354b3c;
-  font-size: 0.85rem;
-  font-weight: 680;
-}
-
-.admin-harvest-reason textarea {
-  display: block;
-  width: 100%;
-  min-height: 76px;
-  padding: 11px 13px;
-  border: 1px solid #dfe5dd;
-  border-radius: 9px;
-  outline: none;
-  background: #fff;
-  color: #263b2e;
-  font: inherit;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  resize: vertical;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.admin-harvest-reason textarea::placeholder {
-  color: #929d94;
-}
-
-.admin-harvest-reason textarea:focus {
-  border-color: #54866a;
-  box-shadow: 0 0 0 3px rgb(32 91 67 / 10%);
-}
-
-/* =========================================
-   HARVEST REVIEW ACTION BUTTONS
-========================================= */
 
 .admin-harvest-actions {
   display: flex;
@@ -3463,55 +1943,6 @@ button:disabled {
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease;
 }
-
-.admin-harvest-confirm {
-  background: #205b43;
-  color: #fff;
-}
-
-.admin-harvest-confirm:hover {
-  background: #174a35;
-}
-
-.admin-harvest-return {
-  border-color: #dce3dc !important;
-  background: #fff;
-  color: #405448;
-}
-
-.admin-harvest-return:hover {
-  border-color: #aebdaf !important;
-  background: #f6f8f5;
-}
-
-.admin-harvest-actions button:focus-visible {
-  outline: 3px solid rgb(58 116 79 / 24%);
-  outline-offset: 2px;
-}
-
-.admin-harvest-actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-/* =========================================
-   HARVEST EMPTY STATE
-========================================= */
-
-.admin-harvest-empty {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  padding: 36px 20px;
-  color: #748078;
-  text-align: center;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
 
 @media (max-width: 760px) {
   .admin-dashboard-heading {
@@ -3583,15 +2014,6 @@ button:disabled {
   line-height: 1.55;
 }
 
-#adminHarvestsSection {
-  max-width: 1600px;
-  padding: 0 0 24px;
-}
-
-#adminHarvestsSection .harvest-page-header {
-  margin-bottom: 12px;
-}
-
 #adminHarvestsSection .admin-dashboard-table-card,
 #adminFarmInputsSection .admin-dashboard-table-card {
   margin-bottom: 20px;
@@ -3628,85 +2050,12 @@ button:disabled {
   padding: 0 20px;
 }
 
-#adminHarvestsSection .admin-harvest-card {
-  gap: 13px;
-  padding: 18px 0;
-  border: 0;
-  border-bottom: var(--admin-border-rule);
-  border-radius: 0;
-  background: transparent;
-  transition: none;
-}
-
-#adminHarvestsSection .admin-harvest-card:last-child {
-  border-bottom: 0;
-}
-
-#adminHarvestsSection .admin-harvest-card:hover {
-  border-color: var(--admin-border);
-  background: transparent;
-}
-
-#adminHarvestsSection .admin-harvest-card h3 {
-  color: var(--admin-ink);
-  font-family: var(--admin-title-font);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-#adminHarvestsSection .admin-harvest-status {
-  width: auto;
-  min-height: 24px;
-  padding: 3px 9px;
-  border: 1px solid #f0dfc0;
-  border-radius: var(--admin-radius-pill);
-  background: #fbf3e5;
-  color: #795116;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-#adminHarvestsSection .admin-harvest-status.is-confirmed {
-  border-color: #d6e6d9;
-  background: #edf5ee;
-  color: #285d3f;
-}
-
-#adminHarvestsSection .admin-harvest-status.is-returned {
-  border-color: #ecd4d1;
-  background: #faf0ef;
-  color: #842e29;
-}
-
 #adminHarvestsSection .admin-harvest-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
   color: var(--admin-slate);
   font-size: 10px;
-}
-
-#adminHarvestsSection .admin-harvest-card > p {
-  padding: 0;
-  background: transparent;
-  color: var(--admin-slate);
-  font-size: 11px;
-}
-
-#adminHarvestsSection .admin-harvest-reason label {
-  color: var(--admin-slate);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-#adminHarvestsSection .admin-harvest-reason textarea {
-  min-height: 78px;
-  padding: 10px;
-  border: var(--admin-border-rule);
-  border-radius: var(--admin-radius-control);
-  color: var(--admin-ink);
-  font-size: 12px;
-  box-shadow: none;
 }
 
 #adminHarvestsSection .admin-harvest-actions button {
@@ -3718,64 +2067,6 @@ button:disabled {
   transition: background-color 180ms ease, border-color 180ms ease;
 }
 
-#adminHarvestsSection .admin-harvest-confirm {
-  border-color: var(--admin-paddy);
-  background: var(--admin-paddy);
-}
-
-#adminHarvestsSection .admin-harvest-return {
-  border-color: var(--admin-border) !important;
-  background: var(--admin-paper);
-  color: var(--admin-ink);
-}
-
-#adminHarvestsSection .admin-harvest-empty {
-  display: block;
-  padding: 22px 0;
-  color: var(--admin-slate);
-  text-align: left;
-  font-size: 12px;
-}
-
-#adminFarmInputsSection .admin-dashboard-table {
-  min-width: 760px;
-}
-
-#adminFarmInputsSection .admin-dashboard-table th,
-#adminFarmInputsSection .admin-dashboard-table td {
-  height: 48px;
-  padding: 8px 14px;
-  border-bottom: 1px solid #e8eee9;
-  font-size: 11px;
-}
-
-#adminFarmInputsSection .admin-dashboard-table th {
-  background: #f8faf8;
-  color: var(--admin-slate);
-  font-size: 10px;
-  font-weight: 600;
-}
-
-#adminFarmInputsSection .admin-dashboard-table td {
-  color: #263a30;
-}
-
-#adminFarmInputsSection .admin-dashboard-table tbody tr:hover td {
-  background: #f7faf7;
-}
-
-#adminFarmInputsSection .admin-table-pagination {
-  min-height: 58px;
-  padding: 9px 18px;
-  border-top: var(--admin-border-rule);
-}
-
-#adminFarmInputsSection .admin-table-pagination p,
-#adminFarmInputsSection .admin-pagination-controls span {
-  color: var(--admin-slate);
-  font-size: 10px;
-}
-
 #adminFarmInputsSection .admin-pagination-controls button {
   min-width: 44px;
   min-height: 36px;
@@ -3785,34 +2076,6 @@ button:disabled {
   background: var(--admin-paper);
   color: var(--admin-ink);
   font-size: 10px;
-}
-
-#adminFarmInputsSection .admin-pagination-controls button:disabled {
-  border-color: #e7ece8;
-  background: #f6f8f6;
-  color: #9aa79f;
-  opacity: 1;
-}
-
-.admin-report-actions button[data-report-format="csv"] {
-  border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-control);
-  background: var(--admin-paper);
-  color: var(--admin-ink);
-  font-size: 11px;
-}
-
-.admin-report-actions button[data-report-format="xlsx"] {
-  border: 1px solid var(--admin-paddy);
-  border-radius: var(--admin-radius-control);
-  background: var(--admin-paddy);
-  color: #fff;
-  font-size: 11px;
-}
-
-.admin-report-actions button[data-report-format="xlsx"]:hover:not(:disabled) {
-  border-color: var(--admin-canopy);
-  background: var(--admin-canopy);
 }
 
 @media (max-width: 600px) {
@@ -3858,12 +2121,6 @@ button:disabled {
   min-height: 44px;
 }
 
-.admin-dashboard-status .admin-icon-button {
-  width: 44px;
-  height: 44px;
-  flex-basis: 44px;
-}
-
 .admin-dashboard-table th {
   height: 48px;
 }
@@ -3877,41 +2134,6 @@ button:disabled {
 #adminFarmInputsSection .admin-pagination-controls button,
 .logout-dialog-actions button {
   min-height: 44px;
-}
-
-.admin-account-tab {
-  padding-inline: 14px;
-}
-
-.admin-danger-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.admin-stat,
-.role-pill {
-  border-radius: var(--admin-radius-panel);
-}
-
-.role-pill {
-  border-radius: var(--admin-radius-pill);
-}
-
-.modal-box {
-  grid-template-columns: 34px minmax(0, 1fr) 44px;
-}
-
-.modal-close {
-  width: 44px;
-  height: 44px;
-  flex-basis: 44px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cooperative-stats.is-first-load .cooperative-stat strong {
-    animation: none;
-  }
 }
 
 @media (max-width: 760px) {
@@ -3933,4 +2155,31 @@ button:disabled {
 #adminHarvestsSection .admin-harvest-reason textarea:focus-visible {
   outline: 3px solid var(--admin-water);
   outline-offset: 3px;
+}
+
+/* Keep all pagination controls together on the right */
+
+.admin-table-pagination,
+.admin-recent-harvest-pagination,
+.admin-fields-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+/* Move Rows per page to the right */
+
+.admin-table-pagination .admin-page-size-control,
+.admin-recent-harvest-pagination .admin-page-size-control,
+.admin-fields-controls .admin-fields-page-size {
+  margin-left: auto;
+}
+
+/* Keep Previous / Next beside Rows per page */
+
+.admin-table-pagination .admin-pagination-controls,
+.admin-recent-harvest-pagination .admin-pagination-controls,
+.admin-fields-controls .admin-pagination {
+  margin-left: 0;
 }

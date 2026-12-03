@@ -9,6 +9,7 @@ import {
     paginateItems,
     getCropProductionStatus
 } from '../mjs/crop-production-tools.mjs';
+import { getFieldCondition } from '../mjs/field-status-tools.mjs';
 
 // Temporary check: appears once in the Console each time this file loads.
 console.info('CropTrack dashboard-data.js loaded (build one-save-2)');
@@ -119,49 +120,21 @@ function formatCropName(value) {
     return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-// Checks the latest sensor reading against the field's moisture and temperature limits.
-function getFieldCondition(field, reading) {
-    if (!reading) return 'Awaiting data';
-
-    const moisture =
-        reading.moisture === null || reading.moisture === undefined
-            ? null
-            : Number(reading.moisture);
-
-    const temperature =
-        reading.temperature === null || reading.temperature === undefined
-            ? null
-            : Number(reading.temperature);
-
-    const issues = [];
+// Maps the shared field-condition result to a visual status badge.
+function getFieldStatusVariant(status) {
+    if (status === 'Within limits') return 'success';
+    if (status.startsWith('Critical')) return 'danger';
 
     if (
-        moisture !== null &&
-        Number.isFinite(moisture) &&
-        moisture < Number(field.moisture_min)
+        status === 'Awaiting data' ||
+        status === 'No sensor data' ||
+        status === 'No valid reading' ||
+        status === 'Partial reading'
     ) {
-        issues.push('Low moisture');
+        return 'neutral';
     }
 
-    if (
-        temperature !== null &&
-        Number.isFinite(temperature) &&
-        temperature > Number(field.temp_max)
-    ) {
-        issues.push('High temperature');
-    }
-
-    if (issues.length) return issues.join(' / ');
-
-    if (moisture === null && temperature === null) {
-        return 'No valid reading';
-    }
-
-    if (moisture === null || temperature === null) {
-        return 'Partial reading';
-    }
-
-    return 'Within limits';
+    return 'warning';
 }
 
 // Creates a Field Status row containing all active crops, sensor readings, and condition.
@@ -207,14 +180,23 @@ function createFieldRow(field, crops, reading) {
     const humidityCell = document.createElement('td');
     humidityCell.textContent = formatMetric(reading?.humidity, '%');
 
+    const soilPhCell = document.createElement('td');
+    soilPhCell.textContent = formatMetric(reading?.soil_ph, '');
+
     const statusCell = document.createElement('td');
-    statusCell.textContent = getFieldCondition(field, reading);
+    const statusText = getFieldCondition(field, reading);
+    const statusBadge = document.createElement('span');
+    statusBadge.className = 'field-status-badge';
+    statusBadge.dataset.variant = getFieldStatusVariant(statusText);
+    statusBadge.textContent = statusText;
+    statusCell.appendChild(statusBadge);
 
     row.append(
         fieldCell,
         moistureCell,
         temperatureCell,
         humidityCell,
+        soilPhCell,
         statusCell
     );
 
@@ -235,7 +217,7 @@ const cropRecordActions = createRecordActions({
     fields: [
         {
             name: 'cropType',
-            label: 'Crop name',
+                        label: 'Crop name',
             type: 'text',
             maxLength: 60,
             required: true,
@@ -526,9 +508,16 @@ function configureCropForm(fields) {
 async function getLatestReading(fieldId) {
     const { data, error } = await supabase
         .from('sensor_readings')
-        .select('field_id, moisture, temperature, humidity, read_at')
+        .select(`
+            field_id,
+            moisture,
+            temperature,
+            humidity,
+            soil_ph,
+            read_at
+        `)
         .eq('field_id', fieldId)
-        .order('read_at', { ascending: false })
+                .order('read_at', { ascending: false })
         .limit(1)
         .maybeSingle();
 
@@ -607,7 +596,7 @@ async function loadCropRecords(fields) {
     return visibleCropRecords;
 }
 
-// Loads assigned fields, their active crops, and their latest sensor readings.
+// Creates a Crop Production row with a data-derived status and farmer actions.
 async function loadFieldStatus(fields, crops) {
     if (!fieldRows) return;
 
@@ -617,7 +606,7 @@ async function loadFieldStatus(fields, crops) {
         showTableMessage(
             fieldRows,
             'No fields are currently available.',
-            5
+            6
         );
 
         renderCropRecordsPage();
@@ -828,7 +817,7 @@ function ensureCropRealtimeSubscription() {
 // A new sensor reading refreshes the dashboard, at most once every 5 seconds.
 function scheduleSensorRealtimeRefresh() {
     // One refresh is already waiting. It will load the newest reading anyway.
-    if (sensorRealtimeTimer !== null) return;
+        if (sensorRealtimeTimer !== null) return;
 
     const wait = Math.max(
         1000,
@@ -872,7 +861,7 @@ function ensureSensorRealtimeSubscription() {
         )
         .subscribe((status, error) => {
             if (status === 'SUBSCRIBED') {
-                console.info('CropTrack: live sensor updates connected.');
+                console.info('CropTrack: sensor Realtime updates connected.');
             } else if (
                 status === 'CHANNEL_ERROR' ||
                 status === 'TIMED_OUT'
@@ -909,7 +898,20 @@ async function loadDashboardData() {
         const fieldsQuery = applyFieldVisibilityScope(
             supabase
                 .from('fields')
-                .select('id, name, moisture_min, temp_max'),
+                .select(`
+                    id,
+                    name,
+                    moisture_min,
+                    temp_max,
+                    humidity_min,
+                    humidity_critical_min,
+                    humidity_max,
+                    humidity_critical_max,
+                    soil_ph_min,
+                    soil_ph_critical_min,
+                    soil_ph_max,
+                    soil_ph_critical_max
+                `),
             dashboardContext
         );
 
@@ -953,7 +955,7 @@ async function loadDashboardData() {
             showTableMessage(
                 fieldRows,
                 'Unable to load field records. Please try again.',
-                5
+                6
             );
 
             // Still show the crop rows if only the sensor readings failed.
@@ -985,7 +987,7 @@ async function loadDashboardData() {
         showTableMessage(
             fieldRows,
             'Unable to load your fields. Please refresh the page.',
-            5
+            6
         );
 
         showTableMessage(
@@ -1141,6 +1143,39 @@ window.addEventListener('croptrack:harvest-report-changed', () => {
 
 // A crop restored from Recently Removed must reappear in the active Production table.
 window.addEventListener('croptrack:crop-restored', () => {
+    void loadDashboardData();
+});
+
+window.addEventListener('pagehide', () => {
+    console.log('[CropTrack] Page entering BFCache.');
+
+    if (cropRealtimeRefreshTimer !== null) {
+        window.clearTimeout(cropRealtimeRefreshTimer);
+        cropRealtimeRefreshTimer = null;
+    }
+
+    if (sensorRealtimeTimer !== null) {
+        window.clearTimeout(sensorRealtimeTimer);
+        sensorRealtimeTimer = null;
+    }
+
+    if (cropRealtimeChannel) {
+        void supabase.removeChannel(cropRealtimeChannel);
+        cropRealtimeChannel = null;
+    }
+
+    if (sensorRealtimeChannel) {
+        void supabase.removeChannel(sensorRealtimeChannel);
+        sensorRealtimeChannel = null;
+    }
+});
+
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+
+    console.log('[CropTrack] Page restored from BFCache.');
+
+    // Restore live crop and sensor subscriptions.
     void loadDashboardData();
 });
 

@@ -1,3 +1,4 @@
+
 import { supabase } from "../js/supabase.js";
 import { joinFarmInputRecords } from "../mjs/admin-farm-inputs.mjs";
 
@@ -29,22 +30,54 @@ export async function loadAdminDashboardRecords() {
       .from("profiles")
       .select("id, name, email, role, is_active")
       .eq("role", "farmer"),
+
     supabase
       .from("fields")
-      .select("id, name, user_id, moisture_min, temp_max")
+      .select(`
+        id,
+        name,
+        user_id,
+        moisture_min,
+        moisture_critical_min,
+        temp_max,
+        temp_critical_max,
+        humidity_min,
+        humidity_critical_min,
+        humidity_max,
+        humidity_critical_max,
+        soil_ph_min,
+        soil_ph_critical_min,
+        soil_ph_max,
+        soil_ph_critical_max
+      `)
       .order("id", { ascending: true }),
+
     supabase
       .from("crops")
       .select("id, field_id, crop_type, planting_date, harvest_date, status, deleted_at")
       .is("deleted_at", null)
       .order("planting_date", { ascending: false }),
+
     supabase
       .from("crop_harvest_reports")
       .select("id", { count: "exact", head: true })
       .eq("status", "awaiting_admin_verification"),
+
     supabase
       .from("crop_harvest_reports")
-      .select("id, crop_id, farmer_id, resubmitted_from_report_id, actual_harvest_date, notes, status, correction_reason, submitted_at, reviewed_at, reviewed_by")
+      .select(`
+        id,
+        crop_id,
+        farmer_id,
+        resubmitted_from_report_id,
+        actual_harvest_date,
+        notes,
+        status,
+        correction_reason,
+        submitted_at,
+        reviewed_at,
+        reviewed_by
+      `)
       .order("submitted_at", { ascending: false }),
   ]);
 
@@ -75,9 +108,11 @@ export async function loadAdminFarmInputRecords() {
       .is("deleted_at", null)
       .order("input_date", { ascending: false })
       .order("id", { ascending: false }),
+
     supabase
       .from("fields")
       .select("id, name, user_id"),
+
     supabase
       .from("profiles")
       .select("id, name, email")
@@ -91,14 +126,14 @@ export async function loadAdminFarmInputRecords() {
   return joinFarmInputRecords(
     inputsResult.data ?? [],
     fieldsResult.data ?? [],
-    farmersResult.data ?? []
+    farmersResult.data ?? [],
   );
 }
 
 export async function loadLatestAdminFieldReading(fieldId) {
   const { data, error } = await supabase
     .from("sensor_readings")
-    .select("field_id, moisture, temperature, humidity, read_at")
+    .select("field_id, moisture, temperature, humidity, soil_ph, read_at")
     .eq("field_id", fieldId)
     .order("read_at", { ascending: false })
     .limit(1)
@@ -108,7 +143,11 @@ export async function loadLatestAdminFieldReading(fieldId) {
   return data;
 }
 
-export async function saveAdminHarvestReview(reportId, action, correctionReason) {
+export async function saveAdminHarvestReview(
+  reportId,
+  action,
+  correctionReason,
+) {
   const { error } = await supabase.rpc("admin_review_harvest", {
     p_report_id: reportId,
     p_action: action,

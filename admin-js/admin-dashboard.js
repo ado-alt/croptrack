@@ -1,16 +1,14 @@
+
 import { supabase } from "../js/supabase.js";
 import { attachPullToRefresh } from "../js/pull-to-refresh.js";
 import {
   loadAdminDashboardRecords,
   loadLatestAdminFieldReading,
 } from "./admin-data.js";
+import { requireAdminProfile, redirectOnAdminSignOut } from "./admin-auth.js";
 import {
-  requireAdminProfile,
-  redirectOnAdminSignOut,
-} from "./admin-auth.js";
-import {
-  initializeAdminSidebar,
   initializeAdminViews,
+  initializeAdminSidebar,
 } from "./admin-navigation.js";
 import { initializeAdminCropRecords } from "./admin-crop-records.js";
 import { initializeAdminHarvestVerification } from "./admin-harvest-verification.js";
@@ -22,8 +20,8 @@ const REFRESH_INTERVAL = 60000;
 
 // Dashboard elements.
 const elements = {
-  appShell: document.getElementById("appShell"),
-  sidebar: document.getElementById("appSidebar"),
+  appShell: document.getElementById("dashboardApp"),
+  sidebar: document.getElementById("dashboardSidebar"),
   sidebarToggle: document.getElementById("sidebarToggle"),
 
   headerUserName: document.getElementById("headerUserName"),
@@ -67,7 +65,6 @@ const elements = {
   managementStatus: document.getElementById("pageStatus"),
 
   cropRecordsStatus: document.getElementById("cropRecordsStatus"),
-
   harvestReviewStatus: document.getElementById("harvestReviewStatus"),
 
   logoutDialog: document.getElementById("logoutDialog"),
@@ -75,6 +72,15 @@ const elements = {
   cancelLogout: document.getElementById("cancelLogout"),
   confirmLogout: document.getElementById("confirmLogout"),
 };
+
+const authLoading = document.getElementById("authLoading");
+const authError = document.getElementById("authError");
+const authErrorMessage = document.getElementById("authErrorMessage");
+const retryAuth = document.getElementById("retryAuth");
+
+retryAuth?.addEventListener("click", () => {
+  window.location.reload();
+});
 
 // Stores dashboard records, review reports, and table preferences.
 const state = {
@@ -101,6 +107,7 @@ const state = {
   hasRenderedFieldConditions: false,
   initialMotionTimer: null,
 };
+
 let cropRecordsFeature;
 let harvestVerificationFeature;
 
@@ -109,6 +116,7 @@ function setDashboardStatus(message, status = "loading") {
   if (elements.dashboardStatus) {
     elements.dashboardStatus.dataset.state = status;
   }
+
   if (elements.dashboardStatusText) {
     elements.dashboardStatusText.textContent = message;
   }
@@ -119,27 +127,36 @@ function updateRelativeUpdatedAt() {
     !state.lastUpdatedAt ||
     state.isLoading ||
     elements.dashboardStatus?.dataset.state === "error"
-  ) return;
-  const minutes = Math.floor((Date.now() - state.lastUpdatedAt.getTime()) / 60000);
+  ) {
+    return;
+  }
+
+  const minutes = Math.floor(
+    (Date.now() - state.lastUpdatedAt.getTime()) / 60000,
+  );
+
   setDashboardStatus(
     minutes < 1 ? "Updated just now" : `Updated ${minutes} min ago`,
-    "ready"
+    "ready",
   );
 }
 
 function getInitials(name) {
-  return String(name || "Admin")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("") || "AD";
+  return (
+    String(name || "Admin")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "AD"
+  );
 }
 
 function renderAdminIdentity(profile) {
   const name = profile.name || profile.email || "Administrator";
   const initials = getInitials(profile.name || profile.email);
+
   [
     [elements.headerUserName, name],
     [elements.sidebarUserName, name],
@@ -170,7 +187,7 @@ function getManilaToday() {
   }).formatToParts(new Date());
 
   const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value])
+    parts.map((part) => [part.type, part.value]),
   );
 
   return `${values.year}-${values.month}-${values.day}`;
@@ -178,10 +195,7 @@ function getManilaToday() {
 
 // Converts a date-only value into a UTC timestamp.
 function dateToTimestamp(dateValue) {
-  if (
-    typeof dateValue !== "string" ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(dateValue)
-  ) {
+  if (typeof dateValue !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
     return null;
   }
 
@@ -263,6 +277,16 @@ function showEmptyRow(tableBody, columnCount, message) {
   tableBody.replaceChildren(row);
 }
 
+// Determines whether a value is a valid numeric sensor reading.
+function isValidSensorValue(value) {
+  return (
+    value !== null &&
+    value !== undefined &&
+    value !== "" &&
+    Number.isFinite(Number(value))
+  );
+}
+
 // Determines a field condition using its configured thresholds.
 function getFieldStatus(field, reading) {
   if (!reading) {
@@ -272,9 +296,41 @@ function getFieldStatus(field, reading) {
     };
   }
 
+  const moisture = isValidSensorValue(reading.moisture)
+    ? Number(reading.moisture)
+    : null;
+
+  const temperature = isValidSensorValue(reading.temperature)
+    ? Number(reading.temperature)
+    : null;
+
+  const humidity = isValidSensorValue(reading.humidity)
+    ? Number(reading.humidity)
+    : null;
+
+  const soilPh = isValidSensorValue(reading.soil_ph)
+    ? Number(reading.soil_ph)
+    : null;
+
+  const hasThreshold = (value) =>
+    value !== null && value !== undefined && Number.isFinite(Number(value));
+
+  // Soil moisture.
   if (
-    Number.isFinite(Number(reading.moisture)) &&
-    Number(reading.moisture) < Number(field.moisture_min ?? 30)
+    moisture !== null &&
+    hasThreshold(field.moisture_critical_min) &&
+    moisture <= Number(field.moisture_critical_min)
+  ) {
+    return {
+      label: "Critical moisture",
+      className: "is-needs-water",
+    };
+  }
+
+  if (
+    moisture !== null &&
+    hasThreshold(field.moisture_min) &&
+    moisture < Number(field.moisture_min)
   ) {
     return {
       label: "Needs water",
@@ -282,13 +338,116 @@ function getFieldStatus(field, reading) {
     };
   }
 
+  // Temperature.
   if (
-    Number.isFinite(Number(reading.temperature)) &&
-    Number(reading.temperature) > Number(field.temp_max ?? 34)
+    temperature !== null &&
+    hasThreshold(field.temp_critical_max) &&
+    temperature >= Number(field.temp_critical_max)
+  ) {
+    return {
+      label: "Critical temperature",
+      className: "is-high-temperature-critical",
+    };
+  }
+
+  if (
+    temperature !== null &&
+    hasThreshold(field.temp_max) &&
+    temperature > Number(field.temp_max)
   ) {
     return {
       label: "High temperature",
       className: "is-high-temperature",
+    };
+  }
+
+  // Humidity.
+  if (
+    humidity !== null &&
+    hasThreshold(field.humidity_critical_min) &&
+    humidity <= Number(field.humidity_critical_min)
+  ) {
+    return {
+      label: "Critical low humidity",
+      className: "is-low-humidity-critical",
+    };
+  }
+
+  if (
+    humidity !== null &&
+    hasThreshold(field.humidity_min) &&
+    humidity < Number(field.humidity_min)
+  ) {
+    return {
+      label: "Low humidity",
+      className: "is-low-humidity",
+    };
+  }
+
+  if (
+    humidity !== null &&
+    hasThreshold(field.humidity_critical_max) &&
+    humidity >= Number(field.humidity_critical_max)
+  ) {
+    return {
+      label: "Critical high humidity",
+      className: "is-high-humidity-critical",
+    };
+  }
+
+  if (
+    humidity !== null &&
+    hasThreshold(field.humidity_max) &&
+    humidity > Number(field.humidity_max)
+  ) {
+    return {
+      label: "High humidity",
+      className: "is-high-humidity",
+    };
+  }
+
+  // Soil pH.
+  if (
+    soilPh !== null &&
+    hasThreshold(field.soil_ph_critical_min) &&
+    soilPh <= Number(field.soil_ph_critical_min)
+  ) {
+    return {
+      label: "Critical low soil pH",
+      className: "is-low-soil-ph-critical",
+    };
+  }
+
+  if (
+    soilPh !== null &&
+    hasThreshold(field.soil_ph_min) &&
+    soilPh < Number(field.soil_ph_min)
+  ) {
+    return {
+      label: "Low soil pH",
+      className: "is-low-soil-ph",
+    };
+  }
+
+  if (
+    soilPh !== null &&
+    hasThreshold(field.soil_ph_critical_max) &&
+    soilPh >= Number(field.soil_ph_critical_max)
+  ) {
+    return {
+      label: "Critical high soil pH",
+      className: "is-high-soil-ph-critical",
+    };
+  }
+
+  if (
+    soilPh !== null &&
+    hasThreshold(field.soil_ph_max) &&
+    soilPh > Number(field.soil_ph_max)
+  ) {
+    return {
+      label: "High soil pH",
+      className: "is-high-soil-ph",
     };
   }
 
@@ -298,69 +457,78 @@ function getFieldStatus(field, reading) {
   };
 }
 
-// Creates a badge for a field's current condition.
-function createFieldStatusBadge(status, statusClass) {
+// Creates the field condition status badge.
+function createFieldStatusBadge(label, className) {
   const badge = document.createElement("span");
-  badge.className = "admin-condition-badge";
-  badge.classList.add(statusClass);
-  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  icon.classList.add("admin-icon");
-  icon.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  const symbol = statusClass === "is-needs-water"
-    ? "#icon-water"
-    : statusClass === "is-high-temperature"
-      ? "#icon-temperature"
-      : statusClass === "is-normal"
-        ? "#icon-check"
-        : "#icon-minus";
-  use.setAttribute("href", symbol);
-  icon.appendChild(use);
-  badge.append(icon, document.createTextNode(status));
+
+  badge.className = `admin-status-badge ${className || "is-normal"}`;
+  badge.textContent = label || "Normal";
 
   return badge;
 }
 
+// Updates an overview metric.
+function setAttentionMetric(element, value) {
+  if (element) {
+    element.textContent = String(value);
+  }
+}
+
+// Creates the soil moisture cell and visual indicator.
 function createMoistureCell(reading, threshold, fieldName, animate = false) {
   const cell = document.createElement("td");
-  cell.classList.add("admin-numeric-cell");
-  if (reading === null || !Number.isFinite(reading)) {
+  cell.className = "admin-moisture-cell";
+
+  if (!isValidSensorValue(reading)) {
     cell.textContent = "—";
     return cell;
   }
 
-  const value = document.createElement("span");
-  value.className = "admin-moisture-value";
-  value.textContent = `${reading.toFixed(1)}%`;
+  const value = Number(reading);
+  const valueLabel = document.createElement("span");
+  valueLabel.className = "admin-moisture-value";
+  valueLabel.textContent = `${value.toFixed(1)}%`;
+
   const track = document.createElement("span");
   track.className = "admin-moisture-track";
   track.setAttribute("role", "img");
   track.setAttribute(
     "aria-label",
-    `${fieldName}: soil moisture ${reading.toFixed(1)} percent; alert threshold ${threshold} percent`
+    `${fieldName}: ${value.toFixed(1)} percent soil moisture`,
   );
+
   const fill = document.createElement("span");
   fill.className = "admin-moisture-fill";
+
   if (animate) fill.classList.add("is-entering");
-  fill.style.setProperty("--reading", `${Math.max(0, Math.min(100, reading))}%`);
+
+  fill.style.setProperty(
+    "--reading",
+    `${Math.max(0, Math.min(100, value))}%`,
+  );
+
   const tick = document.createElement("span");
   tick.className = "admin-moisture-threshold";
-  tick.style.setProperty("--threshold", `${Math.max(0, Math.min(100, threshold))}%`);
+
+  if (isValidSensorValue(threshold)) {
+    tick.style.setProperty(
+      "--threshold",
+      `${Math.max(0, Math.min(100, Number(threshold)))}%`,
+    );
+  }
+
   track.append(fill, tick);
-  cell.append(value, track);
+  cell.append(valueLabel, track);
+
   return cell;
 }
 
 // Retrieves cooperative data and the reports needed by the dashboard.
 async function loadCooperativeData() {
   const today = getManilaToday();
-  const {
-    farmers,
-    fields,
-    crops,
-    pendingReportCount,
-    harvestReports,
-  } = await loadAdminDashboardRecords();
+
+  const { farmers, fields, crops, pendingReportCount, harvestReports } =
+    await loadAdminDashboardRecords();
 
   state.farmers = farmers;
   state.fields = fields;
@@ -368,19 +536,19 @@ async function loadCooperativeData() {
   state.harvestReports = harvestReports;
 
   const farmerById = new Map(
-    state.farmers.map((farmer) => [farmer.id, farmer])
+    state.farmers.map((farmer) => [farmer.id, farmer]),
   );
 
-  const fieldById = new Map(
-    state.fields.map((field) => [field.id, field])
-  );
+  const fieldById = new Map(state.fields.map((field) => [field.id, field]));
 
-  cropRecordsFeature.setRecords(buildCropRecords(
-    state.crops,
-    state.fields,
-    state.farmers,
-    state.harvestReports
-  ));
+  cropRecordsFeature.setRecords(
+    buildCropRecords(
+      state.crops,
+      state.fields,
+      state.farmers,
+      state.harvestReports,
+    ),
+  );
 
   // Finds the newest active crop for each field.
   const cropByFieldId = new Map();
@@ -398,7 +566,7 @@ async function loadCooperativeData() {
     state.fields.map(async (field) => ({
       field,
       reading: await loadLatestAdminFieldReading(field.id),
-    }))
+    })),
   );
 
   state.fieldsDisplay = latestReadings.map(({ field, reading }) => {
@@ -409,20 +577,28 @@ async function loadCooperativeData() {
     return {
       farmer: farmer?.name || farmer?.email || "Unassigned",
       crop: crop?.crop_type || "—",
-      moisture: reading?.moisture !== null && reading?.moisture !== undefined
+
+      moisture: isValidSensorValue(reading?.moisture)
         ? Number(reading.moisture)
         : null,
-      temperature: reading?.temperature !== null && reading?.temperature !== undefined
+
+      temperature: isValidSensorValue(reading?.temperature)
         ? Number(reading.temperature)
         : null,
-      humidity: reading?.humidity !== null && reading?.humidity !== undefined
+
+      humidity: isValidSensorValue(reading?.humidity)
         ? Number(reading.humidity)
         : null,
+
+      soilPh: isValidSensorValue(reading?.soil_ph)
+        ? Number(reading.soil_ph)
+        : null,
+
       status: status.label,
       statusClass: status.className,
       fieldName: field.name,
-      moistureThreshold: Number(field.moisture_min ?? 30),
-      temperatureThreshold: Number(field.temp_max ?? 34),
+      moistureThreshold: field.moisture_min,
+      temperatureThreshold: field.temp_max,
       readAt: reading?.read_at || null,
     };
   });
@@ -434,6 +610,7 @@ async function loadCooperativeData() {
     .map((crop) => {
       const field = fieldById.get(crop.field_id);
       const farmer = field ? farmerById.get(field.user_id) : null;
+
       return {
         farmer: farmer?.name || farmer?.email || "Unassigned",
         crop: crop.crop_type || "—",
@@ -443,86 +620,90 @@ async function loadCooperativeData() {
     });
 
   const fieldsNeedingWater = state.fieldsDisplay.filter(
-    (field) => field.status === "Needs water"
+    (field) =>
+      field.status === "Needs water" ||
+      field.status === "Critical moisture",
   ).length;
+
   const fieldsHighTemperature = state.fieldsDisplay.filter(
-    (field) => field.status === "High temperature"
+    (field) =>
+      field.status === "High temperature" ||
+      field.status === "Critical temperature",
   ).length;
 
   const overdueHarvests = state.harvests.filter(
-    (harvest) => harvest.daysLeft !== null && harvest.daysLeft < 0
+    (harvest) => harvest.daysLeft !== null && harvest.daysLeft < 0,
   ).length;
 
   // Updates the overview summary cards.
   if (elements.totalFarmers) {
-    elements.totalFarmers.textContent =
-      state.farmers.filter((farmer) => farmer.is_active === true).length;
+    elements.totalFarmers.textContent = state.farmers.filter(
+      (farmer) => farmer.is_active === true,
+    ).length;
   }
 
   setAttentionMetric(elements.fieldsNeedingWater, fieldsNeedingWater);
   setAttentionMetric(elements.fieldsHighTemperature, fieldsHighTemperature);
   setAttentionMetric(elements.reportsToVerify, pendingReportCount);
+
   if (elements.pendingHarvestNavCount) {
     elements.pendingHarvestNavCount.textContent = String(pendingReportCount);
     elements.pendingHarvestNavCount.hidden = pendingReportCount === 0;
   }
 
   setAttentionMetric(elements.overdueHarvests, overdueHarvests);
+
   if (!state.hasRenderedFieldConditions) {
     const stats = document.querySelector(".cooperative-stats");
     stats?.classList.add("is-first-load");
+
     window.clearTimeout(state.initialMotionTimer);
+
     state.initialMotionTimer = window.setTimeout(
       () => stats?.classList.remove("is-first-load"),
-      600
+      600,
     );
   }
 
   renderFieldConditions();
   renderUpcomingHarvests();
+
   harvestVerificationFeature.setData(
     state.harvestReports,
     state.crops,
     state.fields,
-    state.farmers
+    state.farmers,
   );
 }
 
 // Sorts records based on the selected column.
 function sortRecords(records, sortState) {
   const { key, direction } = sortState;
-  const multiplier = direction === "asc" ? 1 : -1;
 
   return [...records].sort((a, b) => {
     const first = a[key];
     const second = b[key];
 
-    if (first === null || first === undefined) return 1;
-    if (second === null || second === undefined) return -1;
+    let comparison = 0;
 
     if (typeof first === "number" && typeof second === "number") {
-      return (first - second) * multiplier;
+      comparison = first - second;
+    } else {
+      comparison = String(first ?? "").localeCompare(
+        String(second ?? ""),
+        undefined,
+        {
+          numeric: true,
+          sensitivity: "base",
+        },
+      );
     }
 
-    return String(first).localeCompare(
-      String(second),
-      undefined,
-      { numeric: true, sensitivity: "base" }
-    ) * multiplier;
+    return direction === "asc" ? comparison : -comparison;
   });
 }
 
-function setAttentionMetric(element, value) {
-  if (!element) return;
-  const count = Number(value);
-  element.textContent = String(value);
-  element.closest("[data-attention-item]")?.classList.toggle(
-    "has-issues",
-    Number.isFinite(count) && count > 0
-  );
-}
-
-// Renders the Previous and Next pagination controls.
+// Renders pagination buttons.
 function renderPagination({
   container,
   summary,
@@ -530,25 +711,29 @@ function renderPagination({
   currentPage,
   pageSize,
   onPageChange,
+  alwaysShow = false,
 }) {
-  if (!container || !summary) return;
-
-  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
-  const start = totalRecords === 0
-    ? 0
-    : (currentPage - 1) * pageSize + 1;
-  const end = Math.min(currentPage * pageSize, totalRecords);
-
-  summary.textContent =
-    `Showing ${start}–${end} of ${totalRecords} records`;
+  if (!container) return;
 
   container.replaceChildren();
+
+  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+  const start = totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const end = Math.min(currentPage * pageSize, totalRecords);
+
+  if (summary) {
+    summary.textContent =
+      totalRecords === 0
+        ? "No records"
+        : `Showing ${start}–${end} of ${totalRecords}`;
+  }
 
   const previous = document.createElement("button");
   previous.type = "button";
   previous.className = "admin-page-button";
   previous.textContent = "Previous";
   previous.disabled = currentPage <= 1;
+
   previous.addEventListener("click", () => {
     onPageChange(currentPage - 1);
   });
@@ -561,6 +746,7 @@ function renderPagination({
   next.className = "admin-page-button";
   next.textContent = "Next";
   next.disabled = currentPage >= totalPages;
+
   next.addEventListener("click", () => {
     onPageChange(currentPage + 1);
   });
@@ -572,21 +758,62 @@ function renderPagination({
 function initializeFieldHumidityColumn() {
   const table = document.getElementById("fieldConditionsTable");
   const headerRow = table?.querySelector("thead tr");
-  if (!headerRow || headerRow.querySelector('[data-sort-key="humidity"]')) return;
 
-  const statusHeader = headerRow.querySelector('[data-sort-key="status"]')?.closest("th");
+  if (!headerRow || headerRow.querySelector('[data-sort-key="humidity"]')) {
+    return;
+  }
+
+  const statusHeader = headerRow
+    .querySelector('[data-sort-key="status"]')
+    ?.closest("th");
+
   if (!statusHeader) return;
 
   const humidityHeader = document.createElement("th");
   const humidityButton = document.createElement("button");
+
   humidityButton.type = "button";
   humidityButton.dataset.sortTable = "fields";
   humidityButton.dataset.sortKey = "humidity";
   humidityButton.textContent = "Humidity (%)";
+
   humidityHeader.appendChild(humidityButton);
   headerRow.insertBefore(humidityHeader, statusHeader);
 
-  document.querySelector("#fieldConditionsBody tr td[colspan]")?.setAttribute("colspan", "7");
+  document
+    .querySelector("#fieldConditionsBody tr td[colspan]")
+    ?.setAttribute("colspan", "7");
+}
+
+// Adds the Soil pH column to the Field Conditions table.
+function initializeFieldPhColumn() {
+  const table = document.getElementById("fieldConditionsTable");
+  const headerRow = table?.querySelector("thead tr");
+
+  if (!headerRow) return;
+
+  const statusHeader = headerRow
+    .querySelector('[data-sort-key="status"]')
+    ?.closest("th");
+
+  if (!statusHeader) return;
+
+  if (!headerRow.querySelector('[data-sort-key="soilPh"]')) {
+    const phHeader = document.createElement("th");
+    const phButton = document.createElement("button");
+
+    phButton.type = "button";
+    phButton.dataset.sortTable = "fields";
+    phButton.dataset.sortKey = "soilPh";
+    phButton.textContent = "Soil pH";
+
+    phHeader.appendChild(phButton);
+    headerRow.insertBefore(phHeader, statusHeader);
+  }
+
+  document
+    .querySelector("#fieldConditionsBody tr td[colspan]")
+    ?.setAttribute("colspan", "8");
 }
 
 // Sorts and renders field conditions with pagination.
@@ -594,27 +821,21 @@ function renderFieldConditions() {
   if (!elements.fieldConditionsBody) return;
 
   const sorted = sortRecords(state.fieldsDisplay, state.fieldSort);
+
   const totalPages = Math.max(
     1,
-    Math.ceil(sorted.length / state.fieldPageSize)
+    Math.ceil(sorted.length / state.fieldPageSize),
   );
 
   state.fieldPage = Math.min(state.fieldPage, totalPages);
 
   const start = (state.fieldPage - 1) * state.fieldPageSize;
-  const visibleRecords = sorted.slice(
-    start,
-    start + state.fieldPageSize
-  );
+  const visibleRecords = sorted.slice(start, start + state.fieldPageSize);
 
   elements.fieldConditionsBody.replaceChildren();
 
   if (visibleRecords.length === 0) {
-    showEmptyRow(
-      elements.fieldConditionsBody,
-      7,
-      "No field conditions found."
-    );
+    showEmptyRow(elements.fieldConditionsBody, 8, "No field conditions found.");
   } else {
     visibleRecords.forEach((record) => {
       const row = document.createElement("tr");
@@ -622,26 +843,43 @@ function renderFieldConditions() {
       row.appendChild(createCell(record.fieldName));
       row.appendChild(createCell(record.farmer));
       row.appendChild(createCell(record.crop));
-      row.appendChild(createMoistureCell(
-        record.moisture,
-        record.moistureThreshold,
-        record.fieldName,
-        !state.hasRenderedFieldConditions
-      ));
-      const temperatureCell = createCell(
-        record.temperature === null ? "—" : `${record.temperature.toFixed(1)} °C`
+
+      row.appendChild(
+        createMoistureCell(
+          record.moisture,
+          record.moistureThreshold,
+          record.fieldName,
+          !state.hasRenderedFieldConditions,
+        ),
       );
+
+      const temperatureCell = createCell(
+        record.temperature === null
+          ? "—"
+          : `${record.temperature.toFixed(1)} °C`,
+      );
+
       temperatureCell.classList.add("admin-numeric-cell");
       row.appendChild(temperatureCell);
+
       const humidityCell = createCell(
-        record.humidity === null ? "—" : record.humidity.toFixed(1)
+        record.humidity === null ? "—" : `${record.humidity.toFixed(1)}%`,
       );
+
       humidityCell.classList.add("admin-numeric-cell");
       row.appendChild(humidityCell);
 
+      const soilPhCell = createCell(
+        record.soilPh === null ? "—" : record.soilPh.toFixed(2),
+      );
+
+      soilPhCell.classList.add("admin-numeric-cell");
+      row.appendChild(soilPhCell);
+
       const statusCell = document.createElement("td");
+
       statusCell.appendChild(
-        createFieldStatusBadge(record.status, record.statusClass)
+        createFieldStatusBadge(record.status, record.statusClass),
       );
 
       row.appendChild(statusCell);
@@ -660,6 +898,7 @@ function renderFieldConditions() {
       renderFieldConditions();
     },
   });
+
   state.hasRenderedFieldConditions = true;
 }
 
@@ -677,9 +916,10 @@ function renderUpcomingHarvests() {
   if (!elements.upcomingHarvestsBody) return;
 
   const sorted = sortRecords(state.harvests, state.harvestSort);
+
   const totalPages = Math.max(
     1,
-    Math.ceil(sorted.length / state.harvestPageSize)
+    Math.ceil(sorted.length / state.harvestPageSize),
   );
 
   state.harvestPage = Math.min(state.harvestPage, totalPages);
@@ -693,7 +933,7 @@ function renderUpcomingHarvests() {
     showEmptyRow(
       elements.upcomingHarvestsBody,
       4,
-      "No planned harvests yet. Add a harvest date to a crop record to see it here."
+      "No planned harvests yet. Add a harvest date to a crop record to see it here.",
     );
   } else {
     visibleRecords.forEach((record) => {
@@ -705,10 +945,13 @@ function renderUpcomingHarvests() {
 
       const daysCell = createCell(getDaysLabel(record.daysLeft));
       daysCell.classList.add("admin-numeric-cell");
+
       if (record.daysLeft !== null && record.daysLeft >= 0) {
         const chip = document.createElement("span");
         chip.className = "admin-days-chip";
-        chip.textContent = record.daysLeft === 0 ? "Today" : `${record.daysLeft} days`;
+        chip.textContent =
+          record.daysLeft === 0 ? "Today" : `${record.daysLeft} days`;
+
         daysCell.replaceChildren(chip);
       }
 
@@ -743,13 +986,11 @@ function initializeSorting() {
       const tableName = button.dataset.sortTable;
       const key = button.dataset.sortKey;
 
-      const sortState = tableName === "fields"
-        ? state.fieldSort
-        : state.harvestSort;
+      const sortState =
+        tableName === "fields" ? state.fieldSort : state.harvestSort;
 
       if (sortState.key === key) {
-        sortState.direction =
-          sortState.direction === "asc" ? "desc" : "asc";
+        sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
       } else {
         sortState.key = key;
         sortState.direction = "asc";
@@ -770,9 +1011,8 @@ function initializeSorting() {
 
 // Updates sorting accessibility labels without displaying arrow symbols.
 function updateSortIndicators(tableName) {
-  const sortState = tableName === "fields"
-    ? state.fieldSort
-    : state.harvestSort;
+  const sortState =
+    tableName === "fields" ? state.fieldSort : state.harvestSort;
 
   document
     .querySelectorAll(`[data-sort-table="${tableName}"]`)
@@ -787,7 +1027,7 @@ function updateSortIndicators(tableName) {
           isActive
             ? `sorted ${sortState.direction === "asc" ? "ascending" : "descending"}`
             : "sort"
-        }`
+        }`,
       );
     });
 }
@@ -831,21 +1071,20 @@ async function refreshDashboardData() {
     updateRelativeUpdatedAt();
 
     setHarvestReviewStatus("Harvest reports are up to date.");
-
   } catch (error) {
     console.error("Cooperative dashboard loading failed:", error);
 
-    setDashboardStatus(error.message || "Unable to load cooperative data.", "error");
-
-    setHarvestReviewStatus(
-      error.message || "Unable to load harvest reports."
+    setDashboardStatus(
+      error.message || "Unable to load cooperative data.",
+      "error",
     );
+
+    setHarvestReviewStatus(error.message || "Unable to load harvest reports.");
 
     if (elements.cropRecordsStatus) {
       elements.cropRecordsStatus.textContent =
         error.message || "Unable to load crop records.";
     }
-
   } finally {
     state.isLoading = false;
   }
@@ -854,6 +1093,7 @@ async function refreshDashboardData() {
 // Verifies that the signed-in user has an active Admin profile.
 async function verifyAdminAccess() {
   const profile = await requireAdminProfile({ activeOnly: true });
+
   if (!profile) return false;
 
   state.profile = profile;
@@ -885,7 +1125,6 @@ elements.confirmLogout?.addEventListener("click", async () => {
     if (error) throw error;
 
     window.location.replace("./login.html");
-
   } catch (error) {
     console.error("Admin logout failed:", error);
 
@@ -902,21 +1141,30 @@ elements.refreshDashboardButton?.addEventListener("click", () => {
 
 // Initializes all Admin dashboard features.
 async function initializeAdminDashboard() {
-  initializeAdminSidebar(elements);
+  initializeAdminSidebar({
+    appShell: elements.appShell,
+    sidebar: elements.sidebar,
+    sidebarToggle: elements.sidebarToggle,
+  });
+
   initializeAdminViews(elements, state, refreshDashboardData);
+
   cropRecordsFeature = initializeAdminCropRecords({
     formatDate,
     createCell,
     showEmptyRow,
     renderPagination,
   });
+
   harvestVerificationFeature = initializeAdminHarvestVerification({
     formatDate,
     formatDateTime,
     refreshDashboardData,
     setStatus: setHarvestReviewStatus,
   });
+
   initializeFieldHumidityColumn();
+  initializeFieldPhColumn();
   initializeSorting();
   initializePageSizes();
 
@@ -930,28 +1178,41 @@ async function initializeAdminDashboard() {
 
     await refreshDashboardData();
 
+    if (authLoading) authLoading.hidden = true;
+    if (authError) authError.hidden = true;
+
+    const dashboardApp = document.getElementById("dashboardApp");
+
+    if (dashboardApp) dashboardApp.hidden = false;
+
     state.refreshTimer = window.setInterval(
       refreshDashboardData,
-      REFRESH_INTERVAL
+      REFRESH_INTERVAL,
     );
-    window.setInterval(updateRelativeUpdatedAt, 15000);
 
+    window.setInterval(updateRelativeUpdatedAt, 15000);
   } catch (error) {
     console.error("Admin dashboard initialization failed:", error);
 
-    setDashboardStatus(
-      "Unable to verify Admin access or load dashboard data."
-    );
+    setDashboardStatus("Unable to verify Admin access or load dashboard data.");
 
-    setHarvestReviewStatus(
-      "Unable to initialize harvest verification."
-    );
+    setHarvestReviewStatus("Unable to initialize harvest verification.");
+
+    if (authLoading) authLoading.hidden = true;
+
+    if (authErrorMessage) {
+      authErrorMessage.textContent =
+        error?.message || "Unable to verify Admin access. Please try again.";
+    }
+
+    if (authError) authError.hidden = false;
   }
 }
 
 attachPullToRefresh({
   onRefresh: async () => {
     const tasks = [refreshDashboardData()];
+
     const refreshEvent = new CustomEvent("admin:pull-to-refresh", {
       detail: { tasks },
     });
@@ -959,10 +1220,9 @@ attachPullToRefresh({
     window.dispatchEvent(refreshEvent);
     await Promise.all(tasks);
   },
+
   onError: (error) => {
-    setDashboardStatus(
-      error?.message || "Unable to refresh dashboard data."
-    );
+    setDashboardStatus(error?.message || "Unable to refresh dashboard data.");
   },
 });
 

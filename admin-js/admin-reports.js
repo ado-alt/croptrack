@@ -1,4 +1,3 @@
-
 import { supabase } from "../js/supabase.js";
 import { buildCsv } from "../mjs/admin-reports-core.mjs";
 
@@ -15,7 +14,9 @@ const REPORTS = {
       { key: "harvestDate", label: "Expected harvest date" },
       { key: "status", label: "Status" },
     ],
+    columnWidths: [25, 25, 30, 28, 32, 20],
   },
+
   inputs: {
     label: "farm-input-records",
     columns: [
@@ -26,7 +27,9 @@ const REPORTS = {
       { key: "field", label: "Field" },
       { key: "farmer", label: "Farmer" },
     ],
+    columnWidths: [30, 18, 40, 22, 26, 32],
   },
+
   readings: {
     label: "sensor-readings",
     columns: [
@@ -37,6 +40,7 @@ const REPORTS = {
       { key: "temperature", label: "Temperature (°C)" },
       { key: "humidity", label: "Humidity (%)" },
     ],
+    columnWidths: [38, 26, 32, 24, 25, 22],
   },
 };
 
@@ -71,6 +75,163 @@ function getTimestamp() {
   );
 
   return `${values.year}${values.month}${values.day}-${values.hour}${values.minute}`;
+}
+
+function formatDateForExport(value) {
+  if (!value) return "";
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+
+  if (!match) return String(value);
+
+  const date = new Date(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3])
+  );
+
+  return new Intl.DateTimeFormat("en-PH", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatDateTimeForExport(value) {
+  if (!value) return "";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return new Intl.DateTimeFormat("en-PH", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Manila",
+  }).format(date);
+}
+
+function parseAmountWithUnit(value) {
+  const match = /^\s*([\d,]+(?:\.\d+)?)\s*(.*?)\s*$/.exec(
+    String(value ?? "")
+  );
+
+  if (!match) return null;
+
+  const amount = Number(match[1].replace(/,/g, ""));
+
+  if (!Number.isFinite(amount)) return null;
+
+  const rawUnit = match[2].trim();
+  const unit = rawUnit.toLowerCase() || "unspecified";
+
+  const labels = {
+    kg: "kg",
+    g: "g",
+    ton: "ton",
+    tonne: "tonne",
+    l: "L",
+    ml: "mL",
+    bag: "bag",
+    sack: "sack",
+    bottle: "bottle",
+    pack: "pack",
+    piece: "piece",
+  };
+
+  return {
+    amount,
+    unit,
+    label: labels[unit] || rawUnit || "unit not specified",
+  };
+}
+
+function formatAmountForExport(value) {
+  const parsed = parseAmountWithUnit(value);
+
+  if (!parsed) return value ?? "";
+
+  const formatted = new Intl.NumberFormat("en-PH", {
+    maximumFractionDigits: 3,
+  }).format(parsed.amount);
+
+  if (parsed.label === "unit not specified") {
+    return formatted;
+  }
+
+  return `${formatted} ${parsed.label}`;
+}
+
+function summarizeInputAmounts(rows) {
+  const totals = new Map();
+
+  rows.forEach((row) => {
+    const parsed = parseAmountWithUnit(row.amount);
+
+    if (!parsed) return;
+
+    const current = totals.get(parsed.unit) || {
+      amount: 0,
+      label: parsed.label,
+    };
+
+    current.amount += parsed.amount;
+
+    totals.set(parsed.unit, current);
+  });
+
+  return [...totals.values()];
+}
+
+function prepareRowsForExport(rows, reportKind) {
+  const formattedRows = rows.map((row) => ({
+    ...row,
+
+    ...(row.date
+      ? { date: formatDateForExport(row.date) }
+      : {}),
+
+    ...(row.plantingDate
+      ? { plantingDate: formatDateForExport(row.plantingDate) }
+      : {}),
+
+    ...(row.harvestDate
+      ? { harvestDate: formatDateForExport(row.harvestDate) }
+      : {}),
+
+    ...(row.recordedAt
+      ? { recordedAt: formatDateTimeForExport(row.recordedAt) }
+      : {}),
+
+    ...(row.amount !== undefined
+      ? { amount: formatAmountForExport(row.amount) }
+      : {}),
+  }));
+
+  if (reportKind !== "inputs") {
+    return formattedRows;
+  }
+
+  const totalRows = summarizeInputAmounts(rows).map((total) => ({
+    date: "",
+    type: "",
+    item: "TOTAL",
+    amount: `${new Intl.NumberFormat("en-PH", {
+      maximumFractionDigits: 3,
+    }).format(total.amount)} ${total.label}`,
+    field: "",
+    farmer: "",
+  }));
+
+  return totalRows.length
+    ? [...formattedRows, ...totalRows]
+    : formattedRows;
 }
 
 async function verifyAdminReportAccess() {
@@ -198,7 +359,6 @@ async function loadCropRows(references) {
     status: crop.status || "",
   }));
 }
-
 async function loadFarmInputRows(references) {
   const inputs = await fetchAllRows((from, to) =>
     supabase
@@ -277,8 +437,9 @@ function downloadBlob(blob, filename) {
   }, 1000);
 }
 
-function exportCsv(rows, report, filename) {
-  const csv = buildCsv(rows, report.columns);
+function exportCsv(rows, report, filename, reportKind) {
+  const exportRows = prepareRowsForExport(rows, reportKind);
+  const csv = buildCsv(exportRows, report.columns);
 
   const blob = new Blob(["\uFEFF", csv], {
     type: "text/csv;charset=utf-8;",
@@ -287,14 +448,16 @@ function exportCsv(rows, report, filename) {
   downloadBlob(blob, `${filename}.csv`);
 }
 
-function exportExcel(rows, report, filename) {
+function exportExcel(rows, report, filename, reportKind) {
   if (!window.XLSX) {
     throw new Error(
       "The Excel export library did not load. Please try CSV export or reload the page."
     );
   }
 
-  const sheetRows = rows.map((row) =>
+  const exportRows = prepareRowsForExport(rows, reportKind);
+
+  const sheetRows = exportRows.map((row) =>
     Object.fromEntries(
       report.columns.map((column) => [
         column.label,
@@ -305,6 +468,55 @@ function exportExcel(rows, report, filename) {
 
   const worksheet = window.XLSX.utils.json_to_sheet(sheetRows);
   const workbook = window.XLSX.utils.book_new();
+
+  // Set wider columns to prevent text from overlapping.
+  worksheet["!cols"] = report.columns.map((column, index) => {
+    const longestValue = sheetRows.reduce(
+      (longest, row) =>
+        Math.max(
+          longest,
+          String(row[column.label] ?? "").length
+        ),
+      column.label.length
+    );
+
+    const minimumWidth = report.columnWidths[index] || 18;
+
+    return {
+      wch: Math.min(48, Math.max(minimumWidth, longestValue + 2)),
+    };
+  });
+
+  // Give rows enough height for readability.
+  worksheet["!rows"] = sheetRows.map(() => ({
+    hpt: 28,
+  }));
+
+  // Keep formatted dates as text in Excel.
+  const dateColumns = {
+    crops: ["D", "E"],
+    inputs: ["A"],
+    readings: ["A"],
+  };
+
+  (dateColumns[reportKind] || []).forEach((column) => {
+    for (let row = 2; row <= sheetRows.length + 1; row += 1) {
+      const cellAddress = `${column}${row}`;
+      const cell = worksheet[cellAddress];
+
+      if (cell && typeof cell.v === "string") {
+        cell.t = "s";
+        cell.z = "@";
+      }
+    }
+  });
+
+  // Enable filtering on the report headings.
+  if (worksheet["!ref"]) {
+    worksheet["!autofilter"] = {
+      ref: worksheet["!ref"],
+    };
+  }
 
   window.XLSX.utils.book_append_sheet(
     workbook,
@@ -346,17 +558,22 @@ async function handleReportExport(button) {
 
     const rows = await loadReportRows(reportKind);
 
+    if (rows.length === 0) {
+      setStatus(`No ${report.label.replaceAll("-", " ")} found.`);
+      return;
+    }
+
     const filename =
       `croptrack-${safeFilePart(report.label)}-${getTimestamp()}`;
 
     if (format === "csv") {
-      exportCsv(rows, report, filename);
+      exportCsv(rows, report, filename, reportKind);
     } else {
-      exportExcel(rows, report, filename);
+      exportExcel(rows, report, filename, reportKind);
     }
 
     setStatus(
-      `${rows.length} ${report.label.replaceAll("-", " ")} exported successfully.`
+      `${rows.length.toLocaleString("en-PH")} ${report.label.replaceAll("-", " ")} exported successfully.`
     );
 
   } catch (error) {

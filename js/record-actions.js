@@ -322,6 +322,14 @@ export function createRecordActions({
         } else {
             control.type = field.type || 'text';
 
+            if (field.min !== undefined) {
+                control.min = field.min;
+            }
+
+            if (field.step !== undefined) {
+                control.step = field.step;
+            }
+
             if (field.maxLength) {
                 control.maxLength = field.maxLength;
             }

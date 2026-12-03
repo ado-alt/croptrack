@@ -1,374 +1,270 @@
-// Switches dashboard sections while keeping the sidebar and toolbar visible.
 (() => {
-    const app = document.getElementById('dashboardApp');
-    const sidebar = document.getElementById('dashboardSidebar');
-    const main = app?.querySelector('main');
+  const app =
+    document.getElementById('dashboardApp') ||
+    document.getElementById('appShell');
 
-    if (!app || !sidebar || !main) return;
+  if (!app) return;
 
-    const toolbar = main.querySelector('#overview');
-    const footer = main.querySelector('.ft');
-    const alerts = main.querySelector('#alerts');
-    const reports = main.querySelector('#reports');
+  const sidebar =
+    app.querySelector('#dashboardSidebar') ||
+    app.querySelector('#appSidebar') ||
+    app.querySelector('.side');
 
-    const navLinks = [
-        ...sidebar.querySelectorAll('a[href^="#"]')
-    ];
+  const toggle = app.querySelector('#sidebarToggle');
 
-    const mainPanels = [...main.children].filter(
-        (panel) => panel !== toolbar && panel !== footer
-    );
+  if (!sidebar || !toggle) {
+    console.warn('CropTrack sidebar elements not found.');
+    return;
+  }
 
-    // Finds the direct child of main containing a dashboard section.
-    function getMainPanel(element) {
-        if (!element) return null;
+  /* Add accessible names and hover labels to navigation icons. */
+  function initializeSidebarLabels() {
+    const items = sidebar.querySelectorAll(':scope > a, :scope > button');
 
-        let panel = element;
+    items.forEach((item) => {
+      const label = item.querySelector('.side-label, .wk, span');
 
-        while (
-            panel.parentElement &&
-            panel.parentElement !== main
-        ) {
-            panel = panel.parentElement;
-        }
+      if (!label) return;
 
-        return panel.parentElement === main
-            ? panel
-            : null;
+      const name = label.textContent.trim();
+
+      if (!name) return;
+
+      item.setAttribute('aria-label', name);
+    });
+  }
+
+  initializeSidebarLabels();
+
+  /* =========================================
+     DESKTOP COLLAPSED SIDEBAR LABELS
+  ========================================= */
+
+  const sidebarTooltip = document.createElement('div');
+
+  sidebarTooltip.className = 'croptrack-nav-tooltip';
+  sidebarTooltip.setAttribute('role', 'tooltip');
+
+  document.body.appendChild(sidebarTooltip);
+
+  let activeTooltipItem = null;
+
+  function hideSidebarTooltip() {
+    sidebarTooltip.classList.remove('visible');
+    activeTooltipItem = null;
+  }
+
+  function showSidebarTooltip(item) {
+    const isDesktop = window.matchMedia(
+      '(min-width: 861px)'
+    ).matches;
+
+    if (!isDesktop || app.classList.contains('sidebar-open')) {
+      hideSidebarTooltip();
+      return;
     }
 
-    // Groups related dashboard sections under their sidebar features.
-    const pages = {
-        overview: [
-            main.querySelector('.hero'),
-            main.querySelector('.stats')
-        ],
+    if (item.hidden) return;
 
-        fields: [
-            getMainPanel(main.querySelector('#fields')),
-            getMainPanel(main.querySelector('#harvestReports'))
-        ],
+    const label = item.querySelector('.side-label');
 
-        trend: [
-            getMainPanel(main.querySelector('#trend')),
-            getMainPanel(main.querySelector('#fieldConditionsSummary'))
-        ],
+    if (!label) return;
 
-        crops: [
-            getMainPanel(main.querySelector('#crops'))
-        ],
+    const name = label.textContent.trim();
 
-        inputs: [
-            getMainPanel(main.querySelector('#inputs'))
-        ],
+    if (!name) return;
 
-        alerts: [
-            getMainPanel(alerts)
-        ],
+    const rect = item.getBoundingClientRect();
 
-        reports: [
-            getMainPanel(reports)
-        ]
-    };
+    activeTooltipItem = item;
+    sidebarTooltip.textContent = name;
 
-    // Removes missing sections and prevents duplicate panel entries.
-    Object.keys(pages).forEach((page) => {
-        pages[page] = [
-            ...new Set(pages[page].filter(Boolean))
-        ];
+    sidebarTooltip.style.left = `${rect.right + 12}px`;
+    sidebarTooltip.style.top =
+      `${rect.top + rect.height / 2}px`;
+
+    sidebarTooltip.classList.add('visible');
+  }
+
+  sidebar.querySelectorAll(':scope > a, :scope > button')
+    .forEach((item) => {
+      item.removeAttribute('title');
+
+      item.addEventListener('mouseenter', () => {
+        showSidebarTooltip(item);
+      });
+
+      item.addEventListener('mouseleave', hideSidebarTooltip);
+
+      item.addEventListener('focus', () => {
+        showSidebarTooltip(item);
+      });
+
+      item.addEventListener('blur', hideSidebarTooltip);
     });
 
-    const alertsReportsPanel = getMainPanel(alerts);
+  window.addEventListener('resize', hideSidebarTooltip);
 
-    const pageTitles = {
-        overview: 'Overview',
-        fields: 'Crop fields',
-        trend: 'Sensor monitoring',
-        crops: 'Production',
-        inputs: 'Farm inputs',
-        alerts: 'Notifications',
-        reports: 'Reports & exports'
-    };
+  sidebar.addEventListener('scroll', hideSidebarTooltip);
 
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
+  const STORAGE_KEY = 'croptrack-sidebar-open';
+  const mobileQuery = window.matchMedia('(max-width: 860px)');
+
+  let isMobile = mobileQuery.matches;
+  let isOpen = isMobile ? false : getSavedState();
+
+  function getSavedState() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === 'true';
+    } catch (error) {
+      console.warn('Could not restore sidebar state:', error);
+      return false;
+    }
+  }
+
+  function saveState() {
+    if (isMobile) return;
+
+    try {
+      localStorage.setItem(STORAGE_KEY, String(isOpen));
+    } catch (error) {
+      console.warn('Could not save sidebar state:', error);
+    }
+  }
+
+  // Create mobile backdrop.
+  const backdrop = document.createElement('button');
+
+  backdrop.type = 'button';
+  backdrop.className = 'croptrack-sidebar-backdrop';
+  backdrop.setAttribute('aria-label', 'Close navigation menu');
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.hidden = true;
+
+  document.body.appendChild(backdrop);
+
+  function updateSidebar() {
+    app.classList.toggle('sidebar-open', isOpen);
+
+    if (isOpen || isMobile) {
+      hideSidebarTooltip();
+    }
+
+    sidebar.removeAttribute("inert");
+
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-controls', sidebar.id);
+    toggle.setAttribute(
+      'aria-label',
+      isOpen ? 'Close sidebar' : 'Open sidebar'
     );
 
-    let currentPage = null;
+    toggle.setAttribute('title', isOpen ? 'Close sidebar' : 'Open sidebar');
 
-    // Checks whether a dashboard feature can be opened.
-    function canOpenPage(page) {
-        if (
-            !Object.prototype.hasOwnProperty.call(
-                pages,
-                page
-            )
-        ) {
-            return false;
-        }
+    const showBackdrop = isMobile && isOpen;
 
-        if (!pages[page].length) {
-            return false;
-        }
+    backdrop.hidden = !showBackdrop;
+    backdrop.setAttribute('aria-hidden', String(!showBackdrop));
 
-        if (
-            page === 'reports' &&
-            (!reports || reports.hidden)
-        ) {
-            return false;
-        }
+    document.body.classList.toggle(
+      'croptrack-drawer-active',
+      showBackdrop
+    );
+  }
 
-        return true;
-    }
-
-    // Updates the active sidebar link.
-    function setActiveLink(page) {
-        navLinks.forEach((link) => {
-            const active =
-                link.getAttribute('href') === `#${page}`;
-
-            link.classList.toggle('on', active);
-
-            if (active) {
-                link.setAttribute('aria-current', 'page');
-            } else {
-                link.removeAttribute('aria-current');
-            }
-        });
-    }
-
-    // Animates the visible dashboard panels.
-    function animatePanels(panels) {
-        if (reduceMotion.matches) return;
-
-        panels.forEach((panel) => {
-            panel.classList.remove(
-                'sidebar-section-enter'
-            );
-
-            void panel.offsetWidth;
-
-            panel.classList.add(
-                'sidebar-section-enter'
-            );
-
-            panel.addEventListener(
-                'animationend',
-                () => {
-                    panel.classList.remove(
-                        'sidebar-section-enter'
-                    );
-                },
-                { once: true }
-            );
-        });
-    }
-
-    // Displays the selected dashboard feature.
-    function showPage(
-        page,
-        {
-            animate = false,
-            pushHistory = false
-        } = {}
+  function setSidebarState(open, restoreFocus = false) {
+    if (
+      !open &&
+      (sidebar.contains(document.activeElement) ||
+        document.activeElement === sidebar)
     ) {
-        if (!canOpenPage(page)) {
-            return false;
-        }
-
-        const pageChanged = currentPage !== page;
-
-        const visiblePanels = new Set(pages[page]);
-
-        mainPanels.forEach((panel) => {
-            const belongsToPage = visiblePanels.has(panel);
-
-            const roleAllowsVisibility =
-                panel.dataset.roleVisible !== 'false';
-
-            const visible =
-                belongsToPage && roleAllowsVisibility;
-
-            panel.hidden = !visible;
-            panel.inert = !visible;
-
-            panel.setAttribute(
-                'aria-hidden',
-                String(!visible)
-            );
-        });
-
-        // Handles Notifications and Reports inside their shared layout.
-        if (alerts && reports) {
-            const showAlerts = page === 'alerts';
-            const showReports = page === 'reports';
-
-            const singleCard =
-                showAlerts || showReports;
-
-            alerts.classList.toggle(
-                'page-card-hidden',
-                !showAlerts
-            );
-
-            reports.classList.toggle(
-                'page-card-hidden',
-                !showReports
-            );
-
-            alerts.inert = !showAlerts;
-            reports.inert = !showReports;
-
-            alerts.setAttribute(
-                'aria-hidden',
-                String(!showAlerts)
-            );
-
-            reports.setAttribute(
-                'aria-hidden',
-                String(!showReports)
-            );
-
-            alertsReportsPanel?.classList.toggle(
-                'page-single-card',
-                singleCard
-            );
-        }
-
-        setActiveLink(page);
-
-        currentPage = page;
-
-        document.title = `${pageTitles[page]} | CropTrack`;
-
-        // Updates browser history when a sidebar link is selected.
-        if (pushHistory) {
-            const url =
-                `${location.pathname}${location.search}#${page}`;
-
-            history.pushState(
-                { page },
-                '',
-                url
-            );
-        }
-
-        if (animate && pageChanged) {
-            animatePanels([...visiblePanels]);
-        }
-
-        return true;
+      toggle.focus();
     }
 
-    // Reads the selected page from the URL.
-    function readPageFromHash() {
-        try {
-            return decodeURIComponent(
-                location.hash.slice(1)
-            );
-        } catch {
-            return '';
-        }
+    isOpen = open;
+
+    updateSidebar();
+    saveState();
+
+    if (!isOpen && restoreFocus) {
+      toggle.focus();
     }
+  }
 
-    // Reads the destination from a sidebar link.
-    function readPageFromLink(link) {
-        const href = link.getAttribute('href') || '';
+  function fadeSidebarOnRefresh() {
+    if (!isOpen || isMobile) return;
 
-        try {
-            return decodeURIComponent(
-                href.slice(1)
-            );
-        } catch {
-            return '';
-        }
-    }
+    sidebar.classList.remove('sidebar-refresh-fade');
 
-    // Handles sidebar navigation.
-    app.addEventListener('click', (event) => {
-        const target = event.target;
+    void sidebar.offsetWidth;
 
-        const link =
-            target && typeof target.closest === 'function'
-                ? target.closest('a[href^="#"]')
-                : null;
+    sidebar.classList.add('sidebar-refresh-fade');
 
-        if (!link || !app.contains(link)) {
-            return;
-        }
+    sidebar.addEventListener('animationend', (event) => {
+      if (event.animationName === 'croptrack-sidebar-fade-in') {
+        sidebar.classList.remove('sidebar-refresh-fade');
+      }
+    }, { once: true });
+  }
 
-        if (link.closest('[hidden], .page-card-hidden')) {
-            return;
-        }
+  // Initialize sidebar state.
+  updateSidebar();
 
-        const page = readPageFromLink(link);
-
-        if (!canOpenPage(page)) {
-            return;
-        }
-
-        event.preventDefault();
-
-        if (page === currentPage) {
-            return;
-        }
-
-        showPage(page, {
-            animate: true,
-            pushHistory: true
-        });
+  // Restore desktop animation after authentication.
+  if (!app.hidden) {
+    requestAnimationFrame(fadeSidebarOnRefresh);
+  } else {
+    const observer = new MutationObserver(() => {
+      if (!app.hidden) {
+        requestAnimationFrame(fadeSidebarOnRefresh);
+        observer.disconnect();
+      }
     });
 
-    // Synchronizes the selected page with the URL.
-    function syncFromUrl() {
-        const page = readPageFromHash();
+    observer.observe(app, {
+      attributes: true,
+      attributeFilter: ['hidden']
+    });
+  }
 
-        if (canOpenPage(page)) {
-            showPage(page, {
-                animate: true
-            });
+  // Toggle sidebar.
+  toggle.addEventListener('click', () => {
+    setSidebarState(!isOpen);
+  });
 
-            return;
-        }
+  // Close when clicking outside.
+  backdrop.addEventListener('click', () => {
+    setSidebarState(false, true);
+  });
 
-        showPage('overview');
+  // Close after selecting a navigation link.
+  sidebar.addEventListener('click', (event) => {
+    const target = event.target;
 
-        if (location.hash) {
-            history.replaceState(
-                { page: 'overview' },
-                '',
-                `${location.pathname}${location.search}#overview`
-            );
-        }
+    if (!(target instanceof Element)) return;
+
+    const link = target.closest('a[href]');
+
+    if (!link || !sidebar.contains(link)) return;
+
+    if (isMobile) {
+      setSidebarState(false, true);
     }
+  });
 
-    // Reapplies the current page after Farmer/Admin role verification.
-    window.addEventListener(
-        'croptrack:harvest-role-ready',
-        () => {
-            const page =
-                readPageFromHash() ||
-                currentPage ||
-                'overview';
+  // Close using Escape.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen && isMobile) {
+      setSidebarState(false, true);
+    }
+  });
 
-            if (canOpenPage(page)) {
-                showPage(page);
-            } else {
-                showPage('overview');
-            }
-        }
-    );
+  // Handle desktop and mobile transitions.
+  mobileQuery.addEventListener('change', (event) => {
+    isMobile = event.matches;
 
-    window.addEventListener(
-        'popstate',
-        syncFromUrl
-    );
+    isOpen = isMobile ? false : getSavedState();
 
-    window.addEventListener(
-        'hashchange',
-        syncFromUrl
-    );
-
-    // Opens the correct dashboard feature when the page starts.
-    syncFromUrl();
+    updateSidebar();
+  });
 })();

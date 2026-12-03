@@ -342,3 +342,843 @@
     animation: none !important;
   }
 }
+/* =========================================
+   CROPTRACK MOBILE SIDEBAR FIX
+========================================= */
+
+@media (max-width: 768px) {
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  /* Mobile sidebar */
+  #dashboardSidebar,
+  .side {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(285px, 85vw) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh;
+
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    z-index: 1001;
+
+    border-radius: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Main dashboard */
+  .app main,
+  .app .main,
+  .app .content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    box-sizing: border-box;
+  }
+
+  /* Prevent sidebar content from overflowing */
+  #dashboardSidebar .logo,
+  #dashboardSidebar .side-label,
+  #dashboardSidebar a,
+  #dashboardSidebar button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Prevent horizontal scrolling */
+  img,
+  table {
+    max-width: 100%;
+  }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  #dashboardSidebar,
+  .side {
+    width: 85vw !important;
+  }
+}
+
+/* =========================================
+   CROPTRACK FINAL MOBILE DRAWER FIX
+========================================= */
+
+.croptrack-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+
+  background: rgba(10, 28, 19, 0.48);
+
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+
+  cursor: pointer;
+}
+
+.croptrack-sidebar-backdrop[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 860px) {
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  #dashboardApp,
+  #appShell,
+  #dashboardApp.sidebar-open,
+  #appShell.sidebar-open {
+    --mobile-sidebar-width: min(285px, 85vw);
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  /* Dashboard remains stationary. */
+  #dashboardApp > main,
+  #appShell > main {
+    grid-column: 1 !important;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Mobile drawer closed state. */
+  #dashboardSidebar,
+  #appSidebar {
+    position: fixed !important;
+
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+
+    width: var(--mobile-sidebar-width) !important;
+    min-width: 0 !important;
+    max-width: 85vw !important;
+
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh;
+
+    box-sizing: border-box;
+
+    margin: 0 !important;
+    padding: 18px 12px !important;
+
+    z-index: 1001;
+
+    border-radius: 0 !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    background: var(--side-bg, var(--dk));
+
+    box-shadow: 14px 0 36px rgba(0, 0, 0, 0.16);
+
+    transform: translateX(-105%);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease,
+      visibility 0s linear 280ms;
+
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Mobile drawer open state. */
+  #dashboardApp.sidebar-open #dashboardSidebar,
+  #appShell.sidebar-open #appSidebar {
+    transform: translateX(0);
+
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease,
+      visibility 0s;
+  }
+
+  /* Hamburger stays INSIDE the drawer. */
+  #dashboardApp.sidebar-open .tb #sidebarToggle,
+  #appShell.sidebar-open .tb #sidebarToggle {
+    position: fixed !important;
+
+    top: 12px !important;
+    left: calc(min(285px, 85vw) - 54px) !important;
+    right: auto !important;
+
+    width: 42px;
+    height: 42px;
+
+    z-index: 1003;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--dk);
+    color: #fff;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+
+    cursor: pointer;
+  }
+
+  /* Prevent drawer content from overflowing. */
+  #dashboardSidebar .logo,
+  #dashboardSidebar .side-label,
+  #dashboardSidebar > a,
+  #dashboardSidebar button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Lock page scrolling while drawer is open. */
+  body.croptrack-drawer-active {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+}
+
+/* Reduced motion accessibility. */
+@media (prefers-reduced-motion: reduce) {
+
+  #dashboardApp,
+  #appShell,
+  #dashboardSidebar,
+  #appSidebar,
+  #sidebarToggle,
+  .croptrack-sidebar-backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* =========================================
+   CROPTRACK DESKTOP COLLAPSED SIDEBAR
+========================================= */
+
+@media (min-width: 861px) {
+
+  /* Closed sidebar becomes an icon rail. */
+  #dashboardApp:not(.sidebar-open),
+  #appShell:not(.sidebar-open) {
+    --sidebar-width: 72px;
+
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+  }
+
+  /* Keep the sidebar visible when collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar,
+  #appShell:not(.sidebar-open) #appSidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+
+    padding: 20px 8px !important;
+
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    transition:
+      opacity 180ms ease,
+      padding 220ms ease,
+      visibility 0s;
+  }
+
+  /* Hide navigation labels only while the sidebar is collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .side-label,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .wk,
+  #appShell:not(.sidebar-open) #appSidebar .side-label,
+  #appShell:not(.sidebar-open) #appSidebar .wk {
+    display: none !important;
+  }
+
+  /* Center the CropTrack logo icon. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .logo,
+  #appShell:not(.sidebar-open) #appSidebar .logo {
+    justify-content: center;
+    gap: 0;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .mk,
+  #appShell:not(.sidebar-open) #appSidebar .mk {
+    margin: 0 auto;
+  }
+
+  /* Center all navigation icons. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
+  #appShell:not(.sidebar-open) #appSidebar > a,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
+  #appShell:not(.sidebar-open) #appSidebar > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 0 !important;
+    margin: 0;
+
+    gap: 0;
+    box-sizing: border-box;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a .i,
+  #appShell:not(.sidebar-open) #appSidebar > a .i,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button svg,
+  #appShell:not(.sidebar-open) #appSidebar > button svg {
+    flex: none;
+    margin: 0;
+  }
+
+  /* Hide the sensor network card when collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .net,
+  #appShell:not(.sidebar-open) #appSidebar .net {
+    display: none !important;
+  }
+
+  /* =========================================
+     PROFILE BUTTON FONT FIX
+  ========================================= */
+
+  #dashboardSidebar .profile-open-button,
+  #appSidebar .profile-open-button {
+    font-family: inherit !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+
+    color: inherit;
+    text-align: left;
+
+    cursor: pointer;
+  }
+
+  #dashboardSidebar .profile-open-button > span,
+  #appSidebar .profile-open-button > span {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
+  /* Expanded profile button matches navigation links. */
+  #dashboardApp.sidebar-open #dashboardSidebar .profile-open-button,
+  #appShell.sidebar-open #appSidebar .profile-open-button {
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* Collapsed profile button matches other icons. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .profile-open-button,
+  #appShell:not(.sidebar-open) #appSidebar .profile-open-button {
+    justify-content: center;
+    padding: 12px 0 !important;
+  }
+}
+
+/* Smooth desktop transitions. */
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  #dashboardSidebar > a,
+  #dashboardSidebar > button,
+  #appSidebar > a,
+  #appSidebar > button {
+    transition:
+      padding 200ms ease,
+      background-color 160ms ease;
+  }
+}
+
+/* =========================================
+   CROPTRACK DESKTOP SIDEBAR - FINAL FIX
+========================================= */
+
+@media (min-width: 861px) {
+
+  /* COLLAPSED: 72px icon rail */
+  #dashboardApp:not(.sidebar-open),
+  #appShell:not(.sidebar-open) {
+    --sidebar-width: 72px !important;
+
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar,
+  #appShell:not(.sidebar-open) #appSidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+
+    padding: 20px 8px !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* EXPANDED: 220px navigation */
+  #dashboardApp.sidebar-open,
+  #appShell.sidebar-open {
+    --sidebar-width: 220px !important;
+
+    grid-template-columns: 220px minmax(0, 1fr) !important;
+  }
+
+  #dashboardApp.sidebar-open #dashboardSidebar,
+  #appShell.sidebar-open #appSidebar {
+    width: 220px !important;
+    min-width: 220px !important;
+
+    padding: 22px 12px !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  /* Hide text ONLY when collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .side-label,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .wk,
+  #appShell:not(.sidebar-open) #appSidebar .side-label,
+  #appShell:not(.sidebar-open) #appSidebar .wk {
+    display: none !important;
+  }
+
+  /* Show text when expanded. */
+  #dashboardApp.sidebar-open #dashboardSidebar .side-label,
+  #dashboardApp.sidebar-open #dashboardSidebar .wk,
+  #appShell.sidebar-open #appSidebar .side-label,
+  #appShell.sidebar-open #appSidebar .wk {
+    display: block;
+  }
+
+  /* Center logo when collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .logo,
+  #appShell:not(.sidebar-open) #appSidebar .logo {
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* Center navigation icons. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
+  #appShell:not(.sidebar-open) #appSidebar > a,
+  #appShell:not(.sidebar-open) #appSidebar > button {
+    justify-content: center;
+    gap: 0;
+    padding: 12px 0 !important;
+    width: 100%;
+  }
+
+  /* Hide status card when collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .net,
+  #appShell:not(.sidebar-open) #appSidebar .net {
+    display: none !important;
+  }
+
+  /* =========================================
+     PROFILE NAVIGATION FONT FIX
+  ========================================= */
+
+  #dashboardSidebar .profile-open-button,
+  #appSidebar .profile-open-button {
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+  }
+
+  #dashboardSidebar .profile-open-button > span,
+  #appSidebar .profile-open-button > span {
+    font: inherit !important;
+  }
+
+  #dashboardApp.sidebar-open #dashboardSidebar .profile-open-button,
+  #appShell.sidebar-open #appSidebar .profile-open-button {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+}
+
+/* Smooth transition */
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  #dashboardApp,
+  #appShell {
+    transition: grid-template-columns 250ms ease;
+  }
+}
+
+@media (min-width: 861px) {
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
+  #appShell:not(.sidebar-open) #appSidebar > a,
+  #appShell:not(.sidebar-open) #appSidebar > button {
+    justify-content: center;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a:hover,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button:hover,
+  #appShell:not(.sidebar-open) #appSidebar > a:hover,
+  #appShell:not(.sidebar-open) #appSidebar > button:hover {
+    background: rgba(255, 255, 255, .10);
+  }
+}
+
+@media (max-width: 860px) {
+  #dashboardApp.sidebar-open #sidebarToggle,
+  #appShell.sidebar-open #sidebarToggle {
+    position: fixed !important;
+    top: 12px !important;
+    left: calc(min(285px, 85vw) - 54px) !important;
+    right: auto !important;
+    z-index: 1003 !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* =========================================
+   FLOATING NAVIGATION LABELS
+========================================= */
+
+.croptrack-nav-tooltip {
+  position: fixed;
+  z-index: 99999;
+
+  padding: 9px 13px;
+
+  background: #123d2d;
+  color: #ffffff;
+
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  white-space: nowrap;
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transform: translateY(-50%) translateX(-5px);
+
+  box-shadow: 0 5px 18px rgba(0,0,0,.18);
+
+  transition:
+    opacity .15s ease,
+    transform .15s ease,
+    visibility .15s ease;
+}
+
+.croptrack-nav-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (max-width: 860px) {
+  .croptrack-nav-tooltip {
+    display: none !important;
+  }
+}
+
+/* Admin dashboard sidebar control. */
+#dashboardApp > #sidebarToggle {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1003;
+
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+
+  padding: 0;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+
+  background: var(--dk);
+  color: #ffffff;
+
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#dashboardApp > #sidebarToggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+@media (min-width: 861px) {
+  #dashboardApp:not(.sidebar-open) > #sidebarToggle {
+    left: 15px;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
+    visibility: hidden;
+  }
+
+  #dashboardApp.sidebar-open > #sidebarToggle {
+    left: 166px;
+  }
+}
+
+@media (max-width: 860px) {
+  #dashboardApp:not(.sidebar-open) > #sidebarToggle {
+    left: 12px;
+  }
+
+  #dashboardApp.sidebar-open > #sidebarToggle {
+    left: calc(min(285px, 85vw) - 54px);
+  }
+}
+/* Admin sidebar: show navigation labels by default */
+.side {
+  width: 260px;
+  min-width: 260px;
+}
+
+.side .side-label,
+.side .wk,
+.side .net {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+.side > a,
+.side > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.side .logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Keep icon-only mode when explicitly collapsed */
+.side.collapsed {
+  width: 76px;
+  min-width: 76px;
+}
+
+.side.collapsed .side-label,
+.side.collapsed .wk,
+.side.collapsed .net {
+  display: none;
+}
+
+/* Farmer sidebar brand icon */
+#dashboardSidebar .sidebar-top {
+    display: flex;
+    align-items: center;
+    min-height: 76px;
+    padding: 12px 14px;
+}
+
+#dashboardSidebar .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+#dashboardSidebar .logo .mk {
+    display: grid !important;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 12px;
+    background: #e3f5bd;
+    color: #174b37;
+}
+
+#dashboardSidebar .logo .mk .i {
+    display: block !important;
+    width: 23px;
+    height: 23px;
+}
+
+/* Keep the brand icon visible when sidebar is collapsed */
+#dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
+    justify-content: center;
+    padding-inline: 8px;
+}
+
+#dashboardApp:not(.sidebar-open) #dashboardSidebar .logo {
+    justify-content: center;
+}
+
+#dashboardApp:not(.sidebar-open) #dashboardSidebar .logo .mk {
+    display: grid !important;
+}
+
+#dashboardApp:not(.sidebar-open) #dashboardSidebar .logo .side-label {
+    display: none !important;
+}
+
+/* =========================================
+   CROPT RACK SIDEBAR - FINAL POSITION FIX
+========================================= */
+
+@media (min-width: 861px) {
+
+  /* Keep the collapsed sidebar as a fixed icon rail. */
+  #dashboardApp:not(.sidebar-open) {
+    grid-template-columns: 72px minmax(0, 1fr) !important;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    padding: 64px 8px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Keep the hamburger visible above the navigation. */
+  #dashboardApp:not(.sidebar-open) > #sidebarToggle {
+    position: fixed !important;
+    display: grid !important;
+    top: 12px !important;
+    left: 15px !important;
+    width: 42px !important;
+    height: 42px !important;
+    z-index: 1100 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  /* Hide the branding area in collapsed mode. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
+    display: none !important;
+  }
+
+  /* Center navigation icons. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Hide navigation labels in collapsed mode. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .side-label,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .wk,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .net {
+    display: none !important;
+  }
+
+  /* Keep icons centered. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .i,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar svg {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+}
+/* Fix clicks on the collapsed desktop sidebar */
+@media (min-width: 861px) {
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar {
+    position: sticky !important;
+    z-index: 500 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button {
+    position: relative;
+    z-index: 501;
+    pointer-events: auto !important;
+    cursor: pointer;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a .i,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a svg {
+    pointer-events: none;
+  }
+}

@@ -1,3 +1,4 @@
+
 import {
   type AccountLifecycleSnapshot,
   type AuthAccessState,
@@ -26,6 +27,8 @@ export interface FinalizeAuthStateRpcResult {
 }
 
 export interface LifecycleDependencies {
+  getAccountSnapshot: () => Promise<AccountLifecycleSnapshot>;
+
   setAccountStatus: (
     active: boolean,
   ) => Promise<AccountStatusRpcResult>;
@@ -44,6 +47,7 @@ export interface LifecycleDependencies {
  * Runs the Farmer account lifecycle using injected database
  * and Auth operations.
  *
+ * The latest account snapshot is loaded before planning actions.
  * Each database operation is checked before continuing.
  * A failed Auth or database operation stops the sequence.
  * Pending database states remain available for retry.
@@ -53,8 +57,10 @@ export async function runFarmerLifecycle(
   desiredActive: boolean,
   dependencies: LifecycleDependencies,
 ): Promise<LifecycleExecutionResult> {
+  const latestSnapshot = await dependencies.getAccountSnapshot();
+
   const actions = planFarmerAccountStatus(
-    snapshot,
+    latestSnapshot,
     desiredActive,
   );
 

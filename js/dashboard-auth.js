@@ -14,7 +14,7 @@ const elements = {
     retry: document.getElementById('retryAuth'),
     app: document.getElementById('dashboardApp'),
     logoutDialog: document.getElementById('logoutDialog'),
-    openLogout: document.getElementById('openLogoutDialog'),
+    openLogoutButtons: document.querySelectorAll('.logout-trigger'),
     cancelLogout: document.getElementById('cancelLogout'),
     confirmLogout: document.getElementById('confirmLogout'),
 };
@@ -343,6 +343,7 @@ function showDashboard(profile, user) {
     window.dispatchEvent(new Event('resize'));
 }
 
+
 // Checks the Supabase session, retrieves the matching profile, and verifies the role.
 async function checkDashboardAccess() {
     if (!elements.app || !elements.loading || !elements.error) {
@@ -448,17 +449,26 @@ async function checkDashboardAccess() {
 
 // Connects the logout confirmation dialog to Supabase sign-out.
 function wireLogoutDialog() {
+    let returnFocusButton = null;
+
     if (
         !elements.logoutDialog ||
-        !elements.openLogout ||
+        !elements.openLogoutButtons.length ||
         !elements.cancelLogout ||
         !elements.confirmLogout
     ) {
         return;
     }
 
-    elements.openLogout.addEventListener('click', () => {
-        elements.logoutDialog.showModal();
+    elements.openLogoutButtons.forEach((button) => {
+        button.addEventListener('click', (event) => {
+            const opener = event.currentTarget;
+            returnFocusButton = opener.closest('.profile-menu-dropdown')
+                ? document.getElementById('profileMenuTrigger')
+                : opener;
+
+            elements.logoutDialog.showModal();
+        });
     });
 
     elements.cancelLogout.addEventListener('click', () => {
@@ -466,7 +476,9 @@ function wireLogoutDialog() {
     });
 
     elements.logoutDialog.addEventListener('close', () => {
-        elements.openLogout.focus();
+        const focusTarget = returnFocusButton;
+        returnFocusButton = null;
+        focusTarget?.focus();
     });
 
     elements.confirmLogout.addEventListener('click', async () => {

@@ -20,3 +20,17 @@ Thumbs.db
 # Supabase local state
 /supabase/.temp/
 /supabase/.branches/
+
+# Local database backups
+*.dump
+*.sql.backup
+*.bak
+
+# Local diagnostic logs
+*.log
+
+# Local temporary files
+*.tmp
+/deployment-backup-*/
+# Local Docker environment secrets
+/rack/env/docker.env

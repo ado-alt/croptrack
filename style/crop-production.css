@@ -21,6 +21,19 @@
     min-width: 0;
 }
 
+.crop-section-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.crop-section-heading-actions .crop-page-size-control {
+    margin-left: 0;
+}
+
 .crop-section-heading h3 {
     margin: 0 0 5px;
 }
@@ -512,7 +525,7 @@
         gap: 12px;
     }
 
-    .crop-section-heading .crop-page-size-control {
+    .crop-section-heading-actions {
         align-self: flex-end;
     }
 
@@ -547,6 +560,50 @@
         min-height: 34px;
         padding: 6px 9px;
     }
+}
+
+/* Recently Removed Crop Production page */
+#cropRecyclePage[hidden] {
+    display: none !important;
+}
+
+#cropRecyclePage .crop-recycle-table-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+#cropRecyclePage .crop-recycle-table-scroll table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+#cropRecyclePage .crop-recycle-table-scroll thead th {
+    padding: 13px 12px;
+    border-bottom: 1px solid #e7e9e1;
+    color: #68786e;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#cropRecyclePage .crop-recycle-table-scroll tbody td {
+    padding: 15px 12px;
+    border-top: 1px solid #edf0e9;
+    color: #27392f;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+#cropRecyclePage .crop-recycle-table-scroll tbody tr:hover {
+    background: #fafbf8;
+}
+
+#cropRecyclePage .crop-pagination {
+    margin-top: 22px;
 
     .crop-undo-toast {
         right: 12px;
@@ -655,7 +712,8 @@
     #fields .field-status-table tbody td:nth-child(2)::before,
     #fields .field-status-table tbody td:nth-child(3)::before,
     #fields .field-status-table tbody td:nth-child(4)::before,
-    #fields .field-status-table tbody td:nth-child(5)::before {
+    #fields .field-status-table tbody td:nth-child(5)::before,
+    #fields .field-status-table tbody td:nth-child(6)::before {
         display: block;
         margin-bottom: 4px;
         color: var(--mu);
@@ -676,10 +734,14 @@
     }
 
     #fields .field-status-table tbody td:nth-child(5)::before {
+        content: "Soil pH";
+    }
+
+    #fields .field-status-table tbody td:nth-child(6)::before {
         content: "Status";
     }
 
-    #fields .field-status-table tbody td:nth-child(5) {
+    #fields .field-status-table tbody td:nth-child(6) {
         grid-column: 1 / -1;
     }
 
@@ -963,9 +1025,6 @@
     }
 
     #crops .crop-page-size-control select {
-        width: 110px;
-        min-width: 88px;
-        min-height: 44px;
         flex: 0 0 auto;
     }
 
@@ -1064,10 +1123,6 @@
         gap: 8px;
     }
 
-    #crops .crop-page-size-control select {
-        width: 95px;
-    }
-
     #crops .crop-recycle-popover {
         width: min(320px, calc(100vw - 24px));
         max-width: calc(100vw - 24px);
@@ -1105,11 +1160,6 @@
         width: auto !important;
         margin-left: 0 !important;
         gap: 10px;
-    }
-
-    #crops .crop-page-size-control select {
-        width: 100px;
-        min-width: 100px;
     }
 
     /* RECENTLY REMOVED — position popup from LEFT edge */
@@ -1398,4 +1448,36 @@
     #inputs .farm-input-table-scroll table {
         min-width: 620px;
     }
+}
+
+#cropRecyclePage {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Compact Rows per page — Farm Inputs and Production */
+
+#inputs .crop-page-size-control,
+#crops .crop-page-size-control {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 9px;
+    flex: 0 0 auto;
+    width: auto !important;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+#inputs .crop-page-size-control select,
+#crops .crop-page-size-control select {
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 5px;
+    font-size: 12px;
+    border-radius: 13px;
+    box-sizing: border-box;
 }

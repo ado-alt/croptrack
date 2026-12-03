@@ -10,10 +10,27 @@ import {
     buildCropRestorePayload
 } from '../mjs/crop-production-tools.mjs';
 
-const menu = document.getElementById('cropRecycleBin');
-const countElement = document.getElementById('cropRecycleBinCount');
-const listElement = document.getElementById('cropRecycleBinList');
-const statusElement = document.getElementById('cropRecycleBinStatus');
+const openRecyclePageButton =
+    document.getElementById('openCropRecyclePage');
+const recyclePage = document.getElementById('cropRecyclePage');
+const backToCropProduction =
+    document.getElementById('backToCropProduction');
+const removedRows = document.getElementById('cropRemovedRows');
+const recycleSearch = document.getElementById('cropRecycleSearch');
+const recycleSort = document.getElementById('cropRecycleSort');
+const recycleRowsPerPage =
+    document.getElementById('cropRecycleRowsPerPage');
+const recyclePageCount =
+    document.getElementById('cropRecyclePageCount');
+const recycleTotal = document.getElementById('cropRecycleTotal');
+const statusElement = document.getElementById('cropRecyclePageStatus');
+const paginationSummary =
+    document.getElementById('cropRecyclePaginationSummary');
+const previousPageButton =
+    document.getElementById('cropRecyclePrevious');
+const nextPageButton =
+    document.getElementById('cropRecycleNext');
+const pageNumbers = document.getElementById('cropRecyclePageNumbers');
 
 const toast = document.getElementById('cropUndoToast');
 const toastMessage = document.getElementById('cropUndoMessage');
@@ -28,6 +45,8 @@ let isLoading = false;
 let reloadPending = false;
 let pendingUndoId = null;
 let undoToastTimer = null;
+let currentPage = 1;
+let pageSize = Number(recycleRowsPerPage?.value) || 12;
 
 function setStatus(message) {
     if (statusElement) {
@@ -48,6 +67,21 @@ function formatRemovedDate(value) {
         dateStyle: 'medium',
         timeStyle: 'short'
     }).format(date)}`;
+}
+
+function formatCropDate(value) {
+    if (!value) return '—';
+
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+
+    if (Number.isNaN(date.getTime())) return '—';
+
+    return new Intl.DateTimeFormat('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    }).format(date);
 }
 
 // Cancels any previous Undo countdown.
@@ -86,72 +120,215 @@ function hideUndoToast() {
     pendingUndoId = null;
 }
 
-// Creates the Recently Removed list.
-function renderRemovedCrops() {
-    if (!listElement) return;
+function getRecyclePageButtons(totalPages, selectedPage) {
+    if (totalPages <= 7) {
+        return Array.from(
+            { length: totalPages },
+            (_, index) => index + 1
+        );
+    }
 
+    if (selectedPage <= 4) {
+        return [1, 2, 3, 4, 5, '…', totalPages];
+    }
+
+    if (selectedPage >= totalPages - 3) {
+        return [
+            1,
+            '…',
+            totalPages - 4,
+            totalPages - 3,
+            totalPages - 2,
+            totalPages - 1,
+            totalPages
+        ];
+    }
+
+    return [
+        1,
+        '…',
+        selectedPage - 1,
+        selectedPage,
+        selectedPage + 1,
+        '…',
+        totalPages
+    ];
+}
+
+// Creates the Recently Removed table.
+function renderRemovedCrops() {
+    if (!removedRows) return;
+
+    const search = recycleSearch?.value.trim().toLowerCase() || '';
+    const sort = recycleSort?.value || 'newest';
+    const records = removedCrops.filter((record) => [
+        record.crop_type,
+        record.field_name,
+        record.planting_date,
+        record.harvest_date,
+        record.status
+    ].join(' ').toLowerCase().includes(search));
+
+    records.sort((a, b) => {
+        if (sort === 'newest' || sort === 'oldest') {
+            const aTime = new Date(a.deleted_at).getTime();
+            const bTime = new Date(b.deleted_at).getTime();
+
+            return sort === 'newest'
+                ? bTime - aTime
+                : aTime - bTime;
+        }
+
+        const field = sort === 'crop'
+            ? 'crop_type'
+            : sort === 'field'
+                ? 'field_name'
+                : 'status';
+
+        return String(a[field] || '').localeCompare(
+            String(b[field] || ''),
+            undefined,
+            { sensitivity: 'base', numeric: true }
+        );
+    });
+
+    if (!Number.isInteger(pageSize) || pageSize < 1) {
+        pageSize = 12;
+    }
+
+    const total = records.length;
+    const totalPages = Math.ceil(total / pageSize);
+
+    currentPage = Math.min(
+        Math.max(1, currentPage),
+        Math.max(1, totalPages)
+    );
+
+    const start = (currentPage - 1) * pageSize;
+    const visibleRecords = records.slice(start, start + pageSize);
     const fragment = document.createDocumentFragment();
 
-    if (!removedCrops.length) {
-        const empty = document.createElement('li');
+    if (!visibleRecords.length) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
 
-        empty.className = 'crop-recycle-empty';
-        empty.textContent = 'No recently removed crop records.';
+        cell.colSpan = 7;
+        cell.className = 'data-pending';
+        cell.textContent = search
+            ? 'No matching removed crop records found.'
+            : 'No recently removed crop records.';
 
-        fragment.append(empty);
-
+        row.appendChild(cell);
+        fragment.appendChild(row);
     } else {
-        removedCrops.forEach((record) => {
-            const item = document.createElement('li');
+        visibleRecords.forEach((record) => {
+            const row = document.createElement('tr');
+            const values = [
+                record.crop_type || 'Unnamed crop',
+                record.field_name || 'Unknown field',
+                formatCropDate(record.planting_date),
+                formatCropDate(record.harvest_date),
+                record.status
+                    ? record.status.charAt(0).toUpperCase() +
+                        record.status.slice(1)
+                    : '—',
+                formatRemovedDate(record.deleted_at)
+            ];
 
-            item.className = 'crop-recycle-item';
+            values.forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
 
-            const main = document.createElement('div');
-
-            main.className = 'crop-recycle-item-main';
-
-            const name = document.createElement('span');
-
-            name.className = 'crop-recycle-item-name';
-            name.textContent = record.crop_type || 'Unnamed crop';
-
-            const meta = document.createElement('span');
-
-            meta.className = 'crop-recycle-item-meta';
-
-            meta.textContent =
-                `${record.field_name || 'Unknown field'} · ${formatRemovedDate(record.deleted_at)}`;
-
+            const actionCell = document.createElement('td');
             const restore = document.createElement('button');
 
             restore.type = 'button';
-            restore.className = 'crop-restore-button';
+            restore.className = 'input-restore-action';
             restore.dataset.restoreCropId = String(record.id);
             restore.textContent = 'Restore';
-
             restore.setAttribute(
                 'aria-label',
                 `Restore ${record.crop_type || 'crop record'}`
             );
 
-            main.append(name, meta);
-            item.append(main, restore);
-
-            fragment.append(item);
+            actionCell.appendChild(restore);
+            row.appendChild(actionCell);
+            fragment.appendChild(row);
         });
     }
 
-    listElement.replaceChildren(fragment);
-    listElement.setAttribute('aria-busy', 'false');
+    removedRows.replaceChildren(fragment);
+    removedRows.setAttribute('aria-busy', 'false');
 
-    if (countElement) {
-        countElement.textContent = String(removedCrops.length);
+    if (recycleTotal) {
+        recycleTotal.textContent = String(removedCrops.length);
+    }
+
+    if (recyclePageCount) {
+        recyclePageCount.textContent = String(removedCrops.length);
+    }
+
+    if (paginationSummary) {
+        const first = total ? start + 1 : 0;
+        const last = Math.min(start + pageSize, total);
+
+        paginationSummary.textContent =
+            `Showing ${first}–${last} of ${total} records`;
+    }
+
+    if (previousPageButton) {
+        previousPageButton.disabled = currentPage <= 1;
+    }
+
+    if (nextPageButton) {
+        nextPageButton.disabled =
+            totalPages === 0 || currentPage >= totalPages;
+    }
+
+    if (pageNumbers) {
+        pageNumbers.replaceChildren();
+
+        getRecyclePageButtons(totalPages, currentPage).forEach((page) => {
+            if (page === '…') {
+                const ellipsis = document.createElement('span');
+
+                ellipsis.className = 'crop-page-ellipsis';
+                ellipsis.textContent = '…';
+                pageNumbers.appendChild(ellipsis);
+                return;
+            }
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'crop-page-button crop-page-number';
+            button.textContent = String(page);
+            button.setAttribute('aria-label', `Page ${page}`);
+
+            if (page === currentPage) {
+                button.classList.add('is-active');
+                button.setAttribute('aria-current', 'page');
+            }
+
+            button.addEventListener('click', () => {
+                currentPage = page;
+                renderRemovedCrops();
+            });
+
+            pageNumbers.appendChild(button);
+        });
     }
 }
 
 // Loads only archived crop records belonging to the signed-in farmer.
 async function loadRecentlyRemoved() {
-    if (!menu || !dashboardContext?.isFarmer) return;
+    if (
+        !recyclePage ||
+        !removedRows ||
+        !dashboardContext?.isFarmer
+    ) return;
 
     if (isLoading) {
         reloadPending = true;
@@ -160,7 +337,7 @@ async function loadRecentlyRemoved() {
 
     isLoading = true;
 
-    listElement?.setAttribute('aria-busy', 'true');
+    removedRows.setAttribute('aria-busy', 'true');
 
     try {
         const fieldsQuery = applyFieldVisibilityScope(
@@ -413,24 +590,97 @@ async function handleCropArchived(event) {
     startUndoToastTimer();
 }
 
-if (menu && listElement) {
+if (openRecyclePageButton && removedRows) {
 
-    // Reloads archived records when the dropdown opens.
-    menu.addEventListener('toggle', () => {
-        if (menu.open) {
-            void loadRecentlyRemoved();
-        }
+    // Opens Recently Removed and refreshes the archive.
+   openRecyclePageButton.addEventListener('click', async () => {
+    if (!dashboardContext?.isFarmer || !recyclePage) return;
+
+    const cropsSection = document.getElementById('crops');
+    const productionGroup = document.getElementById('productionPageGroup');
+
+    if (!cropsSection || !productionGroup) return;
+
+    cropsSection.hidden = true;
+    recyclePage.hidden = false;
+    productionGroup.hidden = false;
+
+    currentPage = 1;
+
+    await loadRecentlyRemoved();
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+    // Returns to Crop Production.
+    backToCropProduction?.addEventListener('click', () => {
+        const cropsSection = document.getElementById('crops');
+
+        if (!cropsSection || !recyclePage) return;
+
+        recyclePage.hidden = true;
+        cropsSection.hidden = false;
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    recycleSearch?.addEventListener('input', () => {
+        currentPage = 1;
+        renderRemovedCrops();
+    });
+
+    recycleSort?.addEventListener('change', () => {
+        currentPage = 1;
+        renderRemovedCrops();
+    });
+
+    recycleRowsPerPage?.addEventListener('change', () => {
+        pageSize = Number(recycleRowsPerPage.value) || 12;
+        currentPage = 1;
+        renderRemovedCrops();
+    });
+
+    previousPageButton?.addEventListener('click', () => {
+        if (currentPage <= 1) return;
+
+        currentPage -= 1;
+        renderRemovedCrops();
+    });
+
+    nextPageButton?.addEventListener('click', () => {
+        const search = recycleSearch?.value.trim().toLowerCase() || '';
+        const total = removedCrops.filter((record) => [
+            record.crop_type,
+            record.field_name,
+            record.planting_date,
+            record.harvest_date,
+            record.status
+        ].join(' ').toLowerCase().includes(search)).length;
+        const totalPages = Math.ceil(total / pageSize);
+
+        if (currentPage >= totalPages) return;
+
+        currentPage += 1;
+        renderRemovedCrops();
     });
 
     // Handles Restore buttons inside Recently Removed.
-    listElement.addEventListener('click', (event) => {
-        const button = event.target?.closest?.(
+    removedRows.addEventListener('click', (event) => {
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        const button = target.closest(
             'button[data-restore-crop-id]'
         );
 
-        if (!button || !listElement.contains(button)) {
-            return;
-        }
+        if (!button || !removedRows.contains(button)) return;
 
         const record = removedCrops.find(
             (item) =>
@@ -474,12 +724,12 @@ if (menu && listElement) {
             dashboardContext = await getDashboardContext();
 
             if (!dashboardContext?.isFarmer) {
-                menu.hidden = true;
+                openRecyclePageButton.hidden = true;
                 hideUndoToast();
                 return;
             }
 
-            menu.hidden = false;
+            openRecyclePageButton.hidden = false;
 
             await loadRecentlyRemoved();
 
@@ -489,7 +739,7 @@ if (menu && listElement) {
                 error
             );
 
-            menu.hidden = true;
+            openRecyclePageButton.hidden = true;
             hideUndoToast();
         }
     }

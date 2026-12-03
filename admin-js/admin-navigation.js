@@ -92,7 +92,18 @@ export function initializeAdminSidebar({ appShell, sidebar, sidebarToggle }) {
 
   const storageKey = "croptrack-sidebar-open";
   const mobileQuery = window.matchMedia("(max-width: 860px)");
-  let isOpen = localStorage.getItem(storageKey) === "true";
+  function getSavedState() {
+    try {
+      return localStorage.getItem(storageKey) === "true";
+    } catch (error) {
+      console.warn("Could not restore Admin sidebar state:", error);
+      return false;
+    }
+  }
+
+  let isOpen = mobileQuery.matches
+    ? false
+    : getSavedState();
 
   function updateSidebar(open, saveState = true) {
     if (
@@ -110,9 +121,16 @@ export function initializeAdminSidebar({ appShell, sidebar, sidebarToggle }) {
       "aria-label",
       open ? "Close navigation menu" : "Open navigation menu"
     );
-    sidebar.setAttribute("aria-hidden", String(!open));
-    sidebar.inert = !open;
-    if (saveState) localStorage.setItem(storageKey, String(open));
+    const shouldHideSidebar = mobileQuery.matches && !open;
+    sidebar.setAttribute("aria-hidden", String(shouldHideSidebar));
+    sidebar.inert = shouldHideSidebar;
+    if (saveState && !mobileQuery.matches) {
+      try {
+        localStorage.setItem(storageKey, String(open));
+      } catch (error) {
+        console.warn("Could not save Admin sidebar state:", error);
+      }
+    }
   }
 
   sidebarToggle.addEventListener("click", () => updateSidebar(!isOpen));
@@ -132,6 +150,11 @@ export function initializeAdminSidebar({ appShell, sidebar, sidebarToggle }) {
       sidebarToggle.focus();
     }
   });
-  mobileQuery.addEventListener("change", () => updateSidebar(isOpen, false));
+  mobileQuery.addEventListener("change", () => {
+    isOpen = mobileQuery.matches
+      ? false
+      : getSavedState();
+    updateSidebar(isOpen, false);
+  });
   updateSidebar(isOpen, false);
 }

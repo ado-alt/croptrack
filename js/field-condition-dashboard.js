@@ -7,7 +7,7 @@ import {
 
 import {
     buildFieldConditionSummary
-} from '../mjs/field-condition-data.mjs';
+} from '../mjs/field-condition-summary.mjs';
 
 // Freshness settings.
 const FRESHNESS_WINDOW_MS = 24 * 60 * 60 * 1000;

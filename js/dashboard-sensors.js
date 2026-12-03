@@ -280,6 +280,7 @@ function updateNotificationUnreadCount() {
             `${notificationRecords.length} saved notification${notificationRecords.length === 1 ? '' : 's'} · ${unreadCount} unread`;
     }
 }
+
 /* Create one notification card */
 
 function createNotificationElement(notification, context) {
@@ -861,6 +862,18 @@ window.addEventListener('pagehide', () => {
     }
 });
 
+/* Restore dashboard data and Realtime after BFCache navigation */
+
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+
+    console.info(
+        '[CropTrack] Dashboard restored from BFCache. Reconnecting live updates.'
+    );
+
+    void loadSensorDashboard();
+});
+
 /* =========================================
    SENSOR SUMMARY
 ========================================= */
@@ -1103,6 +1116,7 @@ function updateSensorSummary(fields, fieldReadings) {
         `Average across ${temperatureValues.length} fields`
     );
 }
+
 /* =========================================
    SENSOR CHART DATA
 ========================================= */
@@ -1641,6 +1655,7 @@ function renderSensorCharts(readings) {
         }
     );
 }
+
 /* =========================================
    LOAD DASHBOARD DATA
 ========================================= */
@@ -1776,11 +1791,22 @@ async function loadSensorDashboard() {
     }
 }
 
+/* Refresh sensor cards and charts when a new DB reading arrives */
+
+window.addEventListener(
+    'croptrack:sensor-reading-received',
+    () => {
+        if (document.visibilityState !== 'visible') return;
+
+        void loadSensorDashboard();
+    }
+);
+
 /* Initial dashboard load */
 
 void loadSensorDashboard();
 
-/* Keep the existing 60-second dashboard refresh */
+/* Keep the existing 60-second dashboard refresh as a fallback */
 
 window.setInterval(
     loadSensorDashboard,

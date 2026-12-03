@@ -1,4 +1,3 @@
-
 import { validateSensorReading } from "./validation.ts";
 
 function assert(
@@ -215,61 +214,61 @@ Deno.test("rejects invalid humidity readings", () => {
 });
 
 Deno.test("accepts valid soil pH readings", () => {
-    for (const soilPh of [0, 6.5, 7, 7.5, 14]) {
-        const result = validateSensorReading({
-            ...validPayload,
-            soil_ph: soilPh,
-        });
+  for (const soilPh of [0, 6.5, 7, 7.5, 14]) {
+    const result = validateSensorReading({
+      ...validPayload,
+      soil_ph: soilPh,
+    });
 
-        assert(result.ok, `Soil pH ${soilPh} should be accepted`);
-        assertEquals(result.soilPh, soilPh, "Soil pH");
-    }
+    assert(result.ok, `Soil pH ${soilPh} should be accepted`);
+    assertEquals(result.soilPh, soilPh, "Soil pH");
+  }
 });
 
 Deno.test("accepts soil pH sent as a numeric string", () => {
-    const result = validateSensorReading({
-        ...validPayload,
-        soil_ph: "6.75",
-    });
+  const result = validateSensorReading({
+    ...validPayload,
+    soil_ph: "6.75",
+  });
 
-    assert(result.ok, "Numeric soil pH string should be accepted");
-    assertEquals(result.soilPh, 6.75, "Soil pH");
+  assert(result.ok, "Numeric soil pH string should be accepted");
+  assertEquals(result.soilPh, 6.75, "Soil pH");
 });
 
 Deno.test("treats missing, null, and blank soil pH as optional", () => {
-    for (const soilPh of [undefined, null, ""]) {
-        const result = validateSensorReading({
-            ...validPayload,
-            soil_ph: soilPh,
-        });
+  for (const soilPh of [undefined, null, ""]) {
+    const result = validateSensorReading({
+      ...validPayload,
+      soil_ph: soilPh,
+    });
 
-        assert(result.ok, "Optional soil pH should be accepted");
-        assertEquals(result.soilPh, null, "Optional soil pH");
-    }
+    assert(result.ok, "Optional soil pH should be accepted");
+    assertEquals(result.soilPh, null, "Optional soil pH");
+  }
 });
 
 Deno.test("rejects invalid soil pH readings", () => {
-    for (const soilPh of [-0.01, 14.01, "invalid", "NaN"]) {
-        const result = validateSensorReading({
-            ...validPayload,
-            soil_ph: soilPh,
-        });
+  for (const soilPh of [-0.01, 14.01, "invalid", "NaN"]) {
+    const result = validateSensorReading({
+      ...validPayload,
+      soil_ph: soilPh,
+    });
 
-        assert(
-            !result.ok,
-            `Soil pH ${String(soilPh)} should be rejected`,
-        );
-    }
+    assert(
+      !result.ok,
+      `Soil pH ${String(soilPh)} should be rejected`,
+    );
+  }
 });
 
 Deno.test("accepts older ESP32 payloads without soil pH", () => {
-    const result = validateSensorReading({
-        field_id: 1,
-        moisture: 45.5,
-        temperature: 28.5,
-        humidity: 55,
-    });
+  const result = validateSensorReading({
+    field_id: 1,
+    moisture: 45.5,
+    temperature: 28.5,
+    humidity: 55,
+  });
 
-    assert(result.ok, "Older ESP32 payload should remain valid");
-    assertEquals(result.soilPh, null, "Missing soil pH");
+  assert(result.ok, "Older ESP32 payload should remain valid");
+  assertEquals(result.soilPh, null, "Missing soil pH");
 });

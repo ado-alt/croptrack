@@ -1,3 +1,4 @@
+
 import {
   type LifecycleDependencies,
   runFarmerLifecycle,
@@ -32,18 +33,31 @@ function assertActions(
   );
 }
 
+const active: AccountLifecycleSnapshot = {
+  is_active: true,
+  auth_access_state: "active",
+};
+
+const inactive: AccountLifecycleSnapshot = {
+  is_active: false,
+  auth_access_state: "banned",
+};
+
 function createDependencies(
   calls: string[],
+  currentSnapshot: AccountLifecycleSnapshot = active,
 ): LifecycleDependencies {
   return {
-    setAccountStatus: async (active) => {
-      calls.push(`status:${active}`);
+    getAccountSnapshot: async () => currentSnapshot,
+
+    setAccountStatus: async (isActive) => {
+      calls.push(`status:${isActive}`);
 
       return {
         ok: true,
         code: "UPDATED",
-        is_active: active,
-        auth_access_state: active ? "pending_unban" : "pending_ban",
+        is_active: isActive,
+        auth_access_state: isActive ? "pending_unban" : "pending_ban",
       };
     },
 
@@ -63,19 +77,9 @@ function createDependencies(
   };
 }
 
-const active: AccountLifecycleSnapshot = {
-  is_active: true,
-  auth_access_state: "active",
-};
-
-const inactive: AccountLifecycleSnapshot = {
-  is_active: false,
-  auth_access_state: "banned",
-};
-
 Deno.test("Deactivation executes database, Auth ban, and finalization", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+  const dependencies = createDependencies(calls, active);
 
   const result = await runFarmerLifecycle(
     active,
@@ -98,7 +102,7 @@ Deno.test("Deactivation executes database, Auth ban, and finalization", async ()
 
 Deno.test("Reactivation executes database, Auth unban, and finalization", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+  const dependencies = createDependencies(calls, inactive);
 
   const result = await runFarmerLifecycle(
     inactive,
@@ -121,13 +125,16 @@ Deno.test("Reactivation executes database, Auth unban, and finalization", async 
 
 Deno.test("Pending ban is completed before reactivation", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+
+  const pendingBan: AccountLifecycleSnapshot = {
+    is_active: false,
+    auth_access_state: "pending_ban",
+  };
+
+  const dependencies = createDependencies(calls, pendingBan);
 
   const result = await runFarmerLifecycle(
-    {
-      is_active: false,
-      auth_access_state: "pending_ban",
-    },
+    pendingBan,
     true,
     dependencies,
   );
@@ -149,7 +156,7 @@ Deno.test("Pending ban is completed before reactivation", async () => {
 
 Deno.test("Auth ban failure leaves account in pending state", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+  const dependencies = createDependencies(calls, active);
 
   dependencies.updateAuthBan = async (banned) => {
     calls.push(banned ? "auth:ban" : "auth:unban");
@@ -185,10 +192,10 @@ Deno.test("Auth ban failure leaves account in pending state", async () => {
 
 Deno.test("Database status failure prevents Auth operations", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+  const dependencies = createDependencies(calls, active);
 
-  dependencies.setAccountStatus = async (active) => {
-    calls.push(`status:${active}`);
+  dependencies.setAccountStatus = async (isActive) => {
+    calls.push(`status:${isActive}`);
 
     return {
       ok: false,
@@ -221,7 +228,7 @@ Deno.test("Database status failure prevents Auth operations", async () => {
 
 Deno.test("Failed Auth finalization remains retryable", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+  const dependencies = createDependencies(calls, active);
 
   dependencies.finalizeAuthState = async (expectedActive, newState) => {
     calls.push(`finalize:${expectedActive}:${newState}`);
@@ -256,7 +263,7 @@ Deno.test("Failed Auth finalization remains retryable", async () => {
 
 Deno.test("Already active account requires no Auth operation", async () => {
   const calls: string[] = [];
-  const dependencies = createDependencies(calls);
+  const dependencies = createDependencies(calls, active);
 
   const result = await runFarmerLifecycle(
     active,
@@ -275,6 +282,221 @@ Deno.test("Already active account requires no Auth operation", async () => {
   assertActions(
     calls as LifecycleAction[],
     [],
-    "No dependencies should be called",
+    "No lifecycle operations should be called",
+  );
+});
+
+Deno.test("Lifecycle must use the latest account snapshot instead of stale data", async () => {
+  const calls: string[] = [];
+  const dependencies = createDependencies(calls, inactive);
+
+  dependencies.getAccountSnapshot = async () => {
+    calls.push("snapshot:latest");
+    return inactive;
+  };
+
+  const result = await runFarmerLifecycle(
+    active,
+    true,
+    dependencies,
+  );
+
+  assertEqual(
+    result.ok,
+    true,
+    "Lifecycle should reconcile using the latest account state",
+  );
+
+  assertEqual(
+    calls[0],
+    "snapshot:latest",
+    "Latest account state must be loaded before planning actions",
+  );
+
+  assertEqual(
+    JSON.stringify(calls.slice(1)),
+    JSON.stringify([
+      "status:true",
+      "auth:unban",
+      "finalize:true:active",
+    ]),
+    "Lifecycle should reactivate the account using its latest state",
+  );
+});
+
+Deno.test("Retry completes deactivation after Auth finalization failure", async () => {
+  const calls: string[] = [];
+
+  let snapshot: AccountLifecycleSnapshot = active;
+  let finalizationAttempts = 0;
+
+  const dependencies = createDependencies(calls, active);
+
+  dependencies.getAccountSnapshot = async () => snapshot;
+
+  dependencies.setAccountStatus = async (isActive) => {
+    calls.push(`status:${isActive}`);
+
+    snapshot = {
+      is_active: isActive,
+      auth_access_state: isActive ? "pending_unban" : "pending_ban",
+    };
+
+    return {
+      ok: true,
+      code: "UPDATED",
+      is_active: isActive,
+      auth_access_state: snapshot.auth_access_state,
+    };
+  };
+
+  dependencies.finalizeAuthState = async (expectedActive, newState) => {
+    calls.push(`finalize:${expectedActive}:${newState}`);
+    finalizationAttempts++;
+
+    if (finalizationAttempts === 1) {
+      return {
+        ok: false,
+        code: "FINALIZATION_FAILED",
+        auth_access_state: "pending_ban",
+      };
+    }
+
+    snapshot = {
+      is_active: expectedActive,
+      auth_access_state: newState,
+    };
+
+    return {
+      ok: true,
+      code: "UPDATED",
+      auth_access_state: newState,
+    };
+  };
+
+  const firstAttempt = await runFarmerLifecycle(
+    active,
+    false,
+    dependencies,
+  );
+
+  assertEqual(
+    firstAttempt.ok,
+    false,
+    "First attempt should fail",
+  );
+
+  const retry = await runFarmerLifecycle(
+    active,
+    false,
+    dependencies,
+  );
+
+  assertEqual(
+    retry.ok,
+    true,
+    "Retry should complete deactivation",
+  );
+
+  assertEqual(
+    snapshot.auth_access_state,
+    "banned",
+    "Account should finish in the banned state",
+  );
+
+  assertEqual(
+    finalizationAttempts,
+    2,
+    "Finalization should be attempted twice",
+  );
+});
+
+Deno.test("Retry completes reactivation after Auth unban failure", async () => {
+  const calls: string[] = [];
+
+  let snapshot: AccountLifecycleSnapshot = inactive;
+  let unbanAttempts = 0;
+
+  const dependencies = createDependencies(calls, inactive);
+
+  dependencies.getAccountSnapshot = async () => snapshot;
+
+  dependencies.setAccountStatus = async (isActive) => {
+    calls.push(`status:${isActive}`);
+
+    snapshot = {
+      is_active: isActive,
+      auth_access_state: isActive ? "pending_unban" : "pending_ban",
+    };
+
+    return {
+      ok: true,
+      code: "UPDATED",
+      is_active: isActive,
+      auth_access_state: snapshot.auth_access_state,
+    };
+  };
+
+  dependencies.updateAuthBan = async (banned) => {
+    calls.push(banned ? "auth:ban" : "auth:unban");
+
+    if (!banned) {
+      unbanAttempts++;
+
+      if (unbanAttempts === 1) {
+        throw new Error("Simulated Auth unban failure");
+      }
+    }
+  };
+
+  dependencies.finalizeAuthState = async (expectedActive, newState) => {
+    calls.push(`finalize:${expectedActive}:${newState}`);
+
+    snapshot = {
+      is_active: expectedActive,
+      auth_access_state: newState,
+    };
+
+    return {
+      ok: true,
+      code: "UPDATED",
+      auth_access_state: newState,
+    };
+  };
+
+  const firstAttempt = await runFarmerLifecycle(
+    inactive,
+    true,
+    dependencies,
+  );
+
+  assertEqual(
+    firstAttempt.ok,
+    false,
+    "First attempt should fail",
+  );
+
+  const retry = await runFarmerLifecycle(
+    inactive,
+    true,
+    dependencies,
+  );
+
+  assertEqual(
+    retry.ok,
+    true,
+    "Retry should complete reactivation",
+  );
+
+  assertEqual(
+    snapshot.auth_access_state,
+    "active",
+    "Account should finish in the active state",
+  );
+
+  assertEqual(
+    unbanAttempts,
+    2,
+    "Auth unban should be attempted twice",
   );
 });

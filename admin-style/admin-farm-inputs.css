@@ -1,0 +1,160 @@
+/* =========================================
+   CROPTRACK ADMIN - admin-farm-inputs.css
+   Farm input records page.
+   Load order matters: see the <link> order in admin-dashboard.html.
+========================================= */
+
+#adminHarvestsSection .admin-harvest-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+#adminFarmInputsSection {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-top: 8px;
+  padding-bottom: 36px;
+}
+
+#adminFarmInputsSection .admin-dashboard-status {
+  margin: 0 0 16px;
+  color: #748078;
+  font-size: 0.87rem;
+}
+
+#adminFarmInputsSection .admin-page-size-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #647168;
+  font-size: 0.85rem;
+}
+
+#adminFarmInputsSection .admin-page-size-control select {
+  min-height: 38px;
+  padding: 6px 30px 6px 10px;
+  border: 1px solid #dce4dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #20382c;
+  font: inherit;
+}
+
+#adminFarmInputsSection .admin-dashboard-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#adminFarmInputsSection .admin-dashboard-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+#adminFarmInputsSection .admin-dashboard-table th,
+#adminFarmInputsSection .admin-dashboard-table td {
+  padding: 15px 20px;
+  border-bottom: 1px solid #edf0eb;
+  text-align: left;
+  font-size: 0.88rem;
+}
+
+#adminFarmInputsSection .admin-dashboard-table th {
+  background: #f8faf7;
+  color: #647168;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#adminFarmInputsSection .admin-dashboard-table td {
+  color: #34463a;
+}
+
+#adminFarmInputsSection .admin-dashboard-table tbody tr:hover {
+  background: #f8fbf8;
+}
+
+#adminFarmInputsSection .admin-dashboard-table th button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+#adminFarmInputsSection .admin-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#adminFarmInputsSection .admin-pagination-controls button:hover:not(:disabled) {
+  border-color: #aabdaf;
+  background: #f2f7f2;
+}
+
+#adminFarmInputsSection .admin-pagination-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+#adminFarmInputsSection .admin-pagination-controls span {
+  color: #647168;
+  font-size: 0.85rem;
+}
+
+#adminHarvestsSection .admin-harvest-card > p {
+  padding: 0;
+  background: transparent;
+  color: var(--admin-slate);
+  font-size: 11px;
+}
+
+#adminFarmInputsSection .admin-dashboard-table {
+  min-width: 760px;
+}
+
+#adminFarmInputsSection .admin-dashboard-table th,
+#adminFarmInputsSection .admin-dashboard-table td {
+  height: 48px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #e8eee9;
+  font-size: 11px;
+}
+
+#adminFarmInputsSection .admin-dashboard-table th {
+  background: #f8faf8;
+  color: var(--admin-slate);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#adminFarmInputsSection .admin-dashboard-table td {
+  color: #263a30;
+}
+
+#adminFarmInputsSection .admin-dashboard-table tbody tr:hover td {
+  background: #f7faf7;
+}
+
+#adminFarmInputsSection .admin-table-pagination {
+  min-height: 58px;
+  padding: 9px 18px;
+  border-top: var(--admin-border-rule);
+}
+
+#adminFarmInputsSection .admin-table-pagination p,
+#adminFarmInputsSection .admin-pagination-controls span {
+  color: var(--admin-slate);
+  font-size: 10px;
+}
+
+#adminFarmInputsSection .admin-pagination-controls button:disabled {
+  border-color: #e7ece8;
+  background: #f6f8f6;
+  color: #9aa79f;
+  opacity: 1;
+}

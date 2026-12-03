@@ -175,6 +175,13 @@ function createFieldRow(field, crops, reading) {
         'Humidity unavailable'
     );
 
+    const soilPhCell = document.createElement('td');
+
+    soilPhCell.textContent = formatMetric(
+        reading?.soil_ph,
+        ''
+    );
+
     const statusCell = document.createElement('td');
 
     statusCell.textContent = getFieldCondition(
@@ -187,6 +194,7 @@ function createFieldRow(field, crops, reading) {
         moistureCell,
         temperatureCell,
         humidityCell,
+        soilPhCell,
         statusCell
     );
 
@@ -200,7 +208,7 @@ function renderFieldStatusRows() {
         showTableMessage(
             fieldRows,
             'No field records are available.',
-            5
+            6
         );
 
         return;
@@ -573,7 +581,14 @@ function configureCropForm(fields) {
 async function getLatestReading(fieldId) {
     const { data, error } = await supabase
         .from('sensor_readings')
-        .select('field_id, moisture, temperature, read_at')
+        .select(`
+            field_id,
+            moisture,
+            temperature,
+            humidity,
+            soil_ph,
+            read_at
+        `)
         .eq('field_id', fieldId)
         .order('read_at', { ascending: false })
         .limit(1)
@@ -678,7 +693,7 @@ async function loadFieldStatus(fields, crops) {
         showTableMessage(
             fieldRows,
             'No fields are currently available.',
-            5
+            6
         );
 
         renderUpcomingHarvest(crops);
@@ -888,7 +903,7 @@ async function loadDashboardData() {
             showTableMessage(
                 fieldRows,
                 'Unable to load field records. Please try again.',
-                5
+                6
             );
         }
 
@@ -906,7 +921,7 @@ async function loadDashboardData() {
         showTableMessage(
             fieldRows,
             'Unable to load your fields. Please refresh the page.',
-            5
+            6
         );
 
         showTableMessage(

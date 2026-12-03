@@ -6,7 +6,7 @@ import {
     applyFieldVisibilityScope
 } from './dashboard-context.js';
 
-import { createRecordActions } from './record-actions.js?v=farm-input-restore-20261130-1';
+import { createRecordActions } from './record-actions.js?v=farm-input-amount-units-1';
 
 import {
     buildFarmInputEditPayload
@@ -15,6 +15,19 @@ import {
 import {
     paginateItems
 } from '../mjs/crop-production-tools.mjs';
+
+const FARM_INPUT_AMOUNT_UNITS = [
+    'kg',
+    'g',
+    'ton',
+    'L',
+    'mL',
+    'bag',
+    'sack',
+    'bottle',
+    'pack',
+    'piece'
+];
 
 // Farm input elements.
 const inputRows = document.getElementById('inputRows');
@@ -31,10 +44,27 @@ const inputPreviousPageButton = document.getElementById('inputPreviousPage');
 const inputNextPageButton = document.getElementById('inputNextPage');
 
 // Recently Removed elements.
-const inputRecycleBin = document.getElementById('inputRecycleBin');
-const inputRecycleBinCount = document.getElementById('inputRecycleBinCount');
-const inputRecycleBinList = document.getElementById('inputRecycleBinList');
-const inputRecycleBinStatus = document.getElementById('inputRecycleBinStatus');
+const inputRecyclePage = document.getElementById('inputRecyclePage');
+const openInputRecyclePage = document.getElementById('openInputRecyclePage');
+const backToFarmInputs = document.getElementById('backToFarmInputs');
+const inputRemovedRows = document.getElementById('inputRemovedRows');
+const inputRecycleSearch = document.getElementById('inputRecycleSearch');
+const inputRecycleSort = document.getElementById('inputRecycleSort');
+const inputRecycleRowsPerPage =
+    document.getElementById('inputRecycleRowsPerPage');
+const inputRecyclePageCount =
+    document.getElementById('inputRecyclePageCount');
+const inputRecycleTotal = document.getElementById('inputRecycleTotal');
+const inputRecyclePageStatus =
+    document.getElementById('inputRecyclePageStatus');
+const inputRecyclePaginationSummary =
+    document.getElementById('inputRecyclePaginationSummary');
+const inputRecyclePrevious =
+    document.getElementById('inputRecyclePrevious');
+const inputRecycleNext =
+    document.getElementById('inputRecycleNext');
+const inputRecyclePageNumbers =
+    document.getElementById('inputRecyclePageNumbers');
 
 // Dashboard state.
 let dashboardContext = null;
@@ -45,6 +75,9 @@ let inputFieldNames = new Map();
 
 let inputPageSize = Number(inputRowsPerPageSelect?.value) || 12;
 let inputCurrentPage = 1;
+let inputRecycleCurrentPage = 1;
+let inputRecyclePageSize =
+    Number(inputRecycleRowsPerPage?.value) || 12;
 
 let isLoadingRemovedInputs = false;
 let reloadRemovedInputsPending = false;
@@ -103,8 +136,8 @@ function formatRemovedDate(value) {
 
 // Displays a status message inside Recently Removed.
 function setInputRecycleStatus(message) {
-    if (inputRecycleBinStatus) {
-        inputRecycleBinStatus.textContent = message;
+    if (inputRecyclePageStatus) {
+        inputRecyclePageStatus.textContent = message;
     }
 }
 
@@ -151,18 +184,69 @@ const inputRecordActions = createRecordActions({
             value: (record) => record.item
         },
         {
-            name: 'amount',
+            name: 'amountValue',
             label: 'Amount',
-            type: 'text',
-            maxLength: 40,
+            type: 'number',
             required: true,
-            value: (record) => record.amount
+            min: '0.01',
+            step: 'any',
+            value: (record) => {
+                const match = String(record.amount || '')
+                    .match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+
+                return match ? match[1] : '';
+            }
+        },
+        {
+            name: 'amountUnit',
+            label: 'Unit',
+            type: 'select',
+            required: true,
+            options: [
+                { value: 'kg', label: 'Kilogram (kg)' },
+                { value: 'g', label: 'Gram (g)' },
+                { value: 'ton', label: 'Ton' },
+                { value: 'L', label: 'Liter (L)' },
+                { value: 'mL', label: 'Milliliter (mL)' },
+                { value: 'bag', label: 'Bag' },
+                { value: 'sack', label: 'Sack' },
+                { value: 'bottle', label: 'Bottle' },
+                { value: 'pack', label: 'Pack' },
+                { value: 'piece', label: 'Piece' }
+            ],
+            value: (record) => {
+                const match = String(record.amount || '')
+                    .match(/^\d+(?:\.\d+)?\s*(.*)$/);
+
+                const unit = match?.[1]?.trim() || 'kg';
+
+                return FARM_INPUT_AMOUNT_UNITS.includes(unit)
+                    ? unit
+                    : 'kg';
+            }
         }
     ],
 
     getContext: () => dashboardContext,
     getRecords: () => visibleInputRecords,
-    buildPayload: buildFarmInputEditPayload,
+    buildPayload: (values) => {
+        const numericAmount = Number(values.amountValue);
+
+        if (
+            !Number.isFinite(numericAmount) ||
+            numericAmount < 0.01 ||
+            !FARM_INPUT_AMOUNT_UNITS.includes(values.amountUnit)
+        ) {
+            throw new Error('Enter a valid amount and select its unit.');
+        }
+
+        const amount = `${numericAmount} ${values.amountUnit}`;
+
+        return buildFarmInputEditPayload({
+            ...values,
+            amount
+        });
+    },
 
     reload: () => loadInputRecords(),
 
@@ -366,77 +450,186 @@ function renderInputRecordsPage(
 
 // Renders the Recently Removed list.
 function renderRemovedInputRecords() {
-    if (!inputRecycleBinList) return;
+    if (!inputRemovedRows) return;
 
+    const search = inputRecycleSearch?.value.trim().toLowerCase() || '';
+    const sort = inputRecycleSort?.value || 'newest';
+    const records = removedInputRecords.filter((record) => {
+        const searchable = [
+            record.item,
+            record.field_name,
+            record.type,
+            record.amount,
+            record.input_date
+        ].join(' ').toLowerCase();
+
+        return searchable.includes(search);
+    });
+
+    records.sort((a, b) => {
+        if (sort === 'newest' || sort === 'oldest') {
+            const aTime = new Date(a.deleted_at).getTime();
+            const bTime = new Date(b.deleted_at).getTime();
+
+            return sort === 'newest'
+                ? bTime - aTime
+                : aTime - bTime;
+        }
+
+        const field = sort === 'item'
+            ? 'item'
+            : sort === 'field'
+                ? 'field_name'
+                : 'type';
+
+        return String(a[field] || '').localeCompare(
+            String(b[field] || '')
+        );
+    });
+
+    if (!Number.isInteger(inputRecyclePageSize) ||
+        inputRecyclePageSize < 1) {
+        inputRecyclePageSize = 12;
+    }
+
+    const total = records.length;
+    const totalPages = Math.ceil(total / inputRecyclePageSize);
+
+    inputRecycleCurrentPage = Math.min(
+        Math.max(1, inputRecycleCurrentPage),
+        Math.max(1, totalPages)
+    );
+
+    const start = (inputRecycleCurrentPage - 1) *
+        inputRecyclePageSize;
+    const pageRecords = records.slice(
+        start,
+        start + inputRecyclePageSize
+    );
     const fragment = document.createDocumentFragment();
 
-    if (removedInputRecords.length === 0) {
-        const empty = document.createElement('li');
+    if (pageRecords.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
 
-        empty.className = 'crop-recycle-empty';
-        empty.textContent = 'No recently removed farm input records.';
+        cell.colSpan = 7;
+        cell.className = 'data-pending';
+        cell.textContent = search
+            ? 'No matching removed records found.'
+            : 'No recently removed farm input records.';
 
-        fragment.appendChild(empty);
-
+        row.appendChild(cell);
+        fragment.appendChild(row);
     } else {
-        removedInputRecords.forEach((record) => {
-            const item = document.createElement('li');
+        pageRecords.forEach((record) => {
+            const row = document.createElement('tr');
+            const values = [
+                formatInputDate(record.input_date),
+                record.field_name || 'Unknown field',
+                formatInputType(record.type),
+                record.item || '—',
+                record.amount || '—',
+                formatRemovedDate(record.deleted_at)
+            ];
 
-            item.className = 'crop-recycle-item';
+            values.forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
 
-            const main = document.createElement('div');
-
-            main.className = 'crop-recycle-item-main';
-
-            const name = document.createElement('span');
-
-            name.className = 'crop-recycle-item-name';
-            name.textContent = record.item || 'Unnamed farm input';
-
-            const meta = document.createElement('span');
-
-            meta.className = 'crop-recycle-item-meta';
-
-            meta.textContent =
-                `${formatInputType(record.type)} · ${record.amount || '—'} · ${record.field_name || 'Unknown field'} · ${formatRemovedDate(record.deleted_at)}`;
-
+            const actionCell = document.createElement('td');
             const restore = document.createElement('button');
 
             restore.type = 'button';
-            restore.className = 'crop-restore-button';
+            restore.className = 'input-restore-action';
             restore.dataset.restoreFarmInputId = String(record.id);
             restore.textContent = 'Restore';
-
             restore.setAttribute(
                 'aria-label',
-                `Restore farm input ${record.item || ''}`
+                `Restore ${record.item || 'farm input'}`
             );
 
-            main.append(name, meta);
-            item.append(main, restore);
-
-            fragment.appendChild(item);
+            actionCell.appendChild(restore);
+            row.appendChild(actionCell);
+            fragment.appendChild(row);
         });
     }
 
-    inputRecycleBinList.replaceChildren(fragment);
+    inputRemovedRows.replaceChildren(fragment);
+    inputRemovedRows.setAttribute('aria-busy', 'false');
 
-    inputRecycleBinList.setAttribute(
-        'aria-busy',
-        'false'
-    );
-
-    if (inputRecycleBinCount) {
-        inputRecycleBinCount.textContent =
+    if (inputRecycleTotal) {
+        inputRecycleTotal.textContent =
             String(removedInputRecords.length);
+    }
+
+    if (inputRecyclePageCount) {
+        inputRecyclePageCount.textContent =
+            String(removedInputRecords.length);
+    }
+
+    if (inputRecyclePaginationSummary) {
+        const first = total ? start + 1 : 0;
+        const last = Math.min(start + inputRecyclePageSize, total);
+
+        inputRecyclePaginationSummary.textContent =
+            `Showing ${first}–${last} of ${total} records`;
+    }
+
+    if (inputRecyclePrevious) {
+        inputRecyclePrevious.disabled = inputRecycleCurrentPage <= 1;
+    }
+
+    if (inputRecycleNext) {
+        inputRecycleNext.disabled =
+            totalPages === 0 ||
+            inputRecycleCurrentPage >= totalPages;
+    }
+
+    if (inputRecyclePageNumbers) {
+        inputRecyclePageNumbers.replaceChildren();
+
+        getInputPageButtons(
+            totalPages,
+            inputRecycleCurrentPage
+        ).forEach((pageNumber) => {
+            if (pageNumber === '…') {
+                const ellipsis = document.createElement('span');
+
+                ellipsis.className = 'crop-page-ellipsis';
+                ellipsis.textContent = '…';
+                inputRecyclePageNumbers.appendChild(ellipsis);
+                return;
+            }
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.className = 'crop-page-button crop-page-number';
+            button.textContent = String(pageNumber);
+            button.setAttribute('aria-label', `Page ${pageNumber}`);
+
+            if (pageNumber === inputRecycleCurrentPage) {
+                button.classList.add('is-active');
+                button.setAttribute('aria-current', 'page');
+            }
+
+            button.addEventListener('click', () => {
+                inputRecycleCurrentPage = pageNumber;
+                renderRemovedInputRecords();
+            });
+
+            inputRecyclePageNumbers.appendChild(button);
+        });
     }
 }
 
 // Loads only records archived by the signed-in farmer.
 async function loadRecentlyRemovedInputs() {
     if (
-        !inputRecycleBin ||
-        !inputRecycleBinList ||
+        !inputRecyclePage ||
+        !inputRemovedRows ||
         !dashboardContext?.isFarmer
     ) {
         return;
@@ -449,7 +642,7 @@ async function loadRecentlyRemovedInputs() {
 
     isLoadingRemovedInputs = true;
 
-    inputRecycleBinList.setAttribute('aria-busy', 'true');
+    inputRemovedRows.setAttribute('aria-busy', 'true');
 
     try {
         if (!visibleFields.length) {
@@ -641,8 +834,8 @@ async function loadInputRecords() {
         inputRecordActions.ensureActionHeader();
 
         // Only Farmers receive the Recently Removed controls.
-        if (inputRecycleBin) {
-            inputRecycleBin.hidden =
+        if (openInputRecyclePage) {
+            openInputRecyclePage.hidden =
                 !dashboardContext.isFarmer;
         }
 
@@ -722,7 +915,28 @@ async function handleInputSubmit(event) {
     const inputDate = String(formData.get('input_date') || '');
     const inputType = String(formData.get('type') || '');
     const item = String(formData.get('item') || '').trim();
-    const amount = String(formData.get('amount') || '').trim();
+    const amountValue = String(
+        formData.get('amount_value') || ''
+    ).trim();
+
+    const amountUnit = String(
+        formData.get('amount_unit') || ''
+    ).trim();
+
+    const numericAmount = Number(amountValue);
+
+    if (
+        !amountValue ||
+        !Number.isFinite(numericAmount) ||
+        numericAmount <= 0 ||
+        !FARM_INPUT_AMOUNT_UNITS.includes(amountUnit)
+    ) {
+        alert('Enter a valid amount and select its unit.');
+        delete inputForm.dataset.saving;
+        return;
+    }
+
+    const amount = `${numericAmount} ${amountUnit}`;
 
     const selectedFieldIsVisible = visibleFields.some(
         (field) => field.id === fieldId
@@ -826,20 +1040,100 @@ inputNextPageButton?.addEventListener('click', () => {
     renderInputRecordsPage();
 });
 
-// Opens Recently Removed and refreshes its records.
-inputRecycleBin?.addEventListener('toggle', () => {
-    if (inputRecycleBin.open) {
-        void loadRecentlyRemovedInputs();
-    }
+// Open the Recently Removed page.
+openInputRecyclePage?.addEventListener('click', async () => {
+    if (!dashboardContext?.isFarmer || !inputRecyclePage) return;
+
+    const inputsSection = document.getElementById('inputs');
+
+    if (!inputsSection) return;
+
+    inputsSection.hidden = true;
+    inputRecyclePage.hidden = false;
+    inputRecycleCurrentPage = 1;
+
+    await loadRecentlyRemovedInputs();
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+// Return to Farm Inputs.
+backToFarmInputs?.addEventListener('click', () => {
+    const inputsSection = document.getElementById('inputs');
+
+    if (!inputRecyclePage || !inputsSection) return;
+
+    inputRecyclePage.hidden = true;
+    inputsSection.hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+// Search removed records.
+inputRecycleSearch?.addEventListener('input', () => {
+    inputRecycleCurrentPage = 1;
+    renderRemovedInputRecords();
+});
+
+// Sort removed records.
+inputRecycleSort?.addEventListener('change', () => {
+    inputRecycleCurrentPage = 1;
+    renderRemovedInputRecords();
+});
+
+// Change rows per page.
+inputRecycleRowsPerPage?.addEventListener('change', () => {
+    inputRecyclePageSize =
+        Number(inputRecycleRowsPerPage.value) || 12;
+    inputRecycleCurrentPage = 1;
+    renderRemovedInputRecords();
+});
+
+// Previous page.
+inputRecyclePrevious?.addEventListener('click', () => {
+    if (inputRecycleCurrentPage <= 1) return;
+
+    inputRecycleCurrentPage -= 1;
+    renderRemovedInputRecords();
+});
+
+// Next page.
+inputRecycleNext?.addEventListener('click', () => {
+    const search = inputRecycleSearch?.value.trim().toLowerCase() || '';
+    const total = removedInputRecords.filter((record) =>
+        [
+            record.item,
+            record.field_name,
+            record.type,
+            record.amount,
+            record.input_date
+        ].join(' ').toLowerCase().includes(search)
+    ).length;
+    const totalPages = Math.ceil(total / inputRecyclePageSize);
+
+    if (inputRecycleCurrentPage >= totalPages) return;
+
+    inputRecycleCurrentPage += 1;
+    renderRemovedInputRecords();
 });
 
 // Handles Restore buttons.
-inputRecycleBinList?.addEventListener('click', (event) => {
-    const button = event.target?.closest?.(
+inputRemovedRows?.addEventListener('click', (event) => {
+    const target = event.target;
+
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest(
         'button[data-restore-farm-input-id]'
     );
 
-    if (!button || !inputRecycleBinList.contains(button)) return;
+    if (!button || !inputRemovedRows.contains(button)) return;
 
     const record = removedInputRecords.find(
         (item) =>

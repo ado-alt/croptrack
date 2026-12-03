@@ -331,7 +331,38 @@ export default {
         };
 
         // Connect the tested lifecycle service to real operations.
-        const dependencies: LifecycleDependencies = {
+        const dependencies: LifecycleDependencies = {getAccountSnapshot: async () => {
+  const {
+    data: latestProfile,
+    error: latestProfileError,
+  } = await ctx.supabaseAdmin
+    .from("profiles")
+    .select("id, role, is_active, auth_access_state")
+    .eq("id", farmerId)
+    .maybeSingle();
+
+  if (latestProfileError) {
+    throw new Error(
+      `Latest Farmer profile lookup failed: ${latestProfileError.message}`,
+    );
+  }
+
+  if (!latestProfile || latestProfile.role !== "farmer") {
+    throw new Error("FARMER_NOT_FOUND_OR_INVALID_ROLE");
+  }
+
+  if (
+    typeof latestProfile.is_active !== "boolean" ||
+    !isAuthAccessState(latestProfile.auth_access_state)
+  ) {
+    throw new Error("INVALID_ACCOUNT_STATE");
+  }
+
+  return {
+    is_active: latestProfile.is_active,
+    auth_access_state: latestProfile.auth_access_state,
+  };
+},
           setAccountStatus: async (active) => {
             const { data, error } = await ctx.supabaseAdmin.rpc(
               "set_farmer_account_status",

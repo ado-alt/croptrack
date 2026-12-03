@@ -1,33 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-
-const source = await readFile(
-    new URL('../mjs/field-condition-data.mjs', import.meta.url),
-    'utf8'
-);
-
-const summaryMarker = '// FIELD CONDITION SUMMARY';
-const summaryIndex = source.lastIndexOf(summaryMarker);
-
-if (summaryIndex === -1) {
-    throw new Error('Field condition summary section was not found.');
-}
-
-const summarySource = source
-    .slice(summaryIndex)
-    .replace(
-        'export function buildFieldConditionSummary(',
-        'function buildFieldConditionSummary('
-    );
-
-if (!summarySource.includes('function buildFieldConditionSummary(')) {
-    throw new Error('buildFieldConditionSummary was not found.');
-}
-
-const buildFieldConditionSummary = new Function(
-    `${summarySource}\nreturn buildFieldConditionSummary;`
-)();
+import { buildFieldConditionSummary } from '../mjs/field-condition-summary.mjs';
 
 const fields = [
     { id: 1, name: 'Field A', moisture_min: 30, temp_max: 34 },

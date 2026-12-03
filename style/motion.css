@@ -35,6 +35,10 @@
   animation-delay: 180ms;
 }
 
+#dashboardApp:not([hidden]) .stats > .st:nth-child(6) {
+  animation-delay: 225ms;
+}
+
 #dashboardApp:not([hidden]) main > .g2,
 #dashboardApp:not([hidden]) .field-status-layout,
 #dashboardApp:not([hidden]) main > .cd {

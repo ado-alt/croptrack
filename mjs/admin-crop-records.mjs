@@ -43,7 +43,6 @@ export function buildCropRecords(crops, fields, farmers, harvestReports) {
             fieldFarmer: `${fieldName} — ${farmerName}`,
             plantingDate: crop.planting_date || null,
             harvestDate: crop.harvest_date || null,
-            harvestedKg: null,
             status,
         };
     });

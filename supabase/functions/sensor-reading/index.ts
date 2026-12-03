@@ -1,15 +1,10 @@
-
 import { validateSensorReading } from "./validation.ts";
 import { createClient } from "@supabase/supabase-js";
-import {
-  mapSensorRpcResult,
-  type SensorRpcRow,
-} from "./rpc-result.ts";
+import { mapSensorRpcResult, type SensorRpcRow } from "./rpc-result.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("CROPTRACK_SUPABASE_URL") ?? "";
 
-const SUPABASE_SECRET_KEYS =
-  Deno.env.get("SUPABASE_SECRET_KEYS") ?? "";
+const SUPABASE_SECRET_KEYS = Deno.env.get("CROPTRACK_SECRET_KEYS") ?? "";
 
 const SENSOR_KEY = Deno.env.get("SENSOR_KEY") ?? "";
 
@@ -98,14 +93,13 @@ Deno.serve(async (req: Request) => {
 
       payload = body as Record<string, unknown>;
 
-    // Accept multipart form data and URL-encoded form data.
+      // Accept multipart form data and URL-encoded form data.
     } else if (
       contentType.includes("multipart/form-data") ||
       contentType.includes("application/x-www-form-urlencoded")
     ) {
       const formData = await req.formData();
       payload = Object.fromEntries(formData.entries());
-
     } else {
       return jsonResponse(
         { ok: false, error: "Unsupported content type." },
@@ -215,7 +209,6 @@ Deno.serve(async (req: Request) => {
       result.status,
       result.headers,
     );
-
   } catch (error) {
     console.error(
       "Sensor endpoint error:",

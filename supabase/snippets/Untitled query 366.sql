@@ -1,10 +1,3 @@
-SELECT
-    id,
-    field_id,
-    moisture,
-    temperature,
-    humidity,
-    soil_ph,
-    read_at
-FROM public.sensor_readings
-WHERE id = 38;
+SELECT pg_get_functiondef(
+  'public.set_farmer_auth_access_state(uuid, uuid, boolean, text)'::regprocedure
+);

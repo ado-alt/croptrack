@@ -1,464 +1,391 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#14352b" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Admin Dashboard | CropTrack</title>
 
-    <title>Catuday Crop Monitor | Admin Dashboard</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Dashboard stylesheets -->
-    <link rel="stylesheet" href="../style/side_bar.css" />
+    <link rel="stylesheet" href="../style/side_bar.css?v=mobile-drawer-fix-8" />
     <link rel="stylesheet" href="../style/dashboard.css" />
+    <link rel="stylesheet" href="../style/motion.css" />
     <link rel="stylesheet" href="../style/navigation.css" />
-    <link rel="stylesheet" href="../style/admin.css?v=admin-premium-2" />
+    <link rel="stylesheet" href="../style/dashboard-components.css" />
+    <link rel="stylesheet" href="../style/field-conditions.css" />
+    <link rel="stylesheet" href="../style/crop-production.css" />
+    <link rel="stylesheet" href="../style/harvest-reports.css" />
+    <link rel="stylesheet" href="../admin-style/admin-base.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-shared.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-sidebar.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-modal.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-overview.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-accounts.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-fields.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-crop-records.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-farm-inputs.css?v=split-2" />
+    <link rel="stylesheet" href="../admin-style/admin-harvests.css?v=split-2" />
+    <link rel="stylesheet" href="../style/profile-settings.css" />
 
-    <!-- Sidebar behavior -->
-    <script src="../ui/sidebar-motion.js" defer></script>
+    <script src="../ui/sidebar-motion.js?v=mobile-drawer-fix-2" defer></script>
+    <script src="../vendor/chart.umd.min.js"></script>
 
-    <!-- Excel export library -->
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"
-    ></script>
+    <script type="module"
+      src="../admin-js/admin-dashboard.js?v=admin-assets-paths-1"></script>
+    <script type="module"
+      src="../admin-js/admin-reports.js?v=admin-assets-paths-1"></script>
+    <script type="module"
+      src="../admin-js/admin.js?v=admin-premium-2"></script>
+    <script type="module"
+      src="../admin-js/farm-inputs.js?v=admin-assets-paths-1"></script>
+    <script type="module" src="../js/profile-settings.js"></script>
 
-    <!-- Admin dashboard functionality -->
-    <script
-      type="module"
-      src="../admin-js/admin-dashboard.js?v=admin-premium-2"
-    ></script>
-    <script type="module" src="../admin-js/admin.js?v=admin-premium-2"></script>
-    <script
-      type="module"
-      src="../admin-js/farm-inputs.js?v=admin-data-1"
-    ></script>
-    <script
-      type="module"
-      src="../admin-js/admin-reports-feature.js?v=report-format-2"
-    ></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   </head>
 
   <body>
-    <div class="app" id="appShell">
-      <svg class="admin-icon-sprite" aria-hidden="true" focusable="false">
-        <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1"></rect></symbol>
-        <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></symbol>
-        <symbol id="icon-crop" viewBox="0 0 24 24"><path d="M12 20v-8"></path><path d="M12 12c-4.2 0-7-2.2-7-6 4.2 0 7 2.2 7 6Z"></path><path d="M12 15c0-3.8 2.8-6 7-6 0 3.8-2.8 6-7 6Z"></path><path d="M7 20h10"></path></symbol>
-        <symbol id="icon-harvest" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path><circle cx="12" cy="12" r="9"></circle></symbol>
-        <symbol id="icon-inputs" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5"></path><path d="m3 16 9 5 9-5"></path></symbol>
-        <symbol id="icon-reports" viewBox="0 0 24 24"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="m7 15 4-4 3 2 5-6"></path></symbol>
-        <symbol id="icon-accounts" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1"></path><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"></path><path d="M18 14a5 5 0 0 1 3 4.6V20"></path></symbol>
-        <symbol id="icon-fields" viewBox="0 0 24 24"><path d="M3 6c3-2 6-2 9 0s6 2 9 0"></path><path d="M3 12c3-2 6-2 9 0s6 2 9 0"></path><path d="M3 18c3-2 6-2 9 0s6 2 9 0"></path></symbol>
-        <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"></path></symbol>
-        <symbol id="icon-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></symbol>
-        <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"></path><path d="M18.4 15a7 7 0 0 1-11.6 2L4 12"></path></symbol>
-        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></symbol>
-        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12"></path><path d="m6 6 12 12"></path></symbol>
-        <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
-        <symbol id="icon-water" viewBox="0 0 24 24"><path d="M12 3s7 7.2 7 12a7 7 0 0 1-14 0c0-4.8 7-12 7-12Z"></path></symbol>
-        <symbol id="icon-temperature" viewBox="0 0 24 24"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"></path><path d="M11 12v6"></path></symbol>
-        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
-        <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"></path></symbol>
-        <symbol id="icon-alert" viewBox="0 0 24 24"><path d="m10.3 4.3-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-2.7l-8-14a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></symbol>
+
+    <section class="auth-state" id="authLoading" aria-live="polite">
+      <h1>Opening Admin dashboard…</h1>
+      <p>Checking your CropTrack account.</p>
+    </section>
+
+    <section class="auth-state" id="authError" role="alert" hidden>
+      <h1>Dashboard access could not be verified</h1>
+      <p id="authErrorMessage">
+        Please refresh the page and try again.
+      </p>
+      <button type="button" id="retryAuth">Try again</button>
+    </section>
+
+    <div class="app" id="dashboardApp" hidden>
+
+      <button type="button"
+        id="sidebarToggle"
+        aria-label="Open sidebar"
+        aria-expanded="false"
+        aria-controls="dashboardSidebar"
+        title="Open sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <svg width="0" height="0" style="position:absolute"
+        fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+
+        <symbol id="grid" viewBox="0 0 24 24">
+          <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+        </symbol>
+
+        <symbol id="leaf" viewBox="0 0 24 24">
+          <path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l8-8" />
+        </symbol>
+
+        <symbol id="users" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="10" cy="7" r="4" />
+          <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+        </symbol>
+
+        <symbol id="drop" viewBox="0 0 24 24">
+          <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" />
+        </symbol>
+
+        <symbol id="sprout" viewBox="0 0 24 24">
+          <path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3 2-5 6-5 0 3-2 5-6 5z" />
+        </symbol>
+
+        <symbol id="box" viewBox="0 0 24 24">
+          <path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10" />
+        </symbol>
+
+        <symbol id="bars" viewBox="0 0 24 24">
+          <path d="M5 20V10M12 20V4M19 20v-7" />
+        </symbol>
+
+        <symbol id="bell" viewBox="0 0 24 24">
+          <path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" />
+        </symbol>
+
+        <symbol id="wifi" viewBox="0 0 24 24">
+          <path d="M3 9a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9 17a4 4 0 0 1 6 0M12 20h.01" />
+        </symbol>
+
+        <symbol id="out" viewBox="0 0 24 24">
+          <path d="M9 4H5v16h4M14 8l5 4-5 4M19 12H9" />
+        </symbol>
+
+        <symbol id="search" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4-4" />
+        </symbol>
+
+        <symbol id="thermometer" viewBox="0 0 24 24">
+          <path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z" />
+          <path d="M11 11v6" />
+        </symbol>
+
+        <symbol id="calendar" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </symbol>
+
+        <symbol id="icon-close" viewBox="0 0 24 24">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </symbol>
+
       </svg>
 
-      <!-- =====================================
-         ADMIN SIDEBAR
-    ====================================== -->
+      <!-- Sidebar -->
+      <nav class="side" id="dashboardSidebar"
+        aria-label="Admin dashboard navigation">
 
-      <nav class="side" id="appSidebar" aria-label="Admin navigation">
         <div class="sidebar-top">
           <div class="logo">
-            <span class="mk" aria-hidden="true">CT</span>
-
+            <span class="mk">
+              <svg class="i"><use href="#sprout" /></svg>
+            </span>
             <div class="side-label">
               CropTrack
-              <small>Catuday cooperative</small>
+              <small>Admin panel</small>
             </div>
           </div>
         </div>
 
-        <div class="admin-nav-group">
-          <a class="on" href="#dashboard" data-admin-view="overview" aria-current="page">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg>
-            <span class="side-label">Dashboard</span>
-          </a>
-          <a href="#crop-records" data-admin-view="crops">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-crop"></use></svg>
-            <span class="side-label">Crop records</span>
-          </a>
-        </div>
+        <div class="wk">Workspace</div>
 
-        <div class="admin-nav-group">
-          <a href="#verify-harvests" data-admin-view="harvests">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-harvest"></use></svg>
-            <span class="side-label">Verify harvests</span>
-            <span class="admin-nav-count" id="pendingHarvestNavCount" hidden>0</span>
-          </a>
-          <a href="#farm-inputs" data-admin-view="farmInputs">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-inputs"></use></svg>
-            <span class="side-label">Farm input records</span>
-          </a>
-        </div>
+        <a class="on" href="#overview" data-admin-view="overview"
+          aria-label="Overview">
+          <svg class="i"><use href="#grid" /></svg>
+          <span class="side-label">Overview</span>
+        </a>
 
-        <div class="admin-nav-group">
-          <a href="#reports" data-admin-view="reports">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-reports"></use></svg>
-            <span class="side-label">Reports</span>
-          </a>
-          <a href="#accounts" data-admin-view="accounts">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-accounts"></use></svg>
-            <span class="side-label">Farmer account management</span>
-          </a>
-          <a href="#fields" data-admin-view="fields">
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-fields"></use></svg>
-            <span class="side-label">Farm fields</span>
-          </a>
-        </div>
+        <a href="#farmers" data-admin-view="accounts"
+          aria-label="Farmers">
+          <svg class="i"><use href="#users" /></svg>
+          <span class="side-label">Farmers</span>
+        </a>
 
-        <details class="admin-user-menu">
-          <summary class="admin-user-chip">
-            <span class="admin-avatar admin-avatar-small" id="sidebarUserInitials" aria-hidden="true">AD</span>
-            <span class="admin-user-copy">
-              <strong id="sidebarUserName">Administrator</strong>
-              <small id="sidebarUserRole">Admin</small>
-            </span>
-            <svg class="admin-icon admin-user-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
-          </summary>
-          <div class="admin-user-menu-panel">
-            <button type="button" class="admin-user-menu-logout" id="openLogoutDialog">
-              <svg class="admin-icon" aria-hidden="true"><use href="#icon-logout"></use></svg>
-              Log out
-            </button>
-          </div>
-        </details>
+        <a href="#fields" data-admin-view="fields"
+          aria-label="Field monitoring">
+          <svg class="i"><use href="#drop" /></svg>
+          <span class="side-label">Create fields</span>
+        </a>
+
+        <a href="#crops" data-admin-view="crops"
+          aria-label="Crop production">
+          <svg class="i"><use href="#sprout" /></svg>
+          <span class="side-label">Crop records</span>
+        </a>
+
+        <a href="#inputs" data-admin-view="farmInputs"
+          aria-label="Farm inputs">
+          <svg class="i"><use href="#box" /></svg>
+          <span class="side-label">Farm inputs records</span>
+        </a>
+
+        <a href="#harvests" data-admin-view="harvests"
+          aria-label="Verify harvests">
+          <svg class="i"><use href="#calendar" /></svg>
+          <span class="side-label">Verify harvests</span>
+        </a>
+
+        <a href="#reports" data-admin-view="reports"
+          aria-label="Reports">
+          <svg class="i"><use href="#bars" /></svg>
+          <span class="side-label">Reports</span>
+        </a>
+
+        <button type="button" class="profile-open-button"
+          id="openProfileDialog"
+          aria-label="My profile"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="profileDialog">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8"
+            width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21a8 8 0 0 1 16 0"/>
+          </svg>
+          <span class="side-label">My profile</span>
+        </button>
+
+        <button type="button" class="logout-trigger"
+          id="openLogoutDialog"
+          aria-label="Log out">
+          <svg class="i"><use href="#out" /></svg>
+          <span class="side-label">Log out</span>
+        </button>
+
       </nav>
+      <main class="main">
+        <section id="adminOverviewSection"
+          data-admin-section="overview">
 
-      <!-- =====================================
-         MAIN ADMIN DASHBOARD
-    ====================================== -->
-
-      <main class="admin-dashboard-main">
-        <div class="tb">
-          <!-- Mobile sidebar toggle -->
-          <button
-            type="button"
-            class="sidebar-toggle"
-            id="sidebarToggle"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="appSidebar"
-          >
-            <svg class="admin-icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
-          </button>
-
-          <div class="sr">
-            <div class="admin-topbar-user" aria-label="Current administrator">
-              <span class="admin-avatar" id="headerUserInitials" aria-hidden="true">AD</span>
-              <span class="admin-topbar-name" id="headerUserName">Checking administrator account...</span>
-              <span class="admin-role-badge" id="headerUserRole">Admin</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="admin-dashboard-content">
-          <!-- =====================================
-             OVERVIEW VIEW
-        ====================================== -->
-
-          <div id="adminOverviewSection" data-admin-section="overview">
-            <header class="admin-dashboard-heading">
-              <div>
-                <h1>Dashboard</h1>
-                <p class="sub">
-                  Monitor farmer activity, field conditions, and harvest
-                  schedules.
-                </p>
-              </div>
-            </header>
-
-            <!-- Dashboard synchronization status -->
-            <div
-              class="admin-dashboard-status"
-              id="dashboardStatus"
-              data-state="loading"
-              role="status"
-              aria-live="polite"
-            >
-              <span class="admin-live-dot" aria-hidden="true"></span>
-              <span id="dashboardStatusText">Waiting for cooperative data</span>
-              <button type="button" class="admin-icon-button" id="refreshDashboardButton" aria-label="Refresh dashboard data">
-                <svg class="admin-icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
-              </button>
-            </div>
-
-            <!-- Actionable cooperative status strip -->
-            <section
-              class="cooperative-stats"
-              aria-label="Items requiring attention"
-            >
-              <a class="cooperative-stat" data-attention-item data-admin-view="fields" href="#fields">
-                <span class="cooperative-stat-label">Fields needing water</span>
-                <strong id="fieldsNeedingWater">—</strong>
-                <span class="cooperative-stat-note">View field thresholds</span>
-              </a>
-              <a class="cooperative-stat" data-attention-item data-admin-view="fields" href="#fields">
-                <span class="cooperative-stat-label">High temperature</span>
-                <strong id="fieldsHighTemperature">—</strong>
-                <span class="cooperative-stat-note">Review field conditions</span>
-              </a>
-              <a class="cooperative-stat" data-attention-item data-admin-view="harvests" href="#verify-harvests">
-                <span class="cooperative-stat-label">Harvests to verify</span>
-                <strong id="reportsToVerify">—</strong>
-                <span class="cooperative-stat-note">Review submitted reports</span>
-              </a>
-              <a class="cooperative-stat" data-attention-item data-admin-view="crops" href="#crop-records">
-                <span class="cooperative-stat-label">Overdue harvests</span>
-                <strong id="overdueHarvests">—</strong>
-                <span class="cooperative-stat-note">Review planned dates</span>
-              </a>
-            </section>
-
-            <!-- Field conditions -->
-            <section class="admin-dashboard-table-card">
-              <div class="admin-dashboard-table-heading">
-                <div>
-                  <h2>Field conditions</h2>
-                  <p class="sub">
-                    Latest available sensor readings across all farmers.
-                  </p>
-                </div>
-
-              </div>
-
-              <div class="admin-dashboard-table-scroll">
-                <table class="admin-dashboard-table" id="fieldConditionsTable">
-                  <thead>
-                    <tr>
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="fields"
-                          data-sort-key="fieldName"
-                        >
-                          Field
-                        </button>
-                      </th>
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="fields"
-                          data-sort-key="farmer"
-                        >
-                          Farmer
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="fields"
-                          data-sort-key="crop"
-                        >
-                          Crop
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="fields"
-                          data-sort-key="moisture"
-                        >
-                          Soil moisture (%)
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="fields"
-                          data-sort-key="temperature"
-                        >
-                          Temperature (°C)
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="fields"
-                          data-sort-key="status"
-                        >
-                          Status
-                        </button>
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody id="fieldConditionsBody">
-                    <tr>
-                      <td colspan="7">Loading field conditions...</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="admin-table-pagination">
-                <p id="fieldPaginationSummary" aria-live="polite">
-                  Showing 0–0 of 0 records
-                </p>
-                <label class="admin-page-size-control">
-                  <span>Rows per page</span>
-                  <select id="fieldRowsPerPage">
-                    <option value="10" selected>10</option>
-                    <option value="15">15</option>
-                    <option value="20">20</option>
-                  </select>
-                </label>
-                <nav
-                  class="admin-pagination-controls"
-                  id="fieldPagination"
-                  aria-label="Field conditions pagination"
-                ></nav>
-              </div>
-            </section>
-
-            <!-- Upcoming harvests -->
-            <section class="admin-dashboard-table-card">
-              <div class="admin-dashboard-table-heading">
-                <div>
-                  <h2>Upcoming harvests</h2>
-                  <p class="sub">Planned harvest dates for active crops.</p>
-                </div>
-
-              </div>
-
-              <div class="admin-dashboard-table-scroll">
-                <table class="admin-dashboard-table" id="upcomingHarvestsTable">
-                  <thead>
-                    <tr>
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="harvests"
-                          data-sort-key="farmer"
-                        >
-                          Farmer
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="harvests"
-                          data-sort-key="crop"
-                        >
-                          Crop
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="harvests"
-                          data-sort-key="harvestDate"
-                        >
-                          Planned harvest
-                        </button>
-                      </th>
-
-                      <th>
-                        <button
-                          type="button"
-                          data-sort-table="harvests"
-                          data-sort-key="daysLeft"
-                        >
-                          Days left
-                        </button>
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody id="upcomingHarvestsBody">
-                    <tr>
-                      <td colspan="4">Loading upcoming harvests...</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="admin-table-pagination">
-                <p id="harvestPaginationSummary" aria-live="polite">
-                  Showing 0–0 of 0 records
-                </p>
-                <label class="admin-page-size-control">
-                  <span>Rows per page</span>
-                  <select id="harvestRowsPerPage">
-                    <option value="10" selected>10</option>
-                    <option value="15">15</option>
-                    <option value="20">20</option>
-                  </select>
-                </label>
-                <nav
-                  class="admin-pagination-controls"
-                  id="harvestPagination"
-                  aria-label="Upcoming harvest pagination"
-                ></nav>
-              </div>
-            </section>
-          </div>
-
-          <!-- Management sections rendered inside the Admin dashboard. -->
-          <header class="admin-dashboard-heading" id="adminManagementHeader" data-admin-management-chrome hidden>
+          <header class="admin-dashboard-heading">
             <div>
-              <h1 id="adminManagementTitle">Farmer account management</h1>
-              <p class="sub" id="adminManagementDescription">Manage farmer access and account status.</p>
+              <h1>Cooperative overview</h1>
+              <p class="sub">
+                Monitor farmers, field conditions, and harvest activities.
+              </p>
             </div>
-            <button type="button" class="assignment-button admin-add-field-trigger" id="openFieldDrawer" data-fields-action hidden>
-              <svg class="admin-icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-              Add field
-            </button>
           </header>
 
-          <p
-            class="admin-dashboard-status"
-            id="pageStatus"
-            data-admin-management-chrome
-            role="status"
-            aria-live="polite"
-            hidden
-          >
-            Verifying admin access...
-          </p>
-
-          <div
-            class="admin-grid"
-            id="adminManagementStats"
-            data-admin-management-chrome
-            hidden
-          >
-            <section class="admin-stat">
-              <small>Registered farmer accounts</small>
-              <strong id="accountCount">—</strong>
-            </section>
-            <section class="admin-stat">
-              <small>Configured farm fields</small>
-              <strong id="fieldCount">—</strong>
-            </section>
+          <div id="dashboardStatus" class="admin-dashboard-status"
+            data-state="loading">
+            <span id="dashboardStatusText">
+              Loading dashboard...
+            </span>
           </div>
 
-          <section
-            id="adminAccountsSection"
-            data-admin-section="accounts"
-            hidden
-          >
+          <section class="cooperative-stats">
+            <article class="cooperative-stat" data-attention-item>
+              <h3 class="cooperative-stat-label">Total farmers</h3>
+              <strong id="totalFarmers">0</strong>
+            </article>
+            <article class="cooperative-stat" data-attention-item>
+              <h3 class="cooperative-stat-label">Fields needing water</h3>
+              <strong id="fieldsNeedingWater">0</strong>
+            </article>
+            <article class="cooperative-stat" data-attention-item>
+              <h3 class="cooperative-stat-label">High temperature</h3>
+              <strong id="fieldsHighTemperature">0</strong>
+            </article>
+            <article class="cooperative-stat" data-attention-item>
+              <h3 class="cooperative-stat-label">Reports to verify</h3>
+              <strong id="reportsToVerify">0</strong>
+            </article>
+            <article class="cooperative-stat" data-attention-item>
+              <h3 class="cooperative-stat-label">Overdue harvests</h3>
+              <strong id="overdueHarvests">0</strong>
+            </article>
+          </section>
+
+          <section class="admin-dashboard-table-card">
+            <div class="admin-dashboard-table-heading">
+              <div>
+                <h2>Field conditions</h2>
+                <p class="sub">
+                  Latest sensor readings from cooperative fields.
+                </p>
+              </div>
+            </div>
+
+            <div class="admin-dashboard-table-scroll">
+              <table class="admin-dashboard-table"
+                id="fieldConditionsTable">
+                <thead>
+                  <tr>
+                    <th>
+                      <button type="button"
+                        data-sort-table="fields"
+                        data-sort-key="fieldName">
+                        Field
+                      </button>
+                    </th>
+                    <th>
+                      <button type="button"
+                        data-sort-table="fields"
+                        data-sort-key="farmer">
+                        Farmer
+                      </button>
+                    </th>
+                    <th>Crop</th>
+                    <th>Soil moisture</th>
+                    <th>Temperature</th>
+                    <th>
+                      <button type="button"
+                        data-sort-table="fields"
+                        data-sort-key="status">
+                        Status
+                      </button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="fieldConditionsBody">
+                  <tr>
+                    <td colspan="6">Loading field conditions...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="admin-table-pagination">
+              <p id="fieldPaginationSummary">
+                Showing 0–0 of 0 records
+              </p>
+              <label class="admin-page-size-control">
+                <span>Rows per page</span>
+                <select id="fieldRowsPerPage">
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                </select>
+              </label>
+              <nav id="fieldPagination"
+                class="admin-pagination-controls">
+              </nav>
+            </div>
+          </section>
+
+          <section class="admin-dashboard-table-card">
+            <div class="admin-dashboard-table-heading">
+              <div>
+                <h2>Upcoming harvests</h2>
+                <p class="sub">
+                  Monitor scheduled harvest dates.
+                </p>
+              </div>
+            </div>
+
+            <div class="admin-dashboard-table-scroll">
+              <table class="admin-dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Farmer</th>
+                    <th>Crop</th>
+                    <th>
+                      <button type="button"
+                        data-sort-table="harvests"
+                        data-sort-key="harvestDate">
+                        Harvest date
+                      </button>
+                    </th>
+                    <th>Days remaining</th>
+                  </tr>
+                </thead>
+                <tbody id="upcomingHarvestsBody">
+                  <tr>
+                    <td colspan="4">Loading upcoming harvests...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="admin-table-pagination">
+              <p id="harvestPaginationSummary">
+                Showing 0–0 of 0 records
+              </p>
+              <label class="admin-page-size-control">
+                <span>Rows per page</span>
+                <select id="harvestRowsPerPage">
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                  <option value="20">20</option>
+                </select>
+              </label>
+              <nav id="harvestPagination"
+                class="admin-pagination-controls">
+              </nav>
+            </div>
+          </section>
+        </section>
+
+        <!-- Registered accounts -->
+          <section id="adminAccountsSection" data-admin-section="accounts" hidden>
             <section class="admin-dashboard-table-card">
               <div class="admin-dashboard-table-heading">
                 <div>
@@ -469,39 +396,22 @@
                 </div>
 
                 <div class="admin-account-controls">
-                  <div
-                    class="admin-account-tabs"
-                    role="tablist"
-                    aria-label="Account status"
-                  >
-                    <button
-                      type="button"
-                      class="admin-account-tab"
-                      id="activeAccountsTab"
-                      role="tab"
-                      aria-selected="true"
-                    >
+                  <div class="admin-account-tabs" role="tablist"
+                    aria-label="Account status">
+                    <button type="button" class="admin-account-tab"
+                      id="activeAccountsTab" role="tab" aria-selected="true">
                       Active
                     </button>
-                    <button
-                      type="button"
-                      class="admin-account-tab"
-                      id="archiveBoxTab"
-                      role="tab"
-                      aria-selected="false"
-                    >
+                    <button type="button" class="admin-account-tab"
+                      id="archiveBoxTab" role="tab" aria-selected="false">
                       Archive
                     </button>
                   </div>
 
                   <div class="admin-account-data-controls">
-                    <input
-                      class="admin-search"
-                      type="search"
-                      id="userSearch"
-                      placeholder="Search accounts..."
-                      aria-label="Search registered accounts"
-                    />
+                    <input class="admin-search" type="search"
+                      id="userSearch" placeholder="Search accounts..."
+                      aria-label="Search registered accounts" />
                   </div>
                 </div>
               </div>
@@ -511,59 +421,36 @@
                   <thead>
                     <tr>
                       <th scope="col">
-                        <button
-                          type="button"
-                          class="admin-sort-button"
-                          data-account-sort="name"
-                          data-label="Name"
-                        >
-                          Name
-                        </button>
+                        <button type="button" class="admin-sort-button"
+                          data-account-sort="name" data-label="Name">Name</button>
                       </th>
                       <th scope="col">
-                        <button
-                          type="button"
-                          class="admin-sort-button"
-                          data-account-sort="email"
-                          data-label="Email"
-                        >
-                          Email
-                        </button>
+                        <button type="button" class="admin-sort-button"
+                          data-account-sort="email" data-label="Email">Email</button>
                       </th>
                       <th scope="col">
-                        <button
-                          type="button"
-                          class="admin-sort-button"
-                          data-account-sort="role"
-                          data-label="Role"
-                        >
-                          Role
-                        </button>
+                        <button type="button" class="admin-sort-button"
+                          data-account-sort="role" data-label="Role">Role</button>
                       </th>
                       <th scope="col">
-                        <button
-                          type="button"
-                          class="admin-sort-button"
+                        <button type="button" class="admin-sort-button"
                           data-account-sort="registered"
-                          data-label="Registered"
-                        >
-                          Registered
-                        </button>
+                          data-label="Registered">Registered</button>
                       </th>
                       <th>Status</th>
                       <th>Action</th>
                     </tr>
                   </thead>
                   <tbody id="usersTableBody">
-                    <tr>
-                      <td colspan="6">Loading accounts...</td>
-                    </tr>
+                    <tr><td colspan="6">Loading accounts...</td></tr>
                   </tbody>
                 </table>
               </div>
 
               <div class="admin-table-pagination">
-                <p id="accountPaginationSummary" aria-live="polite">Showing 0–0 of 0 accounts</p>
+                <p id="accountPaginationSummary" aria-live="polite">
+                  Showing 0–0 of 0 accounts
+                </p>
                 <label class="admin-page-size-control" for="accountPageSize">
                   <span>Rows per page</span>
                   <select id="accountPageSize" aria-label="Accounts per page">
@@ -574,8 +461,12 @@
                   </select>
                 </label>
                 <div class="admin-pagination-set">
-                  <nav class="admin-pagination" id="activeAccountsPagination" aria-label="Active accounts pages"></nav>
-                  <nav class="admin-pagination" id="archiveBoxPagination" aria-label="Archived accounts pages" hidden></nav>
+                  <nav class="admin-pagination"
+                    id="activeAccountsPagination"
+                    aria-label="Active accounts pages"></nav>
+                  <nav class="admin-pagination"
+                    id="archiveBoxPagination"
+                    aria-label="Archived accounts pages" hidden></nav>
                 </div>
               </div>
 
@@ -587,6 +478,7 @@
             </section>
           </section>
 
+          <!-- Farm fields -->
           <section id="adminFieldsSection" data-admin-section="fields" hidden>
             <section class="admin-dashboard-table-card">
               <div class="admin-dashboard-table-heading">
@@ -605,6 +497,14 @@
                     placeholder="Search fields..."
                     aria-label="Search farm fields"
                   />
+
+                  <button
+                    type="button"
+                    class="assignment-button"
+                    id="openFieldDrawer"
+                  >
+                    + Add Field
+                  </button>
                 </div>
               </div>
 
@@ -613,38 +513,22 @@
                   <thead>
                     <tr>
                       <th aria-sort="ascending">
-                        <button
-                          type="button"
-                          data-field-sort="name"
-                          data-label="Field"
-                        >
-                          Field ↑
-                        </button>
+                        <button type="button" data-field-sort="name"
+                          data-label="Field">Field ↑</button>
                       </th>
                       <th>
-                        <button
-                          type="button"
-                          data-field-sort="farmer"
-                          data-label="Assigned farmer"
-                        >
-                          Assigned farmer
-                        </button>
+                        <button type="button" data-field-sort="farmer"
+                          data-label="Assigned farmer">Assigned farmer</button>
                       </th>
                       <th>
-                        <button
-                          type="button"
-                          data-field-sort="moisture"
-                          data-label="Moisture alert below"
-                        >
+                        <button type="button" data-field-sort="moisture"
+                          data-label="Moisture alert below">
                           Moisture alert below
                         </button>
                       </th>
                       <th>
-                        <button
-                          type="button"
-                          data-field-sort="temperature"
-                          data-label="Temperature alert above"
-                        >
+                        <button type="button" data-field-sort="temperature"
+                          data-label="Temperature alert above">
                           Temperature alert above
                         </button>
                       </th>
@@ -652,15 +536,15 @@
                     </tr>
                   </thead>
                   <tbody id="fieldsTableBody">
-                    <tr>
-                      <td colspan="5">Loading farm fields...</td>
-                    </tr>
+                    <tr><td colspan="5">Loading farm fields...</td></tr>
                   </tbody>
                 </table>
               </div>
 
               <div class="admin-table-pagination admin-fields-controls">
-                <p id="fieldsPaginationSummary" aria-live="polite">Showing 0–0 of 0 fields</p>
+                <p id="fieldsPaginationSummary" aria-live="polite">
+                  Showing 0–0 of 0 fields
+                </p>
                 <label class="admin-page-size-control" for="fieldPageSize">
                   <span>Rows per page</span>
                   <select id="fieldPageSize" aria-label="Fields per page">
@@ -670,11 +554,8 @@
                     <option value="100">100</option>
                   </select>
                 </label>
-                <nav
-                  class="admin-pagination"
-                  id="fieldsPagination"
-                  aria-label="Farm field pages"
-                ></nav>
+                <nav class="admin-pagination" id="fieldsPagination"
+                  aria-label="Farm field pages"></nav>
               </div>
 
               <p class="admin-note">
@@ -684,88 +565,68 @@
             </section>
           </section>
 
-          <dialog class="admin-drawer" id="fieldDrawer" aria-labelledby="fieldDrawerTitle">
+          <!-- Add field drawer -->
+          <dialog class="admin-drawer" id="fieldDrawer"
+            aria-labelledby="fieldDrawerTitle">
             <div class="admin-drawer-header">
               <div>
                 <p class="admin-eyebrow">Farm fields</p>
                 <h2 id="fieldDrawerTitle">Add field</h2>
-                <p class="sub">Create a field and set its sensor alert thresholds.</p>
+                <p class="sub">
+                  Create a field and set its sensor alert thresholds.
+                </p>
               </div>
-              <button type="button" class="admin-icon-button" id="closeFieldDrawer" aria-label="Close add field panel">
-                <svg class="admin-icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              <button type="button" class="admin-icon-button"
+                id="closeFieldDrawer" aria-label="Close add field panel">
+                <svg class="admin-icon" aria-hidden="true">
+                  <use href="#icon-close"></use>
+                </svg>
               </button>
             </div>
+
             <form class="field-create-form" id="createFieldForm">
-                <label for="newFieldName">
-                  Field name
-                  <input
-                    id="newFieldName"
-                    name="name"
-                    type="text"
-                    maxlength="50"
-                    placeholder="Select a farmer to suggest a name"
-                    required
-                  />
-                  <small class="admin-note">
-                    Selecting a farmer suggests “Farmer Name Fields”; you can
-                    edit it.
-                  </small>
-                </label>
+              <label for="newFieldName">
+                Field name
+                <input id="newFieldName" name="name" type="text"
+                  maxlength="50"
+                  placeholder="Select a farmer to suggest a name" required />
+                <small class="admin-note">
+                  Selecting a farmer suggests “Farmer Name Fields”; you can
+                  edit it.
+                </small>
+              </label>
 
-                <label for="newFieldFarmer">
-                  Assign to farmer (optional)
-                  <select id="newFieldFarmer" name="user_id">
-                    <option value="">Leave unassigned</option>
-                  </select>
-                </label>
+              <label for="newFieldFarmer">
+                Assign to farmer (optional)
+                <select id="newFieldFarmer" name="user_id">
+                  <option value="">Leave unassigned</option>
+                </select>
+              </label>
 
-                <label for="newFieldMoisture">
-                  Moisture alert below (%)
-                  <input
-                    id="newFieldMoisture"
-                    name="moisture_min"
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="1"
-                    value="30"
-                    required
-                  />
-                </label>
+              <label for="newFieldMoisture">
+                Moisture alert below (%)
+                <input id="newFieldMoisture" name="moisture_min"
+                  type="number" min="0" max="100" step="1"
+                  value="30" required />
+              </label>
 
-                <label for="newFieldTemperature">
-                  Temperature alert above (°C)
-                  <input
-                    id="newFieldTemperature"
-                    name="temp_max"
-                    type="number"
-                    min="-128"
-                    max="127"
-                    step="1"
-                    value="34"
-                    required
-                  />
-                </label>
+              <label for="newFieldTemperature">
+                Temperature alert above (°C)
+                <input id="newFieldTemperature" name="temp_max"
+                  type="number" min="-128" max="127" step="1"
+                  value="34" required />
+              </label>
 
-                <button
-                  class="assignment-button"
-                  id="createFieldButton"
-                  type="submit"
-                >
-                  + Add field
-                </button>
+              <button class="assignment-button"
+                id="createFieldButton" type="submit">
+                + Add field
+              </button>
             </form>
           </dialog>
 
-          <!-- =====================================
-             CROP RECORDS VIEW
-        ====================================== -->
-
-          <section
-            id="adminCropRecordsSection"
-            data-admin-section="crops"
-            hidden
-          >
+          <!-- Crop records view -->
+          <section id="adminCropRecordsSection"
+            data-admin-section="crops" hidden>
             <header class="admin-dashboard-heading">
               <div>
                 <h1>Crop records</h1>
@@ -776,12 +637,8 @@
               </div>
             </header>
 
-            <p
-              class="admin-dashboard-status"
-              id="cropRecordsStatus"
-              role="status"
-              aria-live="polite"
-            >
+            <p class="admin-dashboard-status" id="cropRecordsStatus"
+              role="status" aria-live="polite">
               Loading crop records...
             </p>
 
@@ -797,11 +654,8 @@
                 <div class="admin-crop-filters">
                   <label class="admin-crop-filter">
                     <span>Search records</span>
-                    <input
-                      id="cropSearch"
-                      type="search"
-                      placeholder="Crop, farmer, or field"
-                    />
+                    <input id="cropSearch" type="search"
+                      placeholder="Crop, farmer, or field" />
                   </label>
 
                   <label class="admin-crop-filter">
@@ -820,51 +674,39 @@
                       <option value="Completed">Completed</option>
                     </select>
                   </label>
+                  <label class="admin-crop-filter">
+                    <span>Sort by planting date</span>
+                    <select id="cropSortOrder">
+                      <option value="newest" selected>Newest first</option>
+                      <option value="oldest">Oldest first</option>
+                      <option value="custom">Custom column sort</option>
+                    </select>
+                  </label>
                 </div>
-                <p class="admin-result-count" id="cropResultCount" aria-live="polite">0 results</p>
+
+                <p class="admin-result-count" id="cropResultCount"
+                  aria-live="polite">0 results</p>
               </div>
 
               <div class="admin-dashboard-table-scroll">
-                <table class="admin-dashboard-table" id="adminCropRecordsTable">
+                <table class="admin-dashboard-table"
+                  id="adminCropRecordsTable">
                   <thead>
                     <tr>
-                      <th>
-                        <button type="button" data-crop-sort="crop">
-                          Crop
-                        </button>
-                      </th>
-                      <th>
-                        <button type="button" data-crop-sort="fieldFarmer">
-                          Field (farmer)
-                        </button>
-                      </th>
-                      <th>
-                        <button type="button" data-crop-sort="plantingDate">
-                          Planting date
-                        </button>
-                      </th>
-                      <th>
-                        <button type="button" data-crop-sort="harvestDate">
-                          Planned harvest
-                        </button>
-                      </th>
-                      <th>
-                        <button type="button" data-crop-sort="harvestedKg">
-                          Harvested (kg)
-                        </button>
-                      </th>
-                      <th>
-                        <button type="button" data-crop-sort="status">
-                          Status
-                        </button>
-                      </th>
+                      <th><button type="button"
+                        data-crop-sort="crop">Crop</button></th>
+                      <th><button type="button"
+                        data-crop-sort="fieldFarmer">Field (farmer)</button></th>
+                      <th><button type="button"
+                        data-crop-sort="plantingDate">Planting date</button></th>
+                      <th><button type="button"
+                        data-crop-sort="harvestDate">Planned harvest</button></th>
+                      <th><button type="button"
+                        data-crop-sort="status">Status</button></th>
                     </tr>
                   </thead>
-
                   <tbody id="adminCropRecordsBody">
-                    <tr>
-                      <td colspan="6">Loading crop records...</td>
-                    </tr>
+                    <tr><td colspan="5">Loading crop records...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -882,24 +724,15 @@
                     <option value="100">100</option>
                   </select>
                 </label>
-                <nav
-                  class="admin-pagination-controls"
+                <nav class="admin-pagination-controls"
                   id="cropPagination"
-                  aria-label="Crop records pagination"
-                ></nav>
+                  aria-label="Crop records pagination"></nav>
               </div>
             </section>
           </section>
-
-          <!-- =====================================
-             FARM INPUT RECORDS VIEW
-        ====================================== -->
-
-          <section
-            id="adminFarmInputsSection"
-            data-admin-section="farmInputs"
-            hidden
-          >
+                    <!-- Farm input records view -->
+          <section id="adminFarmInputsSection"
+            data-admin-section="farmInputs" hidden>
             <header class="admin-dashboard-heading">
               <div>
                 <h1>Farm input records</h1>
@@ -910,25 +743,28 @@
               </div>
             </header>
 
-            <p
-              class="admin-dashboard-status"
-              id="farmInputsStatus"
-              role="status"
-              aria-live="polite"
-            >
+            <p class="admin-dashboard-status" id="farmInputsStatus"
+              role="status" aria-live="polite">
               Loading farm input records...
             </p>
 
             <section class="admin-dashboard-table-card">
-              <div class="admin-dashboard-table-heading">
+              <div class="admin-dashboard-table-heading admin-crop-toolbar">
                 <div>
                   <h2>Recorded farm inputs</h2>
                   <p class="sub">
-                    Only active records are displayed. Deleted records are
-                    excluded.
+                    Only active records are displayed. Deleted records are excluded.
                   </p>
                 </div>
-
+                <div class="admin-crop-filters">
+                  <label class="admin-crop-filter">
+                    <span>Sort by date</span>
+                    <select id="farmInputSortOrder">
+                      <option value="newest" selected>Newest first</option>
+                      <option value="oldest">Oldest first</option>
+                    </select>
+                  </label>
+                </div>
               </div>
 
               <div class="admin-dashboard-table-scroll">
@@ -936,9 +772,8 @@
                   <thead>
                     <tr>
                       <th>
-                        <button type="button" data-farm-input-sort="date">
-                          Date
-                        </button>
+                        <button type="button"
+                          data-farm-input-sort="date">Date</button>
                       </th>
                       <th>Type</th>
                       <th>Item</th>
@@ -946,7 +781,6 @@
                       <th>Amount</th>
                     </tr>
                   </thead>
-
                   <tbody id="farmInputsBody">
                     <tr>
                       <td colspan="5">Loading farm input records...</td>
@@ -968,28 +802,19 @@
                     <option value="100">100</option>
                   </select>
                 </label>
-                <nav
-                  class="admin-pagination-controls"
+                <nav class="admin-pagination-controls"
                   id="farmInputsPagination"
-                  aria-label="Farm input records pagination"
-                ></nav>
+                  aria-label="Farm input records pagination"></nav>
               </div>
             </section>
           </section>
 
-          <!-- =====================================
-             VERIFY HARVESTS VIEW
-        ====================================== -->
-
-          <section
-            id="adminHarvestsSection"
-            data-admin-section="harvests"
-            hidden
-          >
+          <!-- Verify harvests view -->
+          <section id="adminHarvestsSection"
+            data-admin-section="harvests" hidden>
             <header class="harvest-page-header">
               <div class="harvest-page-title">
                 <h1>Verify harvests</h1>
-
                 <p>
                   Review submitted harvest reports and manage completion
                   requests.
@@ -997,24 +822,17 @@
               </div>
             </header>
 
-            <p
-              id="harvestReviewStatus"
-              class="harvest-feedback"
-              role="status"
-              aria-live="polite"
-            ></p>
+            <p id="harvestReviewStatus" class="harvest-feedback"
+              role="status" aria-live="polite"></p>
 
-            <!-- Pending harvest reports -->
             <section class="admin-dashboard-table-card">
               <div class="admin-dashboard-table-heading">
                 <div>
                   <h2>Waiting for review</h2>
-
                   <p class="sub">
                     Harvest completion reports submitted by farmers.
                   </p>
                 </div>
-
                 <strong id="pendingHarvestCount"> 0 pending </strong>
               </div>
 
@@ -1023,12 +841,10 @@
               </div>
             </section>
 
-            <!-- Recently reviewed reports -->
             <section class="admin-dashboard-table-card">
               <div class="admin-dashboard-table-heading">
                 <div>
                   <h2>Recently reviewed</h2>
-
                   <p class="sub">
                     Reports that have already received an Admin decision.
                   </p>
@@ -1041,11 +857,9 @@
             </section>
           </section>
 
-          <!-- =====================================
-             REPORTS VIEW
-        ====================================== -->
-
-          <section id="adminReportsSection" data-admin-section="reports" hidden>
+          <!-- Reports view -->
+          <section id="adminReportsSection"
+            data-admin-section="reports" hidden>
             <header class="admin-dashboard-heading">
               <div>
                 <h1>Reports</h1>
@@ -1056,75 +870,246 @@
               </div>
             </header>
 
-            <p
-              id="adminReportsStatus"
+            <p id="adminReportsStatus"
               class="admin-dashboard-status"
-              role="status"
-              aria-live="polite"
-            >
+              role="status" aria-live="polite">
               Select a report and export format.
             </p>
 
             <section class="admin-dashboard-table-card">
-              <div class="admin-report-list" aria-label="Available reports">
+              <div class="admin-report-list"
+                aria-label="Available reports">
+
                 <article class="admin-report-row">
                   <div>
                     <h2>Crop production</h2>
-                    <p class="sub">Crop records across registered farmers and fields.</p>
+                    <p class="sub">
+                      Crop records across registered farmers and fields.
+                    </p>
                   </div>
                   <div class="admin-report-actions">
-                    <button type="button" class="admin-button-secondary" data-admin-report="crops" data-report-format="csv">Export CSV</button>
-                    <button type="button" class="admin-button-primary" data-admin-report="crops" data-report-format="xlsx">Export Excel</button>
+                    <button type="button"
+                      class="admin-button-secondary"
+                      data-admin-report="crops"
+                      data-report-format="csv">Export CSV</button>
+                    <button type="button"
+                      class="admin-button-primary"
+                      data-admin-report="crops"
+                      data-report-format="xlsx">Export Excel</button>
                   </div>
                 </article>
+
                 <article class="admin-report-row">
                   <div>
                     <h2>Farm inputs</h2>
-                    <p class="sub">Recorded seeds, fertilizers, and other farm inputs.</p>
+                    <p class="sub">
+                      Recorded seeds, fertilizers, and other farm inputs.
+                    </p>
                   </div>
                   <div class="admin-report-actions">
-                    <button type="button" class="admin-button-secondary" data-admin-report="inputs" data-report-format="csv">Export CSV</button>
-                    <button type="button" class="admin-button-primary" data-admin-report="inputs" data-report-format="xlsx">Export Excel</button>
+                    <button type="button"
+                      class="admin-button-secondary"
+                      data-admin-report="inputs"
+                      data-report-format="csv">Export CSV</button>
+                    <button type="button"
+                      class="admin-button-primary"
+                      data-admin-report="inputs"
+                      data-report-format="xlsx">Export Excel</button>
                   </div>
                 </article>
+
                 <article class="admin-report-row">
                   <div>
                     <h2>Sensor readings</h2>
-                    <p class="sub">Recorded soil moisture, temperature, and humidity readings.</p>
+                    <p class="sub">
+                      Recorded soil moisture, temperature, and humidity readings.
+                    </p>
                   </div>
                   <div class="admin-report-actions">
-                    <button type="button" class="admin-button-secondary" data-admin-report="readings" data-report-format="csv">Export CSV</button>
-                    <button type="button" class="admin-button-primary" data-admin-report="readings" data-report-format="xlsx">Export Excel</button>
+                    <button type="button"
+                      class="admin-button-secondary"
+                      data-admin-report="readings"
+                      data-report-format="csv">Export CSV</button>
+                    <button type="button"
+                      class="admin-button-primary"
+                      data-admin-report="readings"
+                      data-report-format="xlsx">Export Excel</button>
                   </div>
                 </article>
+
               </div>
             </section>
           </section>
-        </div>
       </main>
     </div>
 
-    <div class="modal-overlay" id="assignmentModal" aria-hidden="true" role="status" aria-live="polite">
-      <div
-        class="modal-box"
+    <!-- Assignment notification -->
+    <div class="modal-overlay" id="assignmentModal"
+      aria-hidden="true">
+      <div class="modal-box" role="dialog" aria-modal="true"
         aria-labelledby="modalTitle"
-        aria-describedby="modalMessage"
-      >
+        aria-describedby="modalMessage">
+
         <div class="modal-icon" id="modalIcon">✓</div>
+
         <div class="modal-copy">
           <h2 id="modalTitle">Assignment successful</h2>
           <p id="modalMessage"></p>
         </div>
-        <button class="admin-icon-button modal-close" id="modalOkay" type="button" aria-label="Dismiss notification">
-          <svg class="admin-icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+
+        <button class="admin-icon-button modal-close"
+          id="modalOkay" type="button"
+          aria-label="Dismiss notification">
+          <svg class="admin-icon" aria-hidden="true">
+            <use href="#icon-close"></use>
+          </svg>
         </button>
       </div>
     </div>
 
-    <!-- =====================================
-       LOGOUT CONFIRMATION DIALOG
-  ====================================== -->
+    <!-- Profile Settings Dialog -->
 
+<dialog id="profileDialog" class="profile-dialog" aria-labelledby="profileTitle">
+  <header class="profile-dialog-header">
+    <div>
+      <h2 id="profileTitle">My profile</h2>
+      <p>Manage your contact information and account details.</p>
+    </div>
+
+    <button
+      id="closeProfileDialog"
+      class="profile-close"
+      type="button"
+      aria-label="Close profile"
+    >×</button>
+  </header>
+
+  <div
+    id="profileStatus"
+    class="profile-status"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+  <div
+    id="profileToast"
+    class="profile-toast"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    <span class="profile-toast-content">
+      <strong id="profileToastTitle">Changes saved</strong>
+      <span id="profileToastMessage">Your information has been saved.</span>
+    </span>
+
+    <button
+      id="closeProfileToast"
+      class="profile-toast-close"
+      type="button"
+      aria-label="Dismiss notification"
+    >×</button>
+  </div>
+
+  <div class="profile-content">
+    <section class="profile-section" aria-labelledby="profileAccountHeading">
+      <div class="profile-section-heading">
+        <div>
+          <h3 id="profileAccountHeading">Account information</h3>
+          <p>Your registered account details</p>
+        </div>
+      </div>
+
+      <div class="profile-identity">
+        <div class="profile-identity-info">
+          <strong id="profileIdentityName">Loading profile...</strong>
+          <span id="profileIdentityEmail"></span>
+        </div>
+
+        <span id="profileIdentityRole" class="profile-role-badge">Admin</span>
+      </div>
+
+      <div class="profile-account-details">
+        <div class="profile-detail-row">
+          <span>Full name</span>
+          <strong id="profileName">—</strong>
+        </div>
+
+        <div class="profile-detail-row">
+          <span>Email address</span>
+          <strong id="profileEmail">—</strong>
+        </div>
+
+        <div class="profile-detail-row">
+          <span>Account role</span>
+          <strong id="profileRole">Admin</strong>
+        </div>
+      </div>
+
+      <p class="profile-protected-note">
+        Your name, email, and role are managed by the cooperative and cannot
+        be edited here.
+      </p>
+    </section>
+
+    <hr class="profile-divider">
+
+    <section class="profile-section" aria-labelledby="profileContactHeading">
+      <div class="profile-section-heading">
+        <div>
+          <h3 id="profileContactHeading">Contact information</h3>
+          <p>Update your personal contact details</p>
+        </div>
+      </div>
+
+      <form id="profileContactForm" class="profile-form" novalidate>
+        <div class="profile-field">
+          <label for="profilePhone">Phone number</label>
+
+          <div class="profile-input-wrapper">
+            <input
+              id="profilePhone"
+              name="phone"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel"
+              placeholder="09XX XXX XXXX"
+              maxlength="13"
+              aria-describedby="phoneError"
+            >
+          </div>
+
+          <small
+            id="phoneError"
+            class="profile-field-error"
+            hidden
+          ></small>
+        </div>
+
+        <div class="profile-field">
+          <label for="profileAddress">Address</label>
+
+          <div class="profile-input-wrapper">
+            <textarea
+              id="profileAddress"
+              name="address"
+              rows="3"
+              autocomplete="street-address"
+              placeholder="Enter your complete address"
+            ></textarea>
+          </div>
+        </div>
+
+        <button id="saveProfileContact" type="submit">
+          Save contact information
+        </button>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+    <!-- Logout confirmation -->
     <dialog class="logout-dialog" id="logoutDialog">
       <h2>Log out of CropTrack?</h2>
 
@@ -1140,5 +1125,44 @@
         </button>
       </div>
     </dialog>
+
+    <script>
+      /* Assignment modal: never hide it while focus is still inside it.
+         Moves focus back to whatever opened it, and keeps `inert` in sync
+         with aria-hidden so a closed modal cannot take focus. */
+      (() => {
+        const modal = document.getElementById("assignmentModal");
+        if (!modal) return;
+
+        let opener = null;
+        const nativeSetAttribute = modal.setAttribute.bind(modal);
+
+        modal.setAttribute = (name, value) => {
+          if (name === "aria-hidden") {
+            const hiding = String(value) === "true";
+
+            if (hiding && modal.contains(document.activeElement)) {
+              document.activeElement.blur();
+              if (opener && opener.isConnected) {
+                opener.focus({ preventScroll: true });
+              }
+            }
+
+            if (!hiding) {
+              opener = document.activeElement;
+              modal.inert = false;
+            }
+
+            nativeSetAttribute(name, value);
+
+            if (hiding) modal.inert = true;
+            return;
+          }
+
+          nativeSetAttribute(name, value);
+        };
+      })();
+    </script>
+
   </body>
 </html>
