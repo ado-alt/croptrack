@@ -2,9 +2,15 @@ import { validateSensorReading } from "./validation.ts";
 import { createClient } from "@supabase/supabase-js";
 import { mapSensorRpcResult, type SensorRpcRow } from "./rpc-result.ts";
 
-const SUPABASE_URL = Deno.env.get("CROPTRACK_SUPABASE_URL") ?? "";
+const SUPABASE_URL =
+  Deno.env.get("CROPTRACK_SUPABASE_URL") ??
+  Deno.env.get("SUPABASE_URL") ??
+  "";
 
-const SUPABASE_SECRET_KEYS = Deno.env.get("CROPTRACK_SECRET_KEYS") ?? "";
+const SUPABASE_SECRET_KEYS =
+  Deno.env.get("CROPTRACK_SECRET_KEYS") ??
+  Deno.env.get("SUPABASE_SECRET_KEYS") ??
+  "";
 
 const SENSOR_KEY = Deno.env.get("SENSOR_KEY") ?? "";
 
