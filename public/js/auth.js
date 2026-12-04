@@ -1,5 +1,5 @@
 
-import { supabase } from './supabase.js';
+import { supabase } from '/supabase.js';
 
 const TERMS_VERSION = '1.0';
 const PRIVACY_VERSION = '1.0';
