@@ -242,31 +242,32 @@ authForms.forEach(authForm => {
                 // Record policy acceptance in signup metadata
                 const acceptedAt = new Date().toISOString();
 
-                const { error } = await supabase.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        data: {
-                            name: fullName,
-                            terms_accepted: true,
-                            terms_version: TERMS_VERSION,
-                            privacy_version: PRIVACY_VERSION,
-                            policies_accepted_at: acceptedAt
-                        }
-                    }
-                });
+const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+        emailRedirectTo: 'https://croptrack-ten.vercel.app/login.html',
+        data: {
+            name: fullName,
+            terms_accepted: true,
+            terms_version: TERMS_VERSION,
+            privacy_version: PRIVACY_VERSION,
+            policies_accepted_at: acceptedAt
+        }
+    }
+});
 
-                if (error) {
-                    throw error;
-                }
+if (error) {
+    throw error;
+}
 
-                authForm.reset();
+authForm.reset();
 
-                showMessage(
-                    authForm,
-                    'Account created successfully. Please check your email if verification is required.',
-                    true
-                );
+showMessage(
+    authForm,
+    'Account created successfully. Please check your email if verification is required.',
+    true
+);
 
             } else {
                 // Login
