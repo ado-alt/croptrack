@@ -33,4 +33,10 @@ Thumbs.db
 *.tmp
 /deployment-backup-*/
 # Local Docker environment secrets
-/rack/env/docker.env
+
+/supabase/.temp/
+/supabase/.branches/
+supabase/functions/.env
+
+/supabase/.temp/
+/supabase/.branches/
