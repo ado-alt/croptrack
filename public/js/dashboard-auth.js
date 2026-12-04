@@ -1,5 +1,5 @@
 
-import { supabase } from '/supabase.js';
+import { supabase } from './supabase.js';
 import { setDashboardContext } from './dashboard-context.js';
 
 // The login page is the destination for missing sessions or invalid roles.

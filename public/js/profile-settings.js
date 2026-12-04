@@ -1,5 +1,5 @@
 
-import { supabase } from '/supabase.js';
+import { supabase } from './supabase.js';
 
 const dialog = document.getElementById('profileDialog');
 const openButtons = document.querySelectorAll('.profile-open-button');

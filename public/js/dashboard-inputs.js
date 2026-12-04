@@ -1,12 +1,12 @@
 
-import { supabase } from '/supabase.js';
+import { supabase } from './supabase.js';
 
 import {
     getDashboardContext,
     applyFieldVisibilityScope
 } from './dashboard-context.js';
 
-import { createRecordActions } from '/record-actions.js?v=farm-input-amount-units-1';
+import { createRecordActions } from './record-actions.js?v=farm-input-amount-units-1';
 
 import {
     buildFarmInputEditPayload

@@ -1,5 +1,5 @@
 
-import { supabase } from "/js/supabase.js";
+import { supabase } from "./supabase.js";
 import { buildCsv } from "../mjs/admin-reports-core.mjs";
 
 const PAGE_SIZE = 1000;
