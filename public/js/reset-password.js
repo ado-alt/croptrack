@@ -1,5 +1,5 @@
 
-import { supabase } from './supabase.js';
+import { supabase } from '/supabase.js';
 
 const RECOVERY_SESSION_KEY =
     'croptrack.password-recovery-started-at';

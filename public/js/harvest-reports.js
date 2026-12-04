@@ -1,6 +1,6 @@
-import { supabase } from './supabase.js';
+import { supabase } from '/supabase.js';
 
-import { getDashboardContext } from './dashboard-context.js';
+import { getDashboardContext } from '/dashboard-context.js';
 
 import {
     getManilaDateKey,
