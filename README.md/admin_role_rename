@@ -1,0 +1,12 @@
+CropTrack Admin Role Rename
+===========================
+
+The elevated CropTrack role has been renamed from `officer` to `admin`. New public signups remain `farmer`; public signup does not grant Admin permissions.
+
+The shared dashboard accepts `farmer` and `admin`. Admin accounts see the Management link, use the Management page, and can export system-wide reports. Farmer accounts continue to see only their assigned data and retain their crop and farm-input entry controls.
+
+The `officer-delete-farmer` Edge Function route is intentionally retained as an existing API endpoint for compatibility. Its authorization now verifies `profiles.role = 'admin'` before it can delete a farmer account.
+
+A timestamped migration is included under `supabase/migrations/`. It renames the role constraint and helper function while preserving attached RLS policy dependencies, and supports both the live `private.is_officer()` helper and the `public.is_officer()` helper in the source schema.
+
+Run tests from the project root with `npm test`.
