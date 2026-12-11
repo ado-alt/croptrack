@@ -712,6 +712,20 @@ async function saveNewCrop() {
         return;
     }
 
+    // One active crop per field: block adding while the field still has one.
+    const activeCropInField = visibleCropRecords.find(
+        (crop) =>
+            crop.field_id === fieldId &&
+            crop.status === 'active'
+    );
+
+    if (activeCropInField) {
+        alert(
+            `This field already has an active crop (${formatCropName(activeCropInField.crop_type)}). Harvest or remove it before adding a new crop.`
+        );
+        return;
+    }
+
     // Applies the same strict validation used when editing a saved crop.
     let cropPayload;
 
