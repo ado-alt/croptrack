@@ -43,6 +43,10 @@ let cropSort = { key: null, direction: 'asc' }; // key null = original order
 let sensorRealtimeChannel = null;
 let sensorRealtimeTimer = null;
 let lastSensorRefreshAt = 0;
+
+// A reading older than this counts as "sensor not reading" (keep equal to dashboard-sensors.js).
+const SENSOR_TIMEOUT_MS = 5 * 60 * 1000;
+
 let hasLoadedDashboardOnce = false; // the first load is handled by the harvest module itself
 let cropRealtimeChannel = null;
 let cropRealtimeRefreshTimer = null;
@@ -523,7 +527,11 @@ async function getLatestReading(fieldId) {
 
     if (error) throw error;
 
-    return data;
+    if (!data) return null;
+
+    const ageMs = Date.now() - new Date(data.read_at).getTime();
+
+    return ageMs <= SENSOR_TIMEOUT_MS ? data : null;
 }
 
 // Loads permitted active crop records and initializes their pagination.
@@ -1188,3 +1196,11 @@ document.addEventListener('visibilitychange', () => {
 
 // Loads the dashboard data when this module starts.
 loadDashboardData();
+
+// Recheck every 60 seconds so old readings turn to "—" without a reload.
+window.setInterval(() => {
+    if (document.visibilityState !== 'visible') return;
+    if (cropForm?.dataset.saving === 'true') return;
+
+    void loadDashboardData();
+}, 60000);
