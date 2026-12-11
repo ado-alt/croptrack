@@ -896,6 +896,19 @@ function getSoilPhStatus(value) {
     return 'Alkaline soil';
 }
 
+/* A reading older than this counts as "sensor not reading" */
+
+const SENSOR_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+
+function isFreshReading(reading) {
+    if (!reading) return false;
+
+    const readAt = new Date(reading.read_at).getTime();
+
+    return Number.isFinite(readAt) &&
+        Date.now() - readAt <= SENSOR_TIMEOUT_MS;
+}
+
 /* Update existing dashboard summary values */
 
 function updateSensorSummary(fields, fieldReadings) {
@@ -905,7 +918,7 @@ function updateSensorSummary(fields, fieldReadings) {
     const soilPhValues = [];
 
     fieldReadings.forEach(({ reading }) => {
-        if (!reading) return;
+        if (!isFreshReading(reading)) return;
 
         const moisture = toNumber(reading.moisture);
         const temperature = toNumber(reading.temperature);
@@ -939,7 +952,7 @@ function updateSensorSummary(fields, fieldReadings) {
     const averageSoilPh = average(soilPhValues);
 
     const onlineCount = fieldReadings.filter(
-        (item) => item.reading !== null
+        (item) => isFreshReading(item.reading)
     ).length;
 
     setLiveValue('field-count', fields.length);
