@@ -1,4 +1,3 @@
-
 import { supabase } from "../js/supabase.js";
 import { attachPullToRefresh } from "../js/pull-to-refresh.js";
 import {
@@ -17,6 +16,7 @@ import { buildCropRecords } from "../mjs/admin-crop-records.mjs";
 // Dashboard configuration.
 const PAGE_SIZE_OPTIONS = [10, 15, 20];
 const REFRESH_INTERVAL = 60000;
+const READING_MAX_AGE_MS = 10 * 60 * 1000; // readings older than this count as "no reading"
 
 // Dashboard elements.
 const elements = {
@@ -285,6 +285,15 @@ function isValidSensorValue(value) {
     value !== "" &&
     Number.isFinite(Number(value))
   );
+}
+
+// Determines whether a sensor reading is recent enough to display.
+function isReadingFresh(reading) {
+  if (!reading?.read_at) return false;
+
+  const readAt = new Date(reading.read_at).getTime();
+
+  return Number.isFinite(readAt) && Date.now() - readAt <= READING_MAX_AGE_MS;
 }
 
 // Determines a field condition using its configured thresholds.
@@ -563,10 +572,11 @@ async function loadCooperativeData() {
 
   // Retrieves the latest actual sensor reading for each field.
   const latestReadings = await Promise.all(
-    state.fields.map(async (field) => ({
-      field,
-      reading: await loadLatestAdminFieldReading(field.id),
-    })),
+    state.fields.map(async (field) => {
+      const latest = await loadLatestAdminFieldReading(field.id);
+
+      return { field, reading: isReadingFresh(latest) ? latest : null };
+    }),
   );
 
   state.fieldsDisplay = latestReadings.map(({ field, reading }) => {
