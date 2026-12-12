@@ -551,6 +551,23 @@ a.st:focus-visible {
   color: #69736c;
 }
 
+.admin-status-badge.is-no-reading {
+  background: #e6ebe7;
+  border: 1px solid #b8c4bb;
+  color: #2f3b34;
+  font-weight: 600;
+}
+
+.admin-status-badge.is-no-reading::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.45em;
+  border: 1.5px solid #5b6b61;
+  border-radius: 50%;
+}
+
 /* Pagination */
 
 .admin-table-pagination {
