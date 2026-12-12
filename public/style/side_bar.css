@@ -182,67 +182,9 @@
 
 /* Responsive sidebar behavior. Desktop keeps the expanding grid sidebar. */
 @media (max-width: 860px) {
-  /* On tablet/mobile, the sidebar becomes an overlay drawer instead of
-     taking width away from the dashboard content. */
-  #dashboardApp,
-  #appShell,
-  #dashboardApp.sidebar-open,
-  #appShell.sidebar-open {
-    --sidebar-width: min(84vw, 290px);
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
   #dashboardApp > main,
   #appShell > main {
-    grid-column: 1 !important;
     padding: 22px 18px;
-  }
-
-  #dashboardSidebar,
-  #appSidebar {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    z-index: 1000;
-    width: min(84vw, 290px);
-    min-width: 0;
-    min-height: 100vh;
-    height: 100vh;
-    height: 100dvh;
-    padding: 18px 12px !important;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background: var(--side-bg, var(--dk));
-    box-shadow: 14px 0 36px rgb(0 0 0 / 16%);
-    transform: translateX(-105%);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      transform 240ms cubic-bezier(0.22, 0.7, 0.25, 1),
-      opacity 180ms ease,
-      visibility 0s linear 240ms;
-  }
-
-  #dashboardApp.sidebar-open #dashboardSidebar,
-  #appShell.sidebar-open #appSidebar {
-    transform: translateX(0);
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      transform 240ms cubic-bezier(0.22, 0.7, 0.25, 1),
-      opacity 180ms ease,
-      visibility 0s;
-  }
-
-  /* Keep the close toggle visible outside the open drawer. */
-  #dashboardApp.sidebar-open .tb #sidebarToggle,
-  #appShell.sidebar-open .tb #sidebarToggle {
-    position: fixed !important;
-    top: 12px !important;
-    left: calc(min(84vw, 290px) + 12px) !important;
-    z-index: 1200;
   }
 
   #dashboardSidebar,
@@ -274,14 +216,7 @@
 
   #dashboardSidebar,
   #appSidebar {
-    width: min(86vw, 280px);
-    padding: 16px 9px !important;
     font-size: 12px;
-  }
-
-  #dashboardApp.sidebar-open .tb #sidebarToggle,
-  #appShell.sidebar-open .tb #sidebarToggle {
-    left: calc(min(86vw, 280px) + 10px) !important;
   }
 
   #dashboardSidebar > a,
@@ -310,16 +245,6 @@
   display: none !important;
 }
 
-/* Reduced motion accessibility. */
-@media (prefers-reduced-motion: reduce) {
-  #dashboardApp,
-  #appShell,
-  #dashboardSidebar,
-  #appSidebar {
-    transition: none !important;
-  }
-}
-
 /* Fade the sidebar in when restoring its saved open state */
 #dashboardApp #dashboardSidebar.sidebar-refresh-fade,
 #appShell #appSidebar.sidebar-refresh-fade {
@@ -342,86 +267,9 @@
     animation: none !important;
   }
 }
-/* =========================================
-   CROPTRACK MOBILE SIDEBAR FIX
-========================================= */
-
-@media (max-width: 768px) {
-
-  html,
-  body {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: hidden;
-  }
-
-  .app {
-    width: 100%;
-    min-width: 0;
-    overflow: visible;
-  }
-
-  /* Mobile sidebar */
-  #dashboardSidebar,
-  .side {
-    position: fixed !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
-
-    width: min(285px, 85vw) !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    max-height: 100dvh;
-
-    box-sizing: border-box;
-    overflow-x: hidden;
-    overflow-y: auto;
-
-    z-index: 1001;
-
-    border-radius: 0;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  /* Main dashboard */
-  .app main,
-  .app .main,
-  .app .content {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    margin-left: 0;
-    box-sizing: border-box;
-  }
-
-  /* Prevent sidebar content from overflowing */
-  #dashboardSidebar .logo,
-  #dashboardSidebar .side-label,
-  #dashboardSidebar a,
-  #dashboardSidebar button {
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  /* Prevent horizontal scrolling */
-  img,
-  table {
-    max-width: 100%;
-  }
-}
-
-/* Small phones */
-@media (max-width: 380px) {
-  #dashboardSidebar,
-  .side {
-    width: 85vw !important;
-  }
-}
 
 /* =========================================
-   CROPTRACK FINAL MOBILE DRAWER FIX
+   MOBILE SIDEBAR (drawer)
 ========================================= */
 
 .croptrack-sidebar-backdrop {
@@ -446,8 +294,60 @@
   display: none !important;
 }
 
-@media (max-width: 860px) {
+/* Small screens: keep long content from overflowing. */
+@media (max-width: 768px) {
+  .app {
+    width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
 
+  /* Sidebars that are not #dashboardSidebar / #appSidebar. */
+  .side {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+
+    width: min(285px, 85vw) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh;
+
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    z-index: 1001;
+
+    border-radius: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app main,
+  .app .main,
+  .app .content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    box-sizing: border-box;
+  }
+
+  img,
+  table {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .side {
+    width: 85vw !important;
+  }
+}
+
+@media (max-width: 860px) {
   html,
   body {
     width: 100%;
@@ -554,27 +454,15 @@
     left: calc(min(285px, 85vw) - 54px) !important;
     right: auto !important;
 
-    width: 42px;
-    height: 42px;
-
     z-index: 1003;
 
-    display: grid;
-    place-items: center;
-
-    background: var(--dk);
-    color: #fff;
-
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-
-    cursor: pointer;
   }
 
   /* Prevent drawer content from overflowing. */
   #dashboardSidebar .logo,
   #dashboardSidebar .side-label,
-  #dashboardSidebar > a,
+  #dashboardSidebar a,
   #dashboardSidebar button {
     max-width: 100%;
     box-sizing: border-box;
@@ -584,6 +472,21 @@
   body.croptrack-drawer-active {
     overflow: hidden !important;
     overscroll-behavior: none;
+  }
+
+  /* Hamburger on pages where it is a direct child of the app. */
+  #dashboardApp.sidebar-open #sidebarToggle,
+  #appShell.sidebar-open #sidebarToggle {
+    position: fixed !important;
+    top: 12px !important;
+    left: calc(min(285px, 85vw) - 54px) !important;
+    right: auto !important;
+    z-index: 1003 !important;
+    pointer-events: auto !important;
+  }
+
+  .croptrack-nav-tooltip {
+    display: none !important;
   }
 }
 
@@ -602,148 +505,7 @@
 }
 
 /* =========================================
-   CROPTRACK DESKTOP COLLAPSED SIDEBAR
-========================================= */
-
-@media (min-width: 861px) {
-
-  /* Closed sidebar becomes an icon rail. */
-  #dashboardApp:not(.sidebar-open),
-  #appShell:not(.sidebar-open) {
-    --sidebar-width: 72px;
-
-    grid-template-columns: 72px minmax(0, 1fr) !important;
-  }
-
-  /* Keep the sidebar visible when collapsed. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar,
-  #appShell:not(.sidebar-open) #appSidebar {
-    width: 72px !important;
-    min-width: 72px !important;
-
-    padding: 20px 8px !important;
-
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-
-    overflow-x: hidden;
-    overflow-y: auto;
-
-    transition:
-      opacity 180ms ease,
-      padding 220ms ease,
-      visibility 0s;
-  }
-
-  /* Hide navigation labels only while the sidebar is collapsed. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .side-label,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .wk,
-  #appShell:not(.sidebar-open) #appSidebar .side-label,
-  #appShell:not(.sidebar-open) #appSidebar .wk {
-    display: none !important;
-  }
-
-  /* Center the CropTrack logo icon. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .logo,
-  #appShell:not(.sidebar-open) #appSidebar .logo {
-    justify-content: center;
-    gap: 0;
-  }
-
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .mk,
-  #appShell:not(.sidebar-open) #appSidebar .mk {
-    margin: 0 auto;
-  }
-
-  /* Center all navigation icons. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
-  #appShell:not(.sidebar-open) #appSidebar > a,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
-  #appShell:not(.sidebar-open) #appSidebar > button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-    min-width: 0;
-
-    padding: 12px 0 !important;
-    margin: 0;
-
-    gap: 0;
-    box-sizing: border-box;
-  }
-
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a .i,
-  #appShell:not(.sidebar-open) #appSidebar > a .i,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button svg,
-  #appShell:not(.sidebar-open) #appSidebar > button svg {
-    flex: none;
-    margin: 0;
-  }
-
-  /* Hide the sensor network card when collapsed. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .net,
-  #appShell:not(.sidebar-open) #appSidebar .net {
-    display: none !important;
-  }
-
-  /* =========================================
-     PROFILE BUTTON FONT FIX
-  ========================================= */
-
-  #dashboardSidebar .profile-open-button,
-  #appSidebar .profile-open-button {
-    font-family: inherit !important;
-    font-size: inherit !important;
-    font-weight: inherit !important;
-    line-height: inherit !important;
-
-    color: inherit;
-    text-align: left;
-
-    cursor: pointer;
-  }
-
-  #dashboardSidebar .profile-open-button > span,
-  #appSidebar .profile-open-button > span {
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-  }
-
-  /* Expanded profile button matches navigation links. */
-  #dashboardApp.sidebar-open #dashboardSidebar .profile-open-button,
-  #appShell.sidebar-open #appSidebar .profile-open-button {
-    justify-content: flex-start;
-    gap: 10px;
-    width: 100%;
-  }
-
-  /* Collapsed profile button matches other icons. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .profile-open-button,
-  #appShell:not(.sidebar-open) #appSidebar .profile-open-button {
-    justify-content: center;
-    padding: 12px 0 !important;
-  }
-}
-
-/* Smooth desktop transitions. */
-@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
-  #dashboardSidebar > a,
-  #dashboardSidebar > button,
-  #appSidebar > a,
-  #appSidebar > button {
-    transition:
-      padding 200ms ease,
-      background-color 160ms ease;
-  }
-}
-
-/* =========================================
-   CROPTRACK DESKTOP SIDEBAR - FINAL FIX
+   DESKTOP SIDEBAR (collapsed icon rail / expanded 220px)
 ========================================= */
 
 @media (min-width: 861px) {
@@ -769,6 +531,11 @@
 
     overflow-x: hidden;
     overflow-y: auto;
+
+    transition:
+      opacity 180ms ease,
+      padding 220ms ease,
+      visibility 0s;
   }
 
   /* EXPANDED: 220px navigation */
@@ -807,34 +574,59 @@
     display: block;
   }
 
-  /* Center logo when collapsed. */
+  /* Center the CropTrack logo icon when collapsed. */
   #dashboardApp:not(.sidebar-open) #dashboardSidebar .logo,
   #appShell:not(.sidebar-open) #appSidebar .logo {
     justify-content: center;
     gap: 0;
   }
 
-  /* Center navigation icons. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
-  #appShell:not(.sidebar-open) #appSidebar > a,
-  #appShell:not(.sidebar-open) #appSidebar > button {
-    justify-content: center;
-    gap: 0;
-    padding: 12px 0 !important;
-    width: 100%;
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .mk,
+  #appShell:not(.sidebar-open) #appSidebar .mk {
+    margin: 0 auto;
   }
 
-  /* Hide status card when collapsed. */
+  /* Center all navigation icons when collapsed. */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
+  #appShell:not(.sidebar-open) #appSidebar > a,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
+  #appShell:not(.sidebar-open) #appSidebar > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 0 !important;
+    margin: 0;
+
+    gap: 0;
+    box-sizing: border-box;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a:hover,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button:hover,
+  #appShell:not(.sidebar-open) #appSidebar > a:hover,
+  #appShell:not(.sidebar-open) #appSidebar > button:hover {
+    background: rgba(255, 255, 255, .10);
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a .i,
+  #appShell:not(.sidebar-open) #appSidebar > a .i,
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button svg,
+  #appShell:not(.sidebar-open) #appSidebar > button svg {
+    flex: none;
+    margin: 0;
+  }
+
+  /* Hide the sensor network card when collapsed. */
   #dashboardApp:not(.sidebar-open) #dashboardSidebar .net,
   #appShell:not(.sidebar-open) #appSidebar .net {
     display: none !important;
   }
 
-  /* =========================================
-     PROFILE NAVIGATION FONT FIX
-  ========================================= */
-
+  /* Profile button looks like the other navigation items. */
   #dashboardSidebar .profile-open-button,
   #appSidebar .profile-open-button {
     font-family: inherit !important;
@@ -843,6 +635,11 @@
     line-height: 1.5 !important;
     letter-spacing: normal !important;
     text-transform: none !important;
+
+    color: inherit;
+    text-align: left;
+
+    cursor: pointer;
   }
 
   #dashboardSidebar .profile-open-button > span,
@@ -854,43 +651,30 @@
   #appShell.sidebar-open #appSidebar .profile-open-button {
     justify-content: flex-start;
     gap: 10px;
+    width: 100%;
+  }
+
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .profile-open-button,
+  #appShell:not(.sidebar-open) #appSidebar .profile-open-button {
+    justify-content: center;
+    padding: 12px 0 !important;
   }
 }
 
-/* Smooth transition */
+/* Smooth desktop transitions. */
 @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  #dashboardSidebar > a,
+  #dashboardSidebar > button,
+  #appSidebar > a,
+  #appSidebar > button {
+    transition:
+      padding 200ms ease,
+      background-color 160ms ease;
+  }
+
   #dashboardApp,
   #appShell {
     transition: grid-template-columns 250ms ease;
-  }
-}
-
-@media (min-width: 861px) {
-
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button,
-  #appShell:not(.sidebar-open) #appSidebar > a,
-  #appShell:not(.sidebar-open) #appSidebar > button {
-    justify-content: center;
-  }
-
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > a:hover,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar > button:hover,
-  #appShell:not(.sidebar-open) #appSidebar > a:hover,
-  #appShell:not(.sidebar-open) #appSidebar > button:hover {
-    background: rgba(255, 255, 255, .10);
-  }
-}
-
-@media (max-width: 860px) {
-  #dashboardApp.sidebar-open #sidebarToggle,
-  #appShell.sidebar-open #sidebarToggle {
-    position: fixed !important;
-    top: 12px !important;
-    left: calc(min(285px, 85vw) - 54px) !important;
-    right: auto !important;
-    z-index: 1003 !important;
-    pointer-events: auto !important;
   }
 }
 
@@ -937,12 +721,6 @@
   transform: translateY(-50%) translateX(0);
 }
 
-@media (max-width: 860px) {
-  .croptrack-nav-tooltip {
-    display: none !important;
-  }
-}
-
 /* Admin dashboard sidebar control. */
 #dashboardApp > #sidebarToggle {
   position: fixed;
@@ -977,28 +755,11 @@
 }
 
 @media (min-width: 861px) {
-  #dashboardApp:not(.sidebar-open) > #sidebarToggle {
-    left: 15px;
-  }
-
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
-    visibility: hidden;
-  }
-
   #dashboardApp.sidebar-open > #sidebarToggle {
     left: 166px;
   }
 }
 
-@media (max-width: 860px) {
-  #dashboardApp:not(.sidebar-open) > #sidebarToggle {
-    left: 12px;
-  }
-
-  #dashboardApp.sidebar-open > #sidebarToggle {
-    left: calc(min(285px, 85vw) - 54px);
-  }
-}
 /* Admin sidebar: show navigation labels by default */
 .side {
   width: 260px;
@@ -1046,13 +807,6 @@
     padding: 12px 14px;
 }
 
-#dashboardSidebar .logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
 #dashboardSidebar .logo .mk {
     display: grid !important;
     flex: 0 0 42px;
@@ -1070,38 +824,14 @@
     height: 23px;
 }
 
-/* Keep the brand icon visible when sidebar is collapsed */
-#dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
-    justify-content: center;
-    padding-inline: 8px;
-}
-
-#dashboardApp:not(.sidebar-open) #dashboardSidebar .logo {
-    justify-content: center;
-}
-
-#dashboardApp:not(.sidebar-open) #dashboardSidebar .logo .mk {
-    display: grid !important;
-}
-
-#dashboardApp:not(.sidebar-open) #dashboardSidebar .logo .side-label {
-    display: none !important;
-}
-
 /* =========================================
-   CROPT RACK SIDEBAR - FINAL POSITION FIX
+   DESKTOP COLLAPSED RAIL - POSITIONS
 ========================================= */
 
 @media (min-width: 861px) {
 
-  /* Keep the collapsed sidebar as a fixed icon rail. */
-  #dashboardApp:not(.sidebar-open) {
-    grid-template-columns: 72px minmax(0, 1fr) !important;
-  }
-
+  /* Collapsed rail layout: room at the top for the hamburger. */
   #dashboardApp:not(.sidebar-open) #dashboardSidebar {
-    width: 72px !important;
-    min-width: 72px !important;
     padding: 64px 8px 16px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -1110,7 +840,7 @@
     overflow-x: hidden !important;
   }
 
-  /* Keep the hamburger visible above the navigation. */
+  /* Hamburger on pages where it is a direct child of the app. */
   #dashboardApp:not(.sidebar-open) > #sidebarToggle {
     position: fixed !important;
     display: grid !important;
@@ -1145,13 +875,6 @@
     box-sizing: border-box !important;
   }
 
-  /* Hide navigation labels in collapsed mode. */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .side-label,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .wk,
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .net {
-    display: none !important;
-  }
-
   /* Keep icons centered. */
   #dashboardApp:not(.sidebar-open) #dashboardSidebar .i,
   #dashboardApp:not(.sidebar-open) #dashboardSidebar svg {
@@ -1159,14 +882,12 @@
     margin: 0 !important;
   }
 }
-/* Fix clicks on the collapsed desktop sidebar */
+
+/* Make sure the collapsed desktop rail is clickable. */
 @media (min-width: 861px) {
   #dashboardApp:not(.sidebar-open) #dashboardSidebar {
     position: sticky !important;
     z-index: 500 !important;
-    pointer-events: auto !important;
-    visibility: visible !important;
-    opacity: 1 !important;
   }
 
   #dashboardApp:not(.sidebar-open) #dashboardSidebar > a,
@@ -1182,11 +903,17 @@
     pointer-events: none;
   }
 }
-/* Desktop, collapsed sidebar: the hamburger becomes the first icon in the rail */
+
+/* =========================================
+   HAMBURGER INSIDE THE COLLAPSED RAIL (desktop)
+   Same spot as the Admin sidebar: top 12px, left 15px.
+   On mobile it stays in the toolbar.
+========================================= */
+
 @media (min-width: 861px) {
   #dashboardApp:not(.sidebar-open) .tb #sidebarToggle {
     position: fixed !important;
-    top: 20px !important;
+    top: 12px !important;
     left: 15px !important;
     z-index: 1200;
     border-color: rgb(255 255 255 / 22%);
@@ -1197,18 +924,17 @@
     background: rgb(255 255 255 / 22%);
   }
 
-  /* Lift the toolbar above the sidebar so the hamburger shows in the rail */
+  /* Lift the toolbar above the sidebar so the hamburger shows in the rail. */
   #dashboardApp:not(.sidebar-open) .tb {
     z-index: 501;
   }
-
-  /* Make room above the first icon for the hamburger */
-  #dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
-    margin-bottom: 24px !important;
-  }
 }
-/* Hide the Reports & exports and Management shortcuts */
-#dashboardSidebar #reportsNavLink,
-#dashboardSidebar a[data-admin-only] {
+
+/* =========================================
+   HIDDEN SHORTCUTS: Reports & exports and Management
+========================================= */
+
+#dashboardApp #dashboardSidebar > #reportsNavLink,
+#dashboardApp #dashboardSidebar > a[data-admin-only] {
   display: none !important;
 }
