@@ -1186,7 +1186,7 @@
 @media (min-width: 861px) {
   #dashboardApp:not(.sidebar-open) .tb #sidebarToggle {
     position: fixed !important;
-    top: 39px !important;
+    top: 20px !important;
     left: 15px !important;
     z-index: 1200;
     border-color: rgb(255 255 255 / 22%);
@@ -1196,8 +1196,19 @@
   #dashboardApp:not(.sidebar-open) .tb #sidebarToggle:hover {
     background: rgb(255 255 255 / 22%);
   }
-}
+
   /* Lift the toolbar above the sidebar so the hamburger shows in the rail */
   #dashboardApp:not(.sidebar-open) .tb {
     z-index: 501;
   }
+
+  /* Make room above the first icon for the hamburger */
+  #dashboardApp:not(.sidebar-open) #dashboardSidebar .sidebar-top {
+    margin-bottom: 24px !important;
+  }
+}
+/* Hide the Reports & exports and Management shortcuts */
+#dashboardSidebar #reportsNavLink,
+#dashboardSidebar a[data-admin-only] {
+  display: none !important;
+}
