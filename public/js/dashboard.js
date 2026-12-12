@@ -1,4 +1,3 @@
-
 (() => {
   const app =
     document.getElementById("dashboardApp") ||
@@ -16,16 +15,26 @@
   if (!sidebar || !toggle) return;
 
   const STORAGE_KEY = "croptrack-sidebar-open";
+  const mobileQuery = window.matchMedia("(max-width: 860px)");
 
   let isOpen = false;
 
-  try {
-    isOpen = localStorage.getItem(STORAGE_KEY) === "true";
-  } catch (error) {
-    console.warn("Could not restore sidebar state:", error);
+  function getSavedState() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === "true";
+    } catch (error) {
+      console.warn("Could not restore sidebar state:", error);
+      return false;
+    }
   }
 
+  // Desktop restores the saved state. Mobile always starts closed.
+  isOpen = mobileQuery.matches ? false : getSavedState();
+
   function saveState() {
+    // Only the desktop choice is remembered, same as the Admin sidebar.
+    if (mobileQuery.matches) return;
+
     try {
       localStorage.setItem(STORAGE_KEY, String(isOpen));
     } catch (error) {
@@ -36,11 +45,12 @@
   function updateSidebar() {
     app.classList.toggle("sidebar-open", isOpen);
 
-    if (isOpen) {
-      sidebar.removeAttribute("inert");
-    } else {
-      sidebar.setAttribute("inert", "");
-    }
+    // The collapsed desktop rail must stay clickable.
+    // Only a closed mobile drawer is hidden from clicks and focus.
+    const shouldHideSidebar = mobileQuery.matches && !isOpen;
+
+    sidebar.setAttribute("aria-hidden", String(shouldHideSidebar));
+    sidebar.inert = shouldHideSidebar;
 
     toggle.setAttribute("aria-expanded", String(isOpen));
     toggle.setAttribute("aria-controls", sidebar.id);
@@ -108,6 +118,19 @@
   // Hamburger button.
   toggle.addEventListener("click", () => {
     setSidebarState(!isOpen);
+  });
+
+  // On mobile, tapping outside the drawer closes it.
+  app.addEventListener("click", (event) => {
+    if (mobileQuery.matches && isOpen && event.target === app) {
+      setSidebarState(false);
+    }
+  });
+
+  // Switching between mobile and desktop widths resets the sidebar.
+  mobileQuery.addEventListener("change", () => {
+    isOpen = mobileQuery.matches ? false : getSavedState();
+    updateSidebar();
   });
 
   // NEW: Automatically collapse the sidebar after
