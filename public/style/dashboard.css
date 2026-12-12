@@ -3243,3 +3243,12 @@ td small {
 .field-status-table tbody td {
   vertical-align: top;
 }
+/* Field status table: readable crop label, cells aligned to the field name */
+.field-status-table .field-crop-label {
+  font-size: 14px;
+  color: #3f4f46;
+}
+
+.field-status-table tbody td {
+  vertical-align: baseline;
+}
