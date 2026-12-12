@@ -65,6 +65,9 @@
 .cooperative-stat.has-issues strong {
   color: var(--admin-amber);
 }
+.cooperative-stats .cooperative-stat:not(.has-issues) strong {
+  color: #17231d;
+}
 
 .cooperative-stat:nth-child(2).has-issues strong,
 .cooperative-stat:nth-child(4).has-issues strong {
