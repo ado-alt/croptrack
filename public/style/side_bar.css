@@ -1197,3 +1197,7 @@
     background: rgb(255 255 255 / 22%);
   }
 }
+  /* Lift the toolbar above the sidebar so the hamburger shows in the rail */
+  #dashboardApp:not(.sidebar-open) .tb {
+    z-index: 501;
+  }
