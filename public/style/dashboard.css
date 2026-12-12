@@ -3234,3 +3234,12 @@ td small {
     background: #f1f5f9;
     border-color: #dbe3ec;
 }
+/* Field status table: readable crop label, top-aligned cells */
+.field-status-table .field-crop-label {
+  font-size: 14px;
+  color: #3f4f46;
+}
+
+.field-status-table tbody td {
+  vertical-align: top;
+}
