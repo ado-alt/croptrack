@@ -1182,3 +1182,23 @@
     pointer-events: none;
   }
 }
+/* Desktop: float the hamburger inside the sidebar, at the top of the rail */
+@media (min-width: 861px) {
+  #dashboardApp .tb #sidebarToggle {
+    position: fixed !important;
+    top: 39px !important;
+    left: 24px !important;   /* centered in the collapsed rail */
+    z-index: 1200;
+    border-color: rgb(255 255 255 / 22%);
+    background: rgb(255 255 255 / 12%);
+  }
+
+  #dashboardApp .tb #sidebarToggle:hover {
+    background: rgb(255 255 255 / 22%);
+  }
+
+  /* Sidebar expanded: move to the right end, beside the logo */
+  #dashboardApp.sidebar-open .tb #sidebarToggle {
+    left: 217px !important;
+  }
+}
