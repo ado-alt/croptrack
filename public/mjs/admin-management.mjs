@@ -215,7 +215,7 @@ export function createFarmerFieldName(farmerName) {
     return `${namePrefix}${suffix}`;
 }
 
-function parseOptionalRange(minInput, maxInput, { label, low, high, unit }) {
+export function parseOptionalRange(minInput, maxInput, { label, low, high, unit }) {
     if (minInput === undefined && maxInput === undefined) {
         return null;
     }
