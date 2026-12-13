@@ -1,4 +1,3 @@
-
 import { supabase } from './supabase.js';
 
 const dialog = document.getElementById('profileDialog');
@@ -26,7 +25,7 @@ let signedInUser = null;
 let profileToastTimer = null;
 let profileClosing = false;
 
-function showProfileToast(message, title = 'Changes saved') {
+function showProfileToast(message, title = 'Changes saved', state = 'success') {
   if (!profileToast || !profileToastTitle || !profileToastMessage) {
     console.error('Profile notification elements are missing.');
     return;
@@ -36,6 +35,7 @@ function showProfileToast(message, title = 'Changes saved') {
 
   profileToastTitle.textContent = title;
   profileToastMessage.textContent = message;
+  profileToast.dataset.state = state;
   profileToast.hidden = false;
 
   profileToastTimer = window.setTimeout(() => {
@@ -360,7 +360,8 @@ contactForm?.addEventListener('submit', async (event) => {
 
     showProfileToast(
       error.message || 'Unable to save your contact information.',
-      'Save failed'
+      'Save failed',
+      'error'
     );
   } finally {
     setBusy(saveContactButton, false);
