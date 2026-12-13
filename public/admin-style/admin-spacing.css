@@ -1,0 +1,190 @@
+/* =========================================
+   CROPTRACK ADMIN - admin-spacing.css
+   Fibonacci spacing for: Crop records, Farm input records,
+   Verify harvests and Reports.
+
+   MUST be the LAST stylesheet in admin-dashboard.html, after
+   admin-harvests.css. It only overrides the four pages listed
+   above, so Overview, Accounts and Farm fields are not affected.
+   To undo everything, remove its <link> line.
+========================================= */
+
+:root {
+  --fib-5: 5px;
+  --fib-8: 8px;
+  --fib-13: 13px;
+  --fib-21: 21px;
+  --fib-34: 34px;
+  --fib-55: 55px;
+  --fib-89: 89px;
+}
+
+/* Page box: same width, same top and bottom on every page.
+   (The shared .admin-dashboard-content already adds the page padding.) */
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection,
+  #adminReportsSection
+) {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Page heading: title, subtitle, then the gap to what follows */
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection,
+  #adminReportsSection
+) :is(.admin-dashboard-heading, .harvest-page-header) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fib-21);
+  margin: 0 0 var(--fib-21);
+}
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection,
+  #adminReportsSection
+) :is(.admin-dashboard-heading, .harvest-page-title) h1 {
+  margin: 0;
+}
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection,
+  #adminReportsSection
+) :is(.admin-dashboard-heading .sub, .harvest-page-title p) {
+  margin: var(--fib-8) 0 0;
+}
+
+/* Status line under the heading: natural height, one text size */
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminReportsSection
+) .admin-dashboard-status {
+  min-height: 0;
+  margin: 0 0 var(--fib-13);
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Cards */
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection,
+  #adminReportsSection
+) .admin-dashboard-table-card {
+  margin-bottom: var(--fib-21);
+}
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection
+) .admin-dashboard-table-heading {
+  min-height: 0;
+  padding: var(--fib-21) var(--fib-21) var(--fib-13);
+}
+
+/* Tables: header row 55px because the sort buttons keep their
+   44px minimum tap size; body rows 55px; text lines up with the
+   card heading above (both start 21px from the card edge). */
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection
+) .admin-dashboard-table th {
+  height: var(--fib-55);
+  padding: 0 var(--fib-21);
+}
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection
+) .admin-dashboard-table td {
+  height: var(--fib-55);
+  padding: var(--fib-8) var(--fib-21);
+}
+
+/* Pagination bar: same size text and padding on every page */
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection
+) .admin-table-pagination {
+  min-height: var(--fib-55);
+  padding: var(--fib-13) var(--fib-21);
+  gap: var(--fib-13);
+}
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection
+) :is(
+  .admin-table-pagination p,
+  .admin-page-size-control,
+  .admin-pagination-controls,
+  .admin-pagination-controls span
+) {
+  font-size: 11px;
+}
+
+:is(
+  #adminCropRecordsSection,
+  #adminFarmInputsSection,
+  #adminHarvestsSection
+) :is(.admin-page-size-control, .admin-pagination-controls) {
+  gap: var(--fib-8);
+}
+
+/* Reports: one row per report */
+
+#adminReportsSection .admin-report-row {
+  min-height: var(--fib-89);
+  padding: var(--fib-21);
+  gap: var(--fib-21);
+}
+
+/* Small screens: tighter steps */
+
+@media (max-width: 600px) {
+  :is(
+    #adminCropRecordsSection,
+    #adminFarmInputsSection,
+    #adminHarvestsSection
+  ) .admin-dashboard-table-heading {
+    padding: var(--fib-13);
+  }
+
+  :is(
+    #adminCropRecordsSection,
+    #adminFarmInputsSection,
+    #adminHarvestsSection
+  ) .admin-table-pagination {
+    padding: var(--fib-13);
+  }
+
+  #adminReportsSection .admin-report-row {
+    padding: var(--fib-13);
+  }
+}
