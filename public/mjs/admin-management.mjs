@@ -215,6 +215,42 @@ export function createFarmerFieldName(farmerName) {
     return `${namePrefix}${suffix}`;
 }
 
+function parseOptionalRange(minInput, maxInput, { label, low, high, unit }) {
+    if (minInput === undefined && maxInput === undefined) {
+        return null;
+    }
+
+    const rawMin = String(minInput ?? "").trim();
+    const rawMax = String(maxInput ?? "").trim();
+
+    if (!rawMin || !rawMax) {
+        throw new Error(
+            `${label} minimum and maximum are both required.`
+        );
+    }
+
+    const min = Number(rawMin);
+    const max = Number(rawMax);
+
+    if (!Number.isFinite(min) || !Number.isFinite(max)) {
+        throw new Error(`${label} limits must be numbers.`);
+    }
+
+    if (min < low || min > high || max < low || max > high) {
+        throw new Error(
+            `${label} limits must be between ${low} and ${high}${unit}.`
+        );
+    }
+
+    if (min >= max) {
+        throw new Error(
+            `${label} minimum must be lower than the maximum.`
+        );
+    }
+
+    return { min, max };
+}
+
 /**
  * Validates and builds the Add Field database payload.
  */
@@ -283,6 +319,18 @@ export function buildNewFieldPayload(input, farmerIds, existingFields = []) {
         );
     }
 
+    const humidity = parseOptionalRange(
+        input?.humidityMin,
+        input?.humidityMax,
+        { label: "Humidity", low: 0, high: 100, unit: "%" }
+    );
+
+    const soilPh = parseOptionalRange(
+        input?.soilPhMin,
+        input?.soilPhMax,
+        { label: "Soil pH", low: 0, high: 14, unit: "" }
+    );
+
     const userId = String(
         input?.userId ?? ""
     ).trim();
@@ -304,6 +352,14 @@ export function buildNewFieldPayload(input, farmerIds, existingFields = []) {
         name,
         user_id: userId || null,
         moisture_min: moistureMin,
-        temp_max: tempMax
+        temp_max: tempMax,
+        ...(humidity && {
+            humidity_min: humidity.min,
+            humidity_max: humidity.max
+        }),
+        ...(soilPh && {
+            soil_ph_min: soilPh.min,
+            soil_ph_max: soilPh.max
+        })
     };
 }

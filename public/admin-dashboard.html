@@ -617,6 +617,34 @@
                   value="34" required />
               </label>
 
+              <label for="newFieldHumidityMin">
+                Humidity alert below (%)
+                <input id="newFieldHumidityMin" name="humidity_min"
+                  type="number" min="0" max="100" step="1"
+                  value="40" required />
+              </label>
+
+              <label for="newFieldHumidityMax">
+                Humidity alert above (%)
+                <input id="newFieldHumidityMax" name="humidity_max"
+                  type="number" min="0" max="100" step="1"
+                  value="85" required />
+              </label>
+
+              <label for="newFieldPhMin">
+                Soil pH alert below
+                <input id="newFieldPhMin" name="soil_ph_min"
+                  type="number" min="0" max="14" step="0.1"
+                  value="5.5" required />
+              </label>
+
+              <label for="newFieldPhMax">
+                Soil pH alert above
+                <input id="newFieldPhMax" name="soil_ph_max"
+                  type="number" min="0" max="14" step="0.1"
+                  value="7.0" required />
+              </label>
+
               <button class="assignment-button"
                 id="createFieldButton" type="submit">
                 + Add field

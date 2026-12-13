@@ -1195,7 +1195,11 @@ async function handleCreateField(event) {
         name: formData.get("name"),
         userId: formData.get("user_id"),
         moistureMin: formData.get("moisture_min"),
-        tempMax: formData.get("temp_max")
+        tempMax: formData.get("temp_max"),
+        humidityMin: formData.get("humidity_min"),
+        humidityMax: formData.get("humidity_max"),
+        soilPhMin: formData.get("soil_ph_min"),
+        soilPhMax: formData.get("soil_ph_max")
       },
       state.farmers.map((farmer) => farmer.id),
       state.fields
